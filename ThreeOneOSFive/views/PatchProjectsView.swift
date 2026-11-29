@@ -282,6 +282,7 @@ struct PatchProjectsView: View {
                                 if InstalledScreenLayout.allowsRowDeletion {
                                     ForEach(filteredItems) { item in
                                         itemRow(item)
+                                            .listRowSeparator(.hidden)
                                     }
                                     .onDelete { offsets in
                                         offsets.map { filteredItems[$0] }.forEach(store.delete)
@@ -289,6 +290,7 @@ struct PatchProjectsView: View {
                                 } else {
                                     ForEach(filteredItems) { item in
                                         itemRow(item)
+                                            .listRowSeparator(.hidden)
                                     }
                                 }
                             }
@@ -1046,10 +1048,10 @@ private struct PatchProjectRow: View {
     ///   FREE FIRE • NORMAL
     ///   (comment from the site, if any)
     private var referenceRow: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Image(systemName: item.isLocked ? "lock.doc.fill" : "doc.fill")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: 9, weight: .medium))
                     .foregroundStyle(.secondary)
                 Text(PatchProjectStore.displayName(for: item.packageURL.lastPathComponent)
                      ?? item.project?.name
@@ -1068,7 +1070,7 @@ private struct PatchProjectRow: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 3)
         .listRowSeparator(.hidden)
     }
 
@@ -1080,7 +1082,7 @@ private struct PatchProjectRow: View {
     private var classicRow: some View {
         HStack(spacing: 12) {
             AppRowIcon(systemName: item.isLocked ? "lock.doc.fill" : "doc.fill",
-                       symbolSize: 12, frameSize: 24)
+                       symbolSize: 10, frameSize: 20)
             VStack(alignment: .leading, spacing: 3) {
                 // MATINO X: show the name chosen on the site when available.
                 Text(PatchProjectStore.displayName(for: item.packageURL.lastPathComponent)
