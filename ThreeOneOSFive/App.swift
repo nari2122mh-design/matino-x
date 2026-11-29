@@ -118,6 +118,12 @@ struct ThreeOneOSFiveApp: App {
                     checkForUpdate()
                 }
             }
+            .onChange(of: license.isActivated) { active in
+                // After a kicked device re-enters its key, re-check the site
+                // immediately so a key still listed for kicking is sent back
+                // to this screen instead of staying in for a whole session.
+                if active { remote.check() }
+            }
             .onChange(of: scenePhase) { phase in
                 guard phase == .active, !showOnboarding, license.isActivated else { return }
                 appState.detectSupport()
