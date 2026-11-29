@@ -33,13 +33,13 @@ final class BaypassLicense: ObservableObject {
         licenseStartDate = start > 0 ? Date(timeIntervalSince1970: start) : nil
         // An expired license must never open the app, even before the first
         // network re-check finishes (or when the device is offline).
-        isActivated = key != nil && !Self.isExpired(
+        isActivated = key != nil && !Self.licenseIsExpired(
             duration: licenseDuration, start: licenseStartDate
         )
     }
 
     /// True once createdAt + duration is in the past. "Lifetime" never expires.
-    static func isExpired(duration: String?, start: Date?) -> Bool {
+    static func licenseIsExpired(duration: String?, start: Date?) -> Bool {
         guard let duration, !duration.isEmpty,
               !duration.lowercased().contains("life"),
               let start, let seconds = durationInSeconds(duration) else { return false }
@@ -47,7 +47,7 @@ final class BaypassLicense: ObservableObject {
     }
 
     var isExpired: Bool {
-        Self.isExpired(duration: licenseDuration, start: licenseStartDate)
+        Self.licenseIsExpired(duration: licenseDuration, start: licenseStartDate)
     }
 
     var storedKey: String? {
