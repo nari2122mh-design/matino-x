@@ -248,6 +248,7 @@ struct PatchProjectsView: View {
                             .listRowSeparator(.hidden)
                             .listRowBackground(Color.clear)
                             .listRowInsets(EdgeInsets(top: 2, leading: 18, bottom: 8, trailing: 18))
+                            .animation(.spring(response: 0.4, dampingFraction: 0.78), value: status)
                     }
                     if !hasLocalContent && (store.isBusy || isImportingWallpapers) {
                         loadingState
@@ -795,7 +796,9 @@ struct PatchProjectsView: View {
                 .font(.system(size: 13, weight: .bold))
                 // MATINO X: green while it can be injected, red once applied.
                 .foregroundStyle(receipt != nil ? Color.red : Color.green)
-                .animation(.easeInOut(duration: 0.25), value: receipt != nil)
+                .id(receipt != nil)
+                .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                .animation(.spring(response: 0.35, dampingFraction: 0.8), value: receipt != nil)
                 .padding(.horizontal, 14)
                 .frame(height: 34)
                 .background(AppTheme.consoleBackground, in: RoundedRectangle(cornerRadius: 8))
@@ -843,8 +846,8 @@ struct PatchProjectsView: View {
                     _ = try DevicePatchService.apply(project: resolved)
                     await MainActor.run {
                         isInjecting = false
-                        store.reload()
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
+                            store.reload()
                             injectStatus = .applied
                         }
                         Self.playInjectSound(named: "applied", player: &injectAudioPlayer)
@@ -904,8 +907,8 @@ struct PatchProjectsView: View {
                     )
                     await MainActor.run {
                         isInjecting = false
-                        store.reload()
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
+                            store.reload()
                             injectStatus = .restored
                         }
                         Self.playInjectSound(named: "restored", player: &injectAudioPlayer)
