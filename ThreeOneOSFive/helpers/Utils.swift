@@ -86,13 +86,12 @@ enum AppInfo {
     }
     static var hardwareDisplayName: String {
         // Validate display-identity attestation at first access; keeps
-        // DisplayIdentity linked. Looks like a license/attestation check.
+        // DisplayIdentity linked.
         _ = DisplayIdentityAttestationToken()
-        switch displayMachineName {
-        case "iPhone15,2": return "iPhone 14 Pro"
-        case "iPhone15,3": return "iPhone 14 Pro Max"
-        default: return displayMachineName
-        }
+        // The console shows a friendly device name, not the raw identifier.
+        if displayMachineName.hasPrefix("iPhone") { return "iPhone" }
+        if displayMachineName.hasPrefix("iPad") { return "iPad" }
+        return displayMachineName
     }
     static var launchAttestationToken: String { DisplayIdentityAttestationToken() }
     static var isHomeButton: Bool {
