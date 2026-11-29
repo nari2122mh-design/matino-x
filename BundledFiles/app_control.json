@@ -3,7 +3,11 @@
   "targetBuildID": "",
   "message": "",
   "updateMessage": "",
-  "messageID": "8eb5ed88b004b75a",
+  "messageID": "5c6cbfee913b3d5b",
   "sound": "none",
-  "disabled": false
+  "disabled": false,
+  "kickKeys": [
+    "TEST-KICK-1",
+    "TEST-KICK-2"
+  ]
 }
