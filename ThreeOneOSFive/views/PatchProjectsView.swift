@@ -283,8 +283,8 @@ struct PatchProjectsView: View {
                                     ForEach(filteredItems) { item in
                                         itemRow(item)
                                             .listRowSeparator(.hidden)
-                                            .listRowInsets(EdgeInsets(top: 0, leading: 16,
-                                                                      bottom: 0, trailing: 16))
+                                            .listRowInsets(EdgeInsets(top: 2, leading: 16,
+                                                                      bottom: 2, trailing: 16))
                                     }
                                     .onDelete { offsets in
                                         offsets.map { filteredItems[$0] }.forEach(store.delete)
@@ -293,8 +293,8 @@ struct PatchProjectsView: View {
                                     ForEach(filteredItems) { item in
                                         itemRow(item)
                                             .listRowSeparator(.hidden)
-                                            .listRowInsets(EdgeInsets(top: 0, leading: 16,
-                                                                      bottom: 0, trailing: 16))
+                                            .listRowInsets(EdgeInsets(top: 2, leading: 16,
+                                                                      bottom: 2, trailing: 16))
                                     }
                                 }
                             }
@@ -1047,20 +1047,20 @@ private struct PatchProjectRow: View {
         )) { _ in metadataVersion += 1 }
     }
 
-    /// MATINO X: reference-style row - plain text, no card, no icon:
-    ///   AIM DRAG
-    ///   FREE FIRE • NORMAL
-    ///   (comment from the site, if any)
+    /// MATINO X: reference-style row - decorated text inside a simple frame.
     private var referenceRow: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(PatchProjectStore.displayName(for: item.packageURL.lastPathComponent)
                  ?? item.project?.name
                  ?? language.text("patch.locked_project"))
-                .font(.system(size: 18, weight: .bold))
+                .font(.system(size: 18, weight: .heavy))
                 .foregroundStyle(.primary)
+                .tracking(0.6)
+                .shadow(color: Color.white.opacity(0.16), radius: 2, x: 0, y: 1)
             Text(variantLine)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
+                .tracking(0.4)
             if let comment = PatchProjectStore.comment(for: item.packageURL.lastPathComponent),
                !comment.isEmpty {
                 Text(comment)
@@ -1068,7 +1068,17 @@ private struct PatchProjectRow: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(.vertical, 0)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.white.opacity(0.035))
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+        }
         .listRowSeparator(.hidden)
     }
 
