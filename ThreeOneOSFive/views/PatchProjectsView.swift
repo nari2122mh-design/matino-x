@@ -241,15 +241,6 @@ struct PatchProjectsView: View {
                         gameVariantSelector
                             .listRowSeparator(.hidden)
                     }
-                    // MATINO X: result card in the marked area — green after
-                    // INJECT, red after INJECTD. Tap to dismiss.
-                    if let status = injectStatus {
-                        injectStatusCard(status)
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets(top: 2, leading: 18, bottom: 8, trailing: 18))
-                            .animation(.spring(response: 0.4, dampingFraction: 0.78), value: status)
-                    }
                     if !hasLocalContent && (store.isBusy || isImportingWallpapers) {
                         loadingState
                             .listRowSeparator(.hidden)
@@ -343,7 +334,15 @@ struct PatchProjectsView: View {
             // the secure console (BundledFiles/windows.json).
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    notesBellButton
+                    HStack(spacing: 8) {
+                        // MATINO X: result slides in from the bell side.
+                        if let status = injectStatus {
+                            injectStatusPill(status)
+                                .transition(.move(edge: .trailing).combined(with: .opacity))
+                        }
+                        notesBellButton
+                    }
+                    .animation(.spring(response: 0.4, dampingFraction: 0.78), value: injectStatus)
                 }
             }
             .sheet(isPresented: $showNotes) {
@@ -929,42 +928,28 @@ struct PatchProjectsView: View {
         }
     }
 
-    /// MATINO X: result banner under the header / variant selector.
-    /// It fades away on its own after 3 seconds — no need to tap it.
-    private func injectStatusCard(_ status: InjectStatus) -> some View {
-        HStack(spacing: 11) {
-            ZStack {
-                Circle()
-                    .fill(status.color.opacity(0.18))
-                Image(systemName: "checkmark")
-                    .font(.system(size: 13, weight: .heavy))
-                    .foregroundStyle(status.color)
+    /// MATINO X: a small transparent capsule beside the bell. It slides in
+    /// from the bell side and disappears by itself after 3 seconds.
+    private func injectStatusPill(_ status: InjectStatus) -> some View {
+        Text(status.text)
+            .font(.system(size: 10, weight: .heavy))
+            .foregroundStyle(status.color)
+            .padding(.horizontal, 9)
+            .frame(height: 26)
+            .fixedSize()
+            .overlay {
+                Capsule(style: .continuous)
+                    .strokeBorder(status.color.opacity(0.85), lineWidth: 1.2)
             }
-            .frame(width: 29, height: 29)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(status.text)
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(status.color)
-            }
-            Spacer()
-        }
-        .padding(.horizontal, 14)
-        .frame(height: 46)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(status.color.opacity(0.75), lineWidth: 1.4)
-        }
-        .task(id: status) {
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
-            await MainActor.run {
-                withAnimation(.easeInOut(duration: 0.35)) {
-                    if injectStatus == status { injectStatus = nil }
+            .task(id: status) {
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                await MainActor.run {
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        if injectStatus == status { injectStatus = nil }
+                    }
                 }
             }
-        }
-        .transition(.move(edge: .top).combined(with: .opacity))
-        .accessibilityLabel(status.text)
+            .accessibilityLabel(status.text)
     }
 
     private var emptyState: some View {
