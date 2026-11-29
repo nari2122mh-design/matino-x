@@ -86,7 +86,7 @@ struct PatchProjectsView: View {
     /// Result card shown in the top area after an inject / restore finishes.
     @State private var injectStatus: InjectStatus?
 
-    private enum InjectStatus {
+    private enum InjectStatus: Equatable {
         case applied
         case restored
         var text: String {
@@ -921,32 +921,44 @@ struct PatchProjectsView: View {
         }
     }
 
-    /// MATINO X: the result card shown under the header / variant selector.
+    /// MATINO X: result banner under the header / variant selector.
+    /// It fades away on its own after 3 seconds — no need to tap it.
     private func injectStatusCard(_ status: InjectStatus) -> some View {
-        Button {
-            injectStatus = nil
-        } label: {
-            HStack(spacing: 9) {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 15, weight: .bold))
-                Text(status.text)
-                    .font(.system(size: 13, weight: .bold))
-                Spacer()
-                Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
-                    .opacity(0.6)
+        HStack(spacing: 11) {
+            ZStack {
+                Circle()
+                    .fill(status.color.opacity(0.18))
+                Image(systemName: "checkmark")
+                    .font(.system(size: 13, weight: .heavy))
+                    .foregroundStyle(status.color)
             }
-            .foregroundStyle(status.color)
-            .padding(.horizontal, 14)
-            .frame(height: 40)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppTheme.consoleBackground, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(status.color.opacity(0.45), lineWidth: 1)
+            .frame(width: 27, height: 27)
+            Text(status.text)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(status.color)
+            Spacer()
+        }
+        .padding(.horizontal, 14)
+        .frame(height: 46)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(AppTheme.consoleBackground)
+        )
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(status.color.opacity(0.07))
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(status.color.opacity(0.45), lineWidth: 1)
+        }
+        .task(id: status) {
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            await MainActor.run {
+                if injectStatus == status { injectStatus = nil }
             }
         }
-        .buttonStyle(.plain)
         .accessibilityLabel(status.text)
     }
 
