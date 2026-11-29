@@ -118,7 +118,7 @@ struct SettingsView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
                         LabeledContent("IPHONE MODEL", value: AppInfo.displayMachineName)
-                        LabeledContent(language.text("settings.ios_version"), value: "\(AppInfo.osVersion) (\(AppInfo.osBuild))")
+                        LabeledContent("IOS", value: "\(AppInfo.osVersion) (\(AppInfo.osBuild))")
                     }
                     .padding(14)
                     .background(
@@ -165,15 +165,6 @@ struct SettingsView: View {
                         LabeledContent("iOS 17", value: ExploitSupportPolicy.verifiedIOS17Range)
                         LabeledContent("iOS 18", value: ExploitSupportPolicy.verifiedIOS18Range)
                         LabeledContent("iOS 26", value: ExploitSupportPolicy.verifiedIOS26Range)
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("iOS 27.0")
-                                .font(.body)
-                            ForEach(ExploitSupportPolicy.verifiedIOS27Builds, id: \.build) { version in
-                                Text(versionLabel(version))
-                                .font(.caption.monospaced())
-                                .foregroundStyle(.secondary)
-                            }
-                        }
                     }
                     .padding(14)
                     .background(
