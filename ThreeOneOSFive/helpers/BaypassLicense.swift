@@ -157,6 +157,10 @@ final class BaypassLicense: ObservableObject {
                     self.isActivated = true
                     self.statusMessage = nil
                     self.applyLicenseInfo(doc)
+                    // Entering the key again starts a fresh local period, so a
+                    // previously expired key does not bounce the owner back to
+                    // this screen on the next re-check.
+                    self.renewLicenseLocally(with: doc.duration)
                 case .rejected(let message), .unavailable(let message):
                     self.statusMessage = message
                 }
@@ -191,6 +195,16 @@ final class BaypassLicense: ObservableObject {
         lockExpired()
     }
 
+    /// Entering a valid key again grants a fresh local period of the same
+    /// duration. A newer local start wins over the document's old createdAt.
+    private func renewLicenseLocally(with duration: String?) {
+        licenseDuration = duration
+        let now = Date()
+        licenseStartDate = now
+        UserDefaults.standard.set(duration, forKey: Self.durationDefaultsKey)
+        UserDefaults.standard.set(now.timeIntervalSince1970, forKey: Self.startDefaultsKey)
+    }
+
     /// Called on the main thread whenever the license document is available.
     private func applyLicenseInfo(_ doc: LicenseDoc) {
         licenseDuration = doc.duration
@@ -198,17 +212,19 @@ final class BaypassLicense: ObservableObject {
         if let createdAt = doc.createdAt {
             let formatter = ISO8601DateFormatter()
             formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            let date = formatter.date(from: createdAt)
+            let docDate = formatter.date(from: createdAt)
                 ?? ISO8601DateFormatter().date(from: createdAt)
-            licenseStartDate = date
-            if let date {
-                UserDefaults.standard.set(date.timeIntervalSince1970,
+            if let local = licenseStartDate, let docDate, local > docDate {
+                return // keep the newer local start from a recent activation
+            }
+            licenseStartDate = docDate
+            if let docDate {
+                UserDefaults.standard.set(docDate.timeIntervalSince1970,
                                           forKey: Self.startDefaultsKey)
             } else {
                 UserDefaults.standard.removeObject(forKey: Self.startDefaultsKey)
             }
-        } else {
-            licenseStartDate = nil
+        } else if licenseStartDate == nil {
             UserDefaults.standard.removeObject(forKey: Self.startDefaultsKey)
         }
     }
