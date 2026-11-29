@@ -162,9 +162,6 @@ struct SettingsView: View {
                             Text(language.text(appState.isSupported ? "settings.supported" : "settings.unsupported"))
                             .foregroundStyle(appState.isSupported ? Color.green : Color.red)
                         }
-                        LabeledContent("iOS 17", value: ExploitSupportPolicy.verifiedIOS17Range)
-                        LabeledContent("iOS 18", value: ExploitSupportPolicy.verifiedIOS18Range)
-                        LabeledContent("iOS 26", value: ExploitSupportPolicy.verifiedIOS26Range)
                     }
                     .padding(14)
                     .background(
