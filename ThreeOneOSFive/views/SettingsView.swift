@@ -66,17 +66,6 @@ struct SettingsView: View {
                     }
                 }
 
-                Section {
-                    Picker(language.text("settings.language"), selection: $languageCode) {
-                        ForEach(AppLanguage.allCases) { option in
-                            Text(option.displayName).tag(option.rawValue)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                }
-                .listRowBackground(Color.clear)
-
                 if SettingsLayout.showsFeatures {
                     Section {
                         Toggle(isOn: $cleanerEnabled) {
