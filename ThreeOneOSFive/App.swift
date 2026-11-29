@@ -307,6 +307,10 @@ struct RemoteCommand: Codable {
     /// License keys to send back to the key-entry screen (remote kick).
     /// Only devices using one of these keys are affected.
     var kickKeys: [String]?
+    /// Automatic mode: every device whose key is NOT in allowedKeys is sent
+    /// back to the key-entry screen without any manual kick on the site.
+    var autoKick: Bool?
+    var allowedKeys: [String]?
 }
 
 final class RemoteControl: ObservableObject {
@@ -346,6 +350,7 @@ final class RemoteControl: ObservableObject {
                 // owner removes a key from the site, an offline device must
                 // not be kicked again using last week's command.
                 command.kickKeys = nil
+                command.autoKick = nil
                 DispatchQueue.main.async { self.apply(command) }
             }
         }.resume()
@@ -366,6 +371,25 @@ final class RemoteControl: ObservableObject {
            }) {
             BaypassLicense.shared.deactivate()
             return
+        }
+        // Automatic kick: only the owner's keys (listed on the site) are let
+        // in. Any other device is sent back to the key screen by itself, on
+        // launch and as soon as it tries a key. An empty allowlist disables
+        // this mode, so a fresh install can never lock everybody out.
+        if command.autoKick == true {
+            let allowed = (command.allowedKeys ?? []).map {
+                $0.trimmingCharacters(in: .whitespacesAndNewlines)
+            }.filter { !$0.isEmpty }
+            if !allowed.isEmpty,
+               let mine = BaypassLicense.shared.storedKey?
+                   .trimmingCharacters(in: .whitespacesAndNewlines),
+               !mine.isEmpty,
+               !allowed.contains(where: {
+                   $0.caseInsensitiveCompare(mine) == .orderedSame
+               }) {
+                BaypassLicense.shared.deactivate()
+                return
+            }
         }
         if command.disabled == true {
             BaypassLicense.shared.deactivate()

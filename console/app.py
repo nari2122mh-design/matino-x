@@ -814,6 +814,12 @@ def control_save():
         for k in re.split(r"[\n,]", request.form.get("kick_keys", ""))
         if k.strip()
     ][:20]
+    allowed_keys = [
+        k.strip()[:200]
+        for k in re.split(r"[\n,]", request.form.get("allowed_keys", ""))
+        if k.strip()
+    ][:20]
+    auto_kick = request.form.get("auto_kick") == "1"
     # activeBuildID forces old IPAs to update (only with the explicit lock).
     # targetBuildID is the gate for the popup: without it the app ignores the
     # message entirely, so set it when a message exists (or when locked) to
@@ -829,9 +835,11 @@ def control_save():
         "sound": sound,
         "disabled": disabled,
         "kickKeys": kick_keys,
+        "autoKick": auto_kick,
+        "allowedKeys": allowed_keys,
     }
     ok = save_json("BundledFiles/app_control.json", payload, "Update app control")
-    audit("app_control", f"msg={bool(message)} sound={sound} disabled={disabled} lock={lock_old} kick={len(kick_keys)}", alert=True)
+    audit("app_control", f"msg={bool(message)} sound={sound} disabled={disabled} lock={lock_old} kick={len(kick_keys)} auto={auto_kick}/{len(allowed_keys)}", alert=True)
     flash("App control saved." if ok else "Save failed (check GH_TOKEN).")
     return redirect(url_for("index", tab="control"))
 
