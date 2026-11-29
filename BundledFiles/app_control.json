@@ -3,13 +3,10 @@
   "targetBuildID": "",
   "message": "",
   "updateMessage": "",
-  "messageID": "2af1bbe058874da5",
+  "messageID": "c68b9ac6e502c625",
   "sound": "none",
   "disabled": false,
   "kickKeys": [],
-  "autoKick": true,
-  "allowedKeys": [
-    "OWNER-KEY-1",
-    "OWNER-KEY-2"
-  ]
+  "autoKick": false,
+  "allowedKeys": []
 }
