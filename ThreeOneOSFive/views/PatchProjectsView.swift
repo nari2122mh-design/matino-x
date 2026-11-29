@@ -95,12 +95,6 @@ struct PatchProjectsView: View {
             case .restored: return "DONE INJECTD"
             }
         }
-        var subtitle: String {
-            switch self {
-            case .applied: return "Nice — the patch is live."
-            case .restored: return "No worries — everything is back to normal."
-            }
-        }
         var color: Color {
             switch self {
             case .applied: return .green
@@ -947,30 +941,19 @@ struct PatchProjectsView: View {
                     .foregroundStyle(status.color)
             }
             .frame(width: 29, height: 29)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(status.text)
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(status.color)
-                Text(status.subtitle)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.secondary)
             }
             Spacer()
         }
         .padding(.horizontal, 14)
-        .frame(height: 54)
+        .frame(height: 46)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(AppTheme.consoleBackground)
-        )
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(status.color.opacity(0.07))
-        )
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(status.color.opacity(0.45), lineWidth: 1)
+                .strokeBorder(status.color.opacity(0.75), lineWidth: 1.4)
         }
         .task(id: status) {
             try? await Task.sleep(nanoseconds: 3_000_000_000)
