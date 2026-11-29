@@ -95,6 +95,12 @@ struct PatchProjectsView: View {
             case .restored: return "DONE INJECTD"
             }
         }
+        var subtitle: String {
+            switch self {
+            case .applied: return "Nice — the patch is live."
+            case .restored: return "No worries — everything is back to normal."
+            }
+        }
         var color: Color {
             switch self {
             case .applied: return .green
@@ -940,14 +946,19 @@ struct PatchProjectsView: View {
                     .font(.system(size: 13, weight: .heavy))
                     .foregroundStyle(status.color)
             }
-            .frame(width: 27, height: 27)
-            Text(status.text)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(status.color)
+            .frame(width: 29, height: 29)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(status.text)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(status.color)
+                Text(status.subtitle)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
             Spacer()
         }
         .padding(.horizontal, 14)
-        .frame(height: 46)
+        .frame(height: 54)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
