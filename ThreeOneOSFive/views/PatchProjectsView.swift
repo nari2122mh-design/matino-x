@@ -85,6 +85,8 @@ struct PatchProjectsView: View {
     @State private var injectFeedback: InjectFeedback?
     /// Result card shown in the top area after an inject / restore finishes.
     @State private var injectStatus: InjectStatus?
+    /// Shared namespace so the selected segment slides smoothly.
+    @Namespace private var variantNamespace
 
     private enum InjectStatus: Equatable {
         case applied
@@ -551,7 +553,7 @@ struct PatchProjectsView: View {
         return Button {
             // MATINO X: keep exactly one variant selected. Tapping twice must
             // never clear the filter, otherwise MAX and NORMAL files mix.
-            withAnimation(.easeInOut(duration: 0.15)) {
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
                 gameVariant = value
             }
         } label: {
@@ -566,13 +568,19 @@ struct PatchProjectsView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 9)
             .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(selected ? Color.white.opacity(0.08) : Color.clear)
+                ZStack {
+                    if selected {
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(Color.white.opacity(0.10))
+                            .matchedGeometryEffect(id: "variant-highlight", in: variantNamespace)
+                    }
+                }
             )
             .overlay {
                 if selected {
                     RoundedRectangle(cornerRadius: 12)
                         .strokeBorder(Color.white.opacity(0.5), lineWidth: 1)
+                        .matchedGeometryEffect(id: "variant-border", in: variantNamespace)
                 }
             }
         }
