@@ -795,6 +795,7 @@ struct PatchProjectsView: View {
                 .font(.system(size: 13, weight: .bold))
                 // MATINO X: green while it can be injected, red once applied.
                 .foregroundStyle(receipt != nil ? Color.red : Color.green)
+                .animation(.easeInOut(duration: 0.25), value: receipt != nil)
                 .padding(.horizontal, 14)
                 .frame(height: 34)
                 .background(AppTheme.consoleBackground, in: RoundedRectangle(cornerRadius: 8))
@@ -843,7 +844,9 @@ struct PatchProjectsView: View {
                     await MainActor.run {
                         isInjecting = false
                         store.reload()
-                        injectStatus = .applied
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                            injectStatus = .applied
+                        }
                         Self.playInjectSound(named: "applied", player: &injectAudioPlayer)
                     }
                     return
@@ -902,7 +905,9 @@ struct PatchProjectsView: View {
                     await MainActor.run {
                         isInjecting = false
                         store.reload()
-                        injectStatus = .restored
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                            injectStatus = .restored
+                        }
                         Self.playInjectSound(named: "restored", player: &injectAudioPlayer)
                     }
                     return
@@ -956,9 +961,12 @@ struct PatchProjectsView: View {
         .task(id: status) {
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             await MainActor.run {
-                if injectStatus == status { injectStatus = nil }
+                withAnimation(.easeInOut(duration: 0.35)) {
+                    if injectStatus == status { injectStatus = nil }
+                }
             }
         }
+        .transition(.move(edge: .top).combined(with: .opacity))
         .accessibilityLabel(status.text)
     }
 
