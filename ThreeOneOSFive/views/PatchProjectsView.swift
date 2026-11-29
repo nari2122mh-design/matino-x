@@ -83,6 +83,25 @@ struct PatchProjectsView: View {
     @State private var injectAudioPlayer: AVAudioPlayer?
     /// MATINO X: error surfaced when an inline INJECT/INJECTED fails.
     @State private var injectFeedback: InjectFeedback?
+    /// Result card shown in the top area after an inject / restore finishes.
+    @State private var injectStatus: InjectStatus?
+
+    private enum InjectStatus {
+        case applied
+        case restored
+        var text: String {
+            switch self {
+            case .applied: return "DONE INJECT"
+            case .restored: return "DONE INJECTD"
+            }
+        }
+        var color: Color {
+            switch self {
+            case .applied: return .green
+            case .restored: return .red
+            }
+        }
+    }
     @State private var showSimulatedWallpaperDetail = false
     @State private var simulatedWallpaperDetailGate = OneShotPresentationGate()
     let onOpenSettings: () -> Void
@@ -221,6 +240,14 @@ struct PatchProjectsView: View {
                     if InstalledScreenLayout.showsGameVariantSelector && categoryFilter != nil {
                         gameVariantSelector
                             .listRowSeparator(.hidden)
+                    }
+                    // MATINO X: result card in the marked area — green after
+                    // INJECT, red after INJECTD. Tap to dismiss.
+                    if let status = injectStatus {
+                        injectStatusCard(status)
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 2, leading: 18, bottom: 8, trailing: 18))
                     }
                     if !hasLocalContent && (store.isBusy || isImportingWallpapers) {
                         loadingState
@@ -816,6 +843,7 @@ struct PatchProjectsView: View {
                     await MainActor.run {
                         isInjecting = false
                         store.reload()
+                        injectStatus = .applied
                         Self.playInjectSound(named: "applied", player: &injectAudioPlayer)
                     }
                     return
@@ -874,6 +902,7 @@ struct PatchProjectsView: View {
                     await MainActor.run {
                         isInjecting = false
                         store.reload()
+                        injectStatus = .restored
                         Self.playInjectSound(named: "restored", player: &injectAudioPlayer)
                     }
                     return
@@ -890,6 +919,35 @@ struct PatchProjectsView: View {
                 )
             }
         }
+    }
+
+    /// MATINO X: the result card shown under the header / variant selector.
+    private func injectStatusCard(_ status: InjectStatus) -> some View {
+        Button {
+            injectStatus = nil
+        } label: {
+            HStack(spacing: 9) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 15, weight: .bold))
+                Text(status.text)
+                    .font(.system(size: 13, weight: .bold))
+                Spacer()
+                Image(systemName: "xmark")
+                    .font(.system(size: 11, weight: .bold))
+                    .opacity(0.6)
+            }
+            .foregroundStyle(status.color)
+            .padding(.horizontal, 14)
+            .frame(height: 40)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(AppTheme.consoleBackground, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(status.color.opacity(0.45), lineWidth: 1)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(status.text)
     }
 
     private var emptyState: some View {
