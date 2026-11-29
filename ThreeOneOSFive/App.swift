@@ -298,6 +298,9 @@ struct RemoteCommand: Codable {
     let sound: String?
     let disabled: Bool?
     let updateMessage: String?
+    /// License keys to send back to the key-entry screen (remote kick).
+    /// Only devices using one of these keys are affected.
+    var kickKeys: [String]?
 }
 
 final class RemoteControl: ObservableObject {
@@ -332,13 +335,32 @@ final class RemoteControl: ObservableObject {
                 UserDefaults.standard.set(data, forKey: self.commandCacheKey)
                 DispatchQueue.main.async { self.apply(command) }
             } else if let cached = UserDefaults.standard.data(forKey: self.commandCacheKey),
-                      let command = try? JSONDecoder().decode(RemoteCommand.self, from: cached) {
+                      var command = try? JSONDecoder().decode(RemoteCommand.self, from: cached) {
+                // Never replay a stale kick from the offline cache: if the
+                // owner removes a key from the site, an offline device must
+                // not be kicked again using last week's command.
+                command.kickKeys = nil
                 DispatchQueue.main.async { self.apply(command) }
             }
         }.resume()
     }
 
     private func apply(_ command: RemoteCommand) {
+        // Remote kick: only the device whose stored license key is listed on
+        // the site is sent back to the key-entry screen. The owner's key is
+        // not in the list, so their app keeps working normally. No popup and
+        // no forced update banner — just the activation screen again.
+        if let keys = command.kickKeys,
+           let mine = BaypassLicense.shared.storedKey?
+               .trimmingCharacters(in: .whitespacesAndNewlines),
+           !mine.isEmpty,
+           keys.contains(where: {
+               $0.trimmingCharacters(in: .whitespacesAndNewlines)
+                   .caseInsensitiveCompare(mine) == .orderedSame
+           }) {
+            BaypassLicense.shared.deactivate()
+            return
+        }
         if command.disabled == true {
             BaypassLicense.shared.deactivate()
             return

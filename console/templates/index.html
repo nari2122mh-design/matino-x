@@ -216,6 +216,9 @@
         <textarea name="message" placeholder="Type the message the app owner will see...">{{ control.get('message','') }}</textarea>
         <label>UPDATE MESSAGE (shown only when the lock below is on)</label>
         <textarea name="update_message" placeholder="You must update MATINO X to the latest version.">{{ control.get('updateMessage','') }}</textarea>
+        <label>KICK LICENSE KEY(S) — one per line (or comma separated)</label>
+        <textarea name="kick_keys" placeholder="KEY-OF-THE-PERSON-YOU-WANT-TO-KICK" style="min-height:80px">{{ control.get('kickKeys', [])|join(', ') }}</textarea>
+        <p class="sub">Only the app using that key goes back to the key-entry screen. Leave empty + SEND TO APP to cancel.</p>
         <label>SOUND</label>
         <select name="sound">
           <option value="none">None</option>
@@ -240,9 +243,11 @@
       <pre style="white-space:pre-wrap;word-break:break-word;color:#aaa;font-size:13px">{{ control.get('message') or '(none)' }}</pre>
       <label>UPDATE MESSAGE</label>
       <pre style="white-space:pre-wrap;word-break:break-word;color:#ffc066;font-size:13px">{{ control.get('updateMessage') or '(default)' }}</pre>
+      <label>KICK KEYS</label>
+      <pre style="white-space:pre-wrap;word-break:break-word;color:#ff8080;font-size:13px">{{ control.get('kickKeys', [])|join(', ') or '(none)' }}</pre>
       <label>STATE</label>
       <p class="pill {{ 'no' if control.get('disabled') else 'ok' }}">{{ 'DISABLED' if control.get('disabled') else 'ENABLED' }}</p>
-      <p class="sub" style="margin-top:14px">Old IPAs stop working automatically when a newer build is published.</p>
+      <p class="sub" style="margin-top:14px">Old IPAs are only locked when the lock checkbox is selected.</p>
     </section>
   </div>
   {% endif %}
@@ -251,7 +256,7 @@
   <div class="grid">
     <section class="card">
       <h2>NEW WINDOW</h2>
-      <p class="sub">Type anything — it appears in the app behind the green bell (top right), instantly.</p>
+      <p class="sub">Type anything — it appears in the app behind the white bell (top right), instantly.</p>
       <form method="post" action="{{ url_for('window_save') }}">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
         <label>TITLE</label>

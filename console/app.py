@@ -806,6 +806,14 @@ def control_save():
     # Locking is opt-in: without the checkbox the app never gets a build
     # lock, so an older IPA keeps working and no banner interrupts the user.
     lock_old = request.form.get("lock_old") == "1"
+    # Remote kick: one or more license keys, one per line or comma separated.
+    # The app compares them with its own stored key and returns only those
+    # devices to the key-entry screen; the owner's key stays out of the list.
+    kick_keys = [
+        k.strip()[:200]
+        for k in re.split(r"[\n,]", request.form.get("kick_keys", ""))
+        if k.strip()
+    ][:20]
     # activeBuildID forces old IPAs to update (only with the explicit lock).
     # targetBuildID is the gate for the popup: without it the app ignores the
     # message entirely, so set it when a message exists (or when locked) to
@@ -820,9 +828,10 @@ def control_save():
         "messageID": secrets.token_hex(8),
         "sound": sound,
         "disabled": disabled,
+        "kickKeys": kick_keys,
     }
     ok = save_json("BundledFiles/app_control.json", payload, "Update app control")
-    audit("app_control", f"msg={bool(message)} sound={sound} disabled={disabled} lock={lock_old}", alert=True)
+    audit("app_control", f"msg={bool(message)} sound={sound} disabled={disabled} lock={lock_old} kick={len(kick_keys)}", alert=True)
     flash("App control saved." if ok else "Save failed (check GH_TOKEN).")
     return redirect(url_for("index", tab="control"))
 
