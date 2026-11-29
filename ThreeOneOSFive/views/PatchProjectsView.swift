@@ -904,7 +904,7 @@ struct PatchProjectsView: View {
                             store.reload()
                             injectStatus = .applied
                         }
-                        Self.playInjectSound(named: "applied", player: &injectAudioPlayer)
+                        Self.buzz(.medium)
                     }
                     return
                 } catch {
@@ -922,17 +922,11 @@ struct PatchProjectsView: View {
         }
     }
 
-    /// MATINO X: bundled confirmation sound for a list-level INJECT.
-    private static func playInjectSound(named name: String, player: inout AVAudioPlayer?) {
-        guard let url = appSoundURL(name) else { return }
-        do {
-            let audio = try AVAudioPlayer(contentsOf: url)
-            audio.prepareToPlay()
-            audio.play()
-            player = audio
-        } catch {
-            // Audio is cosmetic only; never surface an error for it.
-        }
+    /// MATINO X: haptic feedback instead of a sound on INJECT / INJECTED.
+    private static func buzz(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
+        let generator = UIImpactFeedbackGenerator(style: style)
+        generator.prepare()
+        generator.impactOccurred()
     }
 
     /// MATINO X: INJECTED state - restores the original files for this
@@ -965,7 +959,7 @@ struct PatchProjectsView: View {
                             store.reload()
                             injectStatus = .restored
                         }
-                        Self.playInjectSound(named: "restored", player: &injectAudioPlayer)
+                        Self.buzz(.light)
                     }
                     return
                 } catch {
