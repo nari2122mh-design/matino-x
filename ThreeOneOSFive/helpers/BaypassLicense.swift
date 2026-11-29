@@ -153,14 +153,15 @@ final class BaypassLicense: ObservableObject {
                 self.isChecking = false
                 switch outcome {
                 case .accepted(let doc):
+                    if matinoLicenseIsExpired(duration: doc.duration,
+                                              start: Self.licenseDocDate(doc)) {
+                        self.statusMessage = "This key has expired. Ask for a new one."
+                        return
+                    }
                     UserDefaults.standard.set(trimmed, forKey: Self.storedKeyDefaultsKey)
                     self.isActivated = true
                     self.statusMessage = nil
                     self.applyLicenseInfo(doc)
-                    // Entering the key again starts a fresh local period, so a
-                    // previously expired key does not bounce the owner back to
-                    // this screen on the next re-check.
-                    self.renewLicenseLocally(with: doc.duration)
                 case .rejected(let message), .unavailable(let message):
                     self.statusMessage = message
                 }
@@ -195,36 +196,16 @@ final class BaypassLicense: ObservableObject {
         lockExpired()
     }
 
-    /// Entering a valid key again grants a fresh local period of the same
-    /// duration. A newer local start wins over the document's old createdAt.
-    private func renewLicenseLocally(with duration: String?) {
-        licenseDuration = duration
-        let now = Date()
-        licenseStartDate = now
-        UserDefaults.standard.set(duration, forKey: Self.durationDefaultsKey)
-        UserDefaults.standard.set(now.timeIntervalSince1970, forKey: Self.startDefaultsKey)
-    }
-
     /// Called on the main thread whenever the license document is available.
     private func applyLicenseInfo(_ doc: LicenseDoc) {
         licenseDuration = doc.duration
         UserDefaults.standard.set(doc.duration, forKey: Self.durationDefaultsKey)
-        if let createdAt = doc.createdAt {
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            let docDate = formatter.date(from: createdAt)
-                ?? ISO8601DateFormatter().date(from: createdAt)
-            if let local = licenseStartDate, let docDate, local > docDate {
-                return // keep the newer local start from a recent activation
-            }
-            licenseStartDate = docDate
-            if let docDate {
-                UserDefaults.standard.set(docDate.timeIntervalSince1970,
-                                          forKey: Self.startDefaultsKey)
-            } else {
-                UserDefaults.standard.removeObject(forKey: Self.startDefaultsKey)
-            }
-        } else if licenseStartDate == nil {
+        let docDate = Self.licenseDocDate(doc)
+        licenseStartDate = docDate
+        if let docDate {
+            UserDefaults.standard.set(docDate.timeIntervalSince1970,
+                                      forKey: Self.startDefaultsKey)
+        } else {
             UserDefaults.standard.removeObject(forKey: Self.startDefaultsKey)
         }
     }
@@ -273,6 +254,14 @@ final class BaypassLicense: ObservableObject {
         let deviceID: String?
         let duration: String?
         let createdAt: String?
+    }
+
+    private static func licenseDocDate(_ doc: LicenseDoc) -> Date? {
+        guard let createdAt = doc.createdAt else { return nil }
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.date(from: createdAt)
+            ?? ISO8601DateFormatter().date(from: createdAt)
     }
 
     // MARK: - Activation logic (single device)
