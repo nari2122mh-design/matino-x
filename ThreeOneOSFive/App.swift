@@ -111,6 +111,7 @@ struct ThreeOneOSFiveApp: App {
                 )
             }
             .onAppear {
+                license.checkLocalExpiry()
                 license.revalidateStoredKey()
                 remote.check()
                 if !showOnboarding && license.isActivated {
@@ -125,12 +126,20 @@ struct ThreeOneOSFiveApp: App {
                 if active { remote.check() }
             }
             .onChange(of: scenePhase) { phase in
-                guard phase == .active, !showOnboarding, license.isActivated else { return }
+                guard phase == .active, !showOnboarding else { return }
+                // A license that ran out while the app was open must send the
+                // user back to the key screen on the next foreground event.
+                license.checkLocalExpiry()
+                guard license.isActivated else { return }
                 appState.detectSupport()
                 // A key moved to another device must be revoked when we return
                 // to the foreground, not only once at launch.
                 license.revalidateStoredKey()
                 remote.check()
+            }
+            // Keep enforcing the license clock even when the app stays open.
+            .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
+                license.checkLocalExpiry()
             }
             .onOpenURL { url in
                 patchDraftCoordinator.presentImport(url)

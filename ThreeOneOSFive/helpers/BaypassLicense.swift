@@ -22,10 +22,32 @@ final class BaypassLicense: ObservableObject {
     private static let apiKey = "AIzaSyDDk-5RZaPuOtCd86aFhgXpMUNGaTtx5EQ"
     private static let collectionID = "licenses"
     private static let storedKeyDefaultsKey = "baypassx.license.key"
+    private static let durationDefaultsKey = "baypassx.license.duration"
+    private static let startDefaultsKey = "baypassx.license.start"
     private static let deviceIDDefaultsKey = "baypassx.device.id"
 
     private init() {
-        isActivated = UserDefaults.standard.string(forKey: Self.storedKeyDefaultsKey) != nil
+        let key = UserDefaults.standard.string(forKey: Self.storedKeyDefaultsKey)
+        licenseDuration = UserDefaults.standard.string(forKey: Self.durationDefaultsKey)
+        let start = UserDefaults.standard.double(forKey: Self.startDefaultsKey)
+        licenseStartDate = start > 0 ? Date(timeIntervalSince1970: start) : nil
+        // An expired license must never open the app, even before the first
+        // network re-check finishes (or when the device is offline).
+        isActivated = key != nil && !Self.isExpired(
+            duration: licenseDuration, start: licenseStartDate
+        )
+    }
+
+    /// True once createdAt + duration is in the past. "Lifetime" never expires.
+    static func isExpired(duration: String?, start: Date?) -> Bool {
+        guard let duration, !duration.isEmpty,
+              !duration.lowercased().contains("life"),
+              let start, let seconds = durationInSeconds(duration) else { return false }
+        return start.addingTimeInterval(seconds).timeIntervalSinceNow <= 0
+    }
+
+    var isExpired: Bool {
+        Self.isExpired(duration: licenseDuration, start: licenseStartDate)
     }
 
     var storedKey: String? {
@@ -134,39 +156,68 @@ final class BaypassLicense: ObservableObject {
                     return
                 }
                 self.applyLicenseInfo(doc)
+                if self.isExpired { self.lockExpired() }
             }
         }
+    }
+
+    /// Local expiry guard, called at launch and every time the app becomes
+    /// active. Works offline because the license dates are cached on device.
+    func checkLocalExpiry() {
+        guard isActivated, isExpired else { return }
+        lockExpired()
     }
 
     /// Called on the main thread whenever the license document is available.
     private func applyLicenseInfo(_ doc: LicenseDoc) {
         licenseDuration = doc.duration
+        UserDefaults.standard.set(doc.duration, forKey: Self.durationDefaultsKey)
         if let createdAt = doc.createdAt {
             let formatter = ISO8601DateFormatter()
             formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            licenseStartDate = formatter.date(from: createdAt)
+            let date = formatter.date(from: createdAt)
                 ?? ISO8601DateFormatter().date(from: createdAt)
+            licenseStartDate = date
+            if let date {
+                UserDefaults.standard.set(date.timeIntervalSince1970,
+                                          forKey: Self.startDefaultsKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: Self.startDefaultsKey)
+            }
         } else {
             licenseStartDate = nil
+            UserDefaults.standard.removeObject(forKey: Self.startDefaultsKey)
         }
     }
 
     func deactivate() {
         UserDefaults.standard.removeObject(forKey: Self.storedKeyDefaultsKey)
+        clearLicenseDates()
         isActivated = false
         statusMessage = nil
-        licenseDuration = nil
-        licenseStartDate = nil
         // Intentionally keep the server-side device binding: the key stays
         // tied to this device and cannot be reused on another one.
     }
 
     private func lock() {
         UserDefaults.standard.removeObject(forKey: Self.storedKeyDefaultsKey)
+        clearLicenseDates()
         isActivated = false
         statusMessage = "This license is no longer valid on this device."
+    }
+
+    private func lockExpired() {
+        UserDefaults.standard.removeObject(forKey: Self.storedKeyDefaultsKey)
+        clearLicenseDates()
+        isActivated = false
+        statusMessage = "Your license has expired. Enter a new key."
+    }
+
+    private func clearLicenseDates() {
         licenseDuration = nil
         licenseStartDate = nil
+        UserDefaults.standard.removeObject(forKey: Self.durationDefaultsKey)
+        UserDefaults.standard.removeObject(forKey: Self.startDefaultsKey)
     }
 
     // MARK: - Outcome
