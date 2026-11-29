@@ -117,7 +117,7 @@ struct SettingsView: View {
 
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
-                        LabeledContent(language.text("dashboard.hardware_model"), value: AppInfo.hardwareDisplayName)
+                        LabeledContent("IPHONE MODEL", value: AppInfo.displayMachineName)
                         LabeledContent(language.text("settings.ios_version"), value: "\(AppInfo.osVersion) (\(AppInfo.osBuild))")
                     }
                     .padding(14)
