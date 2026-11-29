@@ -799,15 +799,11 @@ struct PatchProjectsView: View {
                 inject(item)
             }
         } label: {
-            HStack(spacing: 5) {
-                Image(systemName: "doc.fill")
-                    .font(.system(size: 10, weight: .semibold))
-                Text(receipt != nil ? "INJECTED" : "INJECT")
-                    .font(.system(size: 12, weight: .bold))
-                    .id(receipt != nil)
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
-                    .animation(.spring(response: 0.35, dampingFraction: 0.8), value: receipt != nil)
-            }
+            Text(receipt != nil ? "INJECTED" : "INJECT")
+                .font(.system(size: 12, weight: .bold))
+                .id(receipt != nil)
+                .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                .animation(.spring(response: 0.35, dampingFraction: 0.8), value: receipt != nil)
             .foregroundStyle(.white)
             .padding(.horizontal, 10)
             .frame(height: 30)
@@ -1051,11 +1047,17 @@ private struct PatchProjectRow: View {
     ///   (comment from the site, if any)
     private var referenceRow: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(PatchProjectStore.displayName(for: item.packageURL.lastPathComponent)
-                 ?? item.project?.name
-                 ?? language.text("patch.locked_project"))
-                .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(.primary)
+            HStack(spacing: 6) {
+                Image(systemName: item.isLocked ? "lock.doc.fill" : "doc.fill")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.secondary)
+                Text(PatchProjectStore.displayName(for: item.packageURL.lastPathComponent)
+                     ?? item.project?.name
+                     ?? language.text("patch.locked_project"))
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(.primary)
+                Spacer(minLength: 0)
+            }
             Text(variantLine)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
@@ -1077,7 +1079,8 @@ private struct PatchProjectRow: View {
 
     private var classicRow: some View {
         HStack(spacing: 12) {
-            AppRowIcon(systemName: item.isLocked ? "lock.doc.fill" : "shippingbox.fill")
+            AppRowIcon(systemName: item.isLocked ? "lock.doc.fill" : "doc.fill",
+                       symbolSize: 12, frameSize: 24)
             VStack(alignment: .leading, spacing: 3) {
                 // MATINO X: show the name chosen on the site when available.
                 Text(PatchProjectStore.displayName(for: item.packageURL.lastPathComponent)
