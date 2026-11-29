@@ -1049,17 +1049,11 @@ private struct PatchProjectRow: View {
     ///   (comment from the site, if any)
     private var referenceRow: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
-                Image(systemName: item.isLocked ? "lock.doc.fill" : "doc.fill")
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundStyle(.secondary)
-                Text(PatchProjectStore.displayName(for: item.packageURL.lastPathComponent)
-                     ?? item.project?.name
-                     ?? language.text("patch.locked_project"))
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(.primary)
-                Spacer(minLength: 0)
-            }
+            Text(PatchProjectStore.displayName(for: item.packageURL.lastPathComponent)
+                 ?? item.project?.name
+                 ?? language.text("patch.locked_project"))
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(.primary)
             Text(variantLine)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
