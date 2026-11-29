@@ -766,7 +766,8 @@ struct PatchProjectsView: View {
         } label: {
             Text(receipt != nil ? "INJECTED" : "INJECT")
                 .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(.primary)
+                // MATINO X: green while it can be injected, red once applied.
+                .foregroundStyle(receipt != nil ? Color.red : Color.green)
                 .padding(.horizontal, 14)
                 .frame(height: 34)
                 .background(AppTheme.consoleBackground, in: RoundedRectangle(cornerRadius: 8))
