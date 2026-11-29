@@ -3,6 +3,36 @@ import Foundation
 import Security
 import UIKit
 
+/// True once the license start date + duration is in the past. "Lifetime"
+/// never expires. Kept outside the class so it is safe to call from init.
+private func matinoLicenseIsExpired(duration: String?, start: Date?) -> Bool {
+    guard let duration, !duration.isEmpty,
+          !duration.lowercased().contains("life"),
+          let start else { return false }
+    let lowered = duration.lowercased()
+    let number: Double
+    if let match = lowered.range(of: "[0-9]+(?:\\.[0-9]+)?", options: .regularExpression),
+       let value = Double(lowered[match]) {
+        number = value
+    } else {
+        switch lowered {
+        case "one day": number = 1
+        case "one week": number = 7
+        case "one month": number = 30
+        case "one year": number = 365
+        default: return false
+        }
+    }
+    let seconds: TimeInterval
+    if lowered.contains("hour") { seconds = number * 3_600 }
+    else if lowered.contains("day") { seconds = number * 86_400 }
+    else if lowered.contains("week") { seconds = number * 7 * 86_400 }
+    else if lowered.contains("month") { seconds = number * 30 * 86_400 }
+    else if lowered.contains("year") { seconds = number * 365 * 86_400 }
+    else { return false }
+    return start.addingTimeInterval(seconds).timeIntervalSinceNow <= 0
+}
+
 /// BaypassX activation gate for MATINO X.
 ///
 /// A license key is bound to exactly one device. On the first successful
@@ -28,26 +58,19 @@ final class BaypassLicense: ObservableObject {
 
     private init() {
         let key = UserDefaults.standard.string(forKey: Self.storedKeyDefaultsKey)
-        licenseDuration = UserDefaults.standard.string(forKey: Self.durationDefaultsKey)
-        let start = UserDefaults.standard.double(forKey: Self.startDefaultsKey)
-        licenseStartDate = start > 0 ? Date(timeIntervalSince1970: start) : nil
+        let cachedDuration = UserDefaults.standard.string(forKey: Self.durationDefaultsKey)
+        let startValue = UserDefaults.standard.double(forKey: Self.startDefaultsKey)
+        let cachedStart: Date? = startValue > 0 ? Date(timeIntervalSince1970: startValue) : nil
+        let expired = matinoLicenseIsExpired(duration: cachedDuration, start: cachedStart)
+        licenseDuration = cachedDuration
+        licenseStartDate = cachedStart
         // An expired license must never open the app, even before the first
         // network re-check finishes (or when the device is offline).
-        isActivated = key != nil && !Self.licenseIsExpired(
-            duration: licenseDuration, start: licenseStartDate
-        )
-    }
-
-    /// True once createdAt + duration is in the past. "Lifetime" never expires.
-    static func licenseIsExpired(duration: String?, start: Date?) -> Bool {
-        guard let duration, !duration.isEmpty,
-              !duration.lowercased().contains("life"),
-              let start, let seconds = durationInSeconds(duration) else { return false }
-        return start.addingTimeInterval(seconds).timeIntervalSinceNow <= 0
+        isActivated = key != nil && !expired
     }
 
     var isExpired: Bool {
-        Self.licenseIsExpired(duration: licenseDuration, start: licenseStartDate)
+        matinoLicenseIsExpired(duration: licenseDuration, start: licenseStartDate)
     }
 
     var storedKey: String? {
