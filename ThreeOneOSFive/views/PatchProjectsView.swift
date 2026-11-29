@@ -799,15 +799,18 @@ struct PatchProjectsView: View {
                 inject(item)
             }
         } label: {
-            Text(receipt != nil ? "INJECTED" : "INJECT")
-                .font(.system(size: 13, weight: .bold))
-                // MATINO X: green while it can be injected, red once applied.
-                .foregroundStyle(receipt != nil ? Color.red : Color.green)
-                .id(receipt != nil)
-                .transition(.opacity.combined(with: .scale(scale: 0.92)))
-                .animation(.spring(response: 0.35, dampingFraction: 0.8), value: receipt != nil)
-                .padding(.horizontal, 14)
-                .frame(height: 34)
+            HStack(spacing: 5) {
+                Image(systemName: "doc.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                Text(receipt != nil ? "INJECTED" : "INJECT")
+                    .font(.system(size: 12, weight: .bold))
+                    .id(receipt != nil)
+                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                    .animation(.spring(response: 0.35, dampingFraction: 0.8), value: receipt != nil)
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 10)
+            .frame(height: 30)
                 .background(AppTheme.consoleBackground, in: RoundedRectangle(cornerRadius: 8))
                 .overlay {
                     RoundedRectangle(cornerRadius: 8)
