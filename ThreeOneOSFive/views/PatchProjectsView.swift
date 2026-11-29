@@ -970,10 +970,10 @@ struct PatchProjectsView: View {
     /// from the bell side and disappears by itself after 3 seconds.
     private func injectStatusPill(_ status: InjectStatus) -> some View {
         Text(status.text)
-            .font(.system(size: 10, weight: .heavy))
+            .font(.system(size: 12, weight: .heavy))
             .foregroundStyle(status.color)
-            .padding(.horizontal, 9)
-            .frame(height: 26)
+            .padding(.horizontal, 11)
+            .frame(height: 28)
             .fixedSize()
             .overlay {
                 Capsule(style: .continuous)
