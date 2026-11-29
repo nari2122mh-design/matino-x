@@ -4,6 +4,24 @@ import UniformTypeIdentifiers
 import Combine
 import AVFoundation
 
+/// Renders AIM / HOLOGRAM / SKIN / MISC in the bold display style used by
+/// the owner (𝗔𝗜𝗠) without shipping a separate custom font.
+private func displayBold(_ text: String) -> String {
+    String(text.unicodeScalars.map { scalar in
+        let v = scalar.value
+        if v >= 65 && v <= 90 {
+            return Character(UnicodeScalar(0x1D5D4 + Int(v - 65))!)
+        }
+        if v >= 97 && v <= 122 {
+            return Character(UnicodeScalar(0x1D5EE + Int(v - 97))!)
+        }
+        if v >= 48 && v <= 57 {
+            return Character(UnicodeScalar(0x1D7EC + Int(v - 48))!)
+        }
+        return Character(scalar)
+    })
+}
+
 /// Thin outlined text (like the reference screenshot) using NSAttributedString.
 private struct OutlinedText: UIViewRepresentable {
     let text: String
@@ -549,11 +567,10 @@ struct PatchProjectsView: View {
                         .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
                 }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(displayBold(title))
                     .font(.system(size: 30, weight: .heavy))
                     .foregroundStyle(.white)
-                    .tracking(2)
-                    .shadow(color: Color.white.opacity(0.38), radius: 6, x: 0, y: 0)
+                    .tracking(1)
                 OutlinedText(text: "ONLINE \(title) PATCHES")
             }
             Spacer(minLength: 0)
