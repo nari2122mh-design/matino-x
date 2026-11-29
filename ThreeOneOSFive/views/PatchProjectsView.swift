@@ -4,6 +4,32 @@ import UniformTypeIdentifiers
 import Combine
 import AVFoundation
 
+/// Thin outlined text (like the reference screenshot) using NSAttributedString.
+private struct OutlinedText: UIViewRepresentable {
+    let text: String
+    var size: CGFloat = 12
+    var stroke: CGFloat = 0.9
+    var color: UIColor = .white
+
+    func makeUIView(context: Context) -> UILabel {
+        let label = UILabel()
+        label.numberOfLines = 1
+        label.backgroundColor = .clear
+        return label
+    }
+
+    func updateUIView(_ label: UILabel, context: Context) {
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: size, weight: .bold),
+            .strokeColor: color,
+            .strokeWidth: stroke,
+            .foregroundColor: UIColor.clear,
+            .kern: 1.6,
+        ]
+        label.attributedText = NSAttributedString(string: text, attributes: attributes)
+    }
+}
+
 /// MATINO X: sound URL from embedded media (no separate bundle files).
 private func appSoundURL(_ name: String) -> URL? {
     switch name {
@@ -522,22 +548,13 @@ struct PatchProjectsView: View {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
                 }
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 24, weight: .heavy))
-                    .foregroundStyle(.primary)
-                    .tracking(1.4)
-                    .shadow(color: Color.white.opacity(0.22), radius: 3, x: 0, y: 1)
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(LinearGradient(
-                        colors: [.white.opacity(0.85), .white.opacity(0.05)],
-                        startPoint: .leading, endPoint: .trailing
-                    ))
-                    .frame(width: 42, height: 2)
-                Text("ONLINE \(title) PATCHES")
-                    .font(.system(size: 13, weight: .semibold))
-                    .tracking(0.9)
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 30, weight: .heavy))
+                    .foregroundStyle(.white)
+                    .tracking(2)
+                    .shadow(color: Color.white.opacity(0.38), radius: 6, x: 0, y: 0)
+                OutlinedText(text: "ONLINE \(title) PATCHES")
             }
             Spacer(minLength: 0)
         }
