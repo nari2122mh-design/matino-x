@@ -56,7 +56,7 @@ jobs:
             ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
                 -R estral2122:80:localhost:7860 ssh.localhost.run > tunnel.log 2>&1 &
             for i in $(seq 1 15); do
-              URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.(lhr\.life|localhost\.run|loca\.lt)' tunnel.log | head -1)
+              URL=$(grep -oE 'https://[a-zA-Z0-9.-]+' tunnel.log | grep -E 'estral2122\.(lhr\.life|localhost\.run|loca\.lt)' | head -1)
               [ -n "$URL" ] && break
               sleep 4
             done
