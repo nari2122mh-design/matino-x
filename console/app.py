@@ -778,12 +778,33 @@ def key_unkick():
     return redirect(url_for("index", tab="keys"))
 
 
+def parse_key_list(values) -> list[str]:
+    """Accept repeated form fields, a comma list, or a JSON/list-style string."""
+    out: list[str] = []
+    for value in values:
+        text = str(value)
+        parts = None
+        try:
+            parsed = json.loads(text)
+            if isinstance(parsed, list):
+                parts = parsed
+        except Exception:
+            pass
+        if parts is None:
+            parts = re.split(r"[\s,]+", text.strip("[]'\" "))
+        for part in parts:
+            key = str(part).strip().strip("'\"[] ")
+            if key and len(key) <= 120 and key not in out:
+                out.append(key)
+    return out
+
+
 @app.route("/key/kick_many", methods=["POST"])
 def key_kick_many():
     """Kick every selected license key in one click."""
     if not logged_in():
         return redirect(url_for("index"))
-    keys = [k.strip()[:120] for k in request.form.getlist("keys") if k.strip()]
+    keys = parse_key_list(request.form.getlist("keys"))
     if not keys:
         flash("Select at least one key.")
         return redirect(url_for("index", tab="keys"))
@@ -809,7 +830,7 @@ def key_unkick_many():
     """Cancel kicks for every selected license key."""
     if not logged_in():
         return redirect(url_for("index"))
-    keys = {k.strip() for k in request.form.getlist("keys") if k.strip()}
+    keys = set(parse_key_list(request.form.getlist("keys")))
     ctrl = load_json("BundledFiles/app_control.json")
     if not isinstance(ctrl, dict):
         flash("Could not read app control. Try again.")
