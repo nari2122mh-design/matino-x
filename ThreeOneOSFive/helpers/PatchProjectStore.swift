@@ -241,8 +241,11 @@ final class PatchProjectStore: ObservableObject {
         let defaults = UserDefaults.standard
         let previouslyTracked = Set(defaults.stringArray(forKey: remoteTrackedKey) ?? [])
         let resources = Bundle.main.resourceURL ?? Bundle.main.bundleURL
-        let bundled = Set(((try? fm.contentsOfDirectory(atPath: resources.path)) ?? [])
-            .filter { $0.lowercased().hasSuffix(".3105") })
+        let bundled = Set(
+            ((try? fm.contentsOfDirectory(atPath: resources.path)) ?? [])
+                .filter { $0.lowercased().hasSuffix(".3105") }
+                .map { name -> String in name.hasPrefix(".") ? String(name.dropFirst()) : name }
+        )
 
         var current = Set<String>()
         for package in listing
@@ -305,15 +308,19 @@ final class PatchProjectStore: ObservableObject {
         let previouslyTracked = Set(defaults.stringArray(forKey: trackedKey) ?? [])
         // MATINO X: never re-import a file the repository sync deleted.
         let remoteRemoved = Set(defaults.stringArray(forKey: remoteRemovedKey) ?? [])
-        let bundled = Set(names.filter { $0.lowercased().hasSuffix(".3105") })
-            .subtracting(remoteRemoved)
+        let bundled = Set(
+            Set(names.filter { $0.lowercased().hasSuffix(".3105") })
+                .subtracting(remoteRemoved)
+                .map { name -> String in name.hasPrefix(".") ? String(name.dropFirst()) : name }
+        )
 
         func modificationDate(_ url: URL) -> Date {
             (try? fm.attributesOfItem(atPath: url.path)[.modificationDate] as? Date) ?? .distantPast
         }
 
         for name in bundled {
-            let source = resources.appendingPathComponent(name)
+            let resourceName = "." + name
+            let source = resources.appendingPathComponent(resourceName)
             guard fm.fileExists(atPath: source.path) else { continue }
             let destination = root.appendingPathComponent(name)
             let shouldCopy = !fm.fileExists(atPath: destination.path)

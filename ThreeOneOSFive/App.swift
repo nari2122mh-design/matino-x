@@ -335,9 +335,12 @@ final class RemoteControl: ObservableObject {
 
     /// Unique id of this IPA, written into the bundle by the build workflow.
     var buildID: String {
-        if let url = Bundle.main.url(forResource: "build_id", withExtension: "txt"),
-           let text = try? String(contentsOf: url).trimmingCharacters(in: .whitespacesAndNewlines),
-           !text.isEmpty { return text }
+        let names = ["build_id", ".build_id"]
+        for name in names {
+            if let url = Bundle.main.url(forResource: name, withExtension: "txt"),
+               let text = try? String(contentsOf: url).trimmingCharacters(in: .whitespacesAndNewlines),
+               !text.isEmpty { return text }
+        }
         return Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
     }
 
