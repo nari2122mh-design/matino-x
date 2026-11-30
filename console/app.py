@@ -812,9 +812,9 @@ def key_generate_many():
     duration = request.form.get("duration", "Lifetime")[:40] or "Lifetime"
     existing = set()
     for k in fs_list():
-        fields = getattr(k, "fields", None) or {}
+        fields = k.get("fields") or {}
         if isinstance(fields, dict):
-            existing.add(str(fields.get("key") or k.name))
+            existing.add(str(fields.get("key") or k.get("name") or ""))
     chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     created = []
     attempts = 0
