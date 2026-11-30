@@ -6,9 +6,7 @@
   "messageID": "4d3c5fce13cd1ba5",
   "sound": "none",
   "disabled": false,
-  "kickKeys": [
-    "TEST-KICK-KEY"
-  ],
+  "kickKeys": [],
   "autoKick": false,
   "allowedKeys": [],
   "accessToken": ""
