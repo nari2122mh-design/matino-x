@@ -1,4 +1,4 @@
-// MATINO X console - key handling (kept external so strict CSP stays intact).
+// ESTRAL console - key handling (kept external so strict CSP stays intact).
 function makeKey() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let out = "baypassx-";

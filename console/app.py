@@ -799,6 +799,42 @@ def parse_key_list(values) -> list[str]:
     return out
 
 
+@app.route("/key/generate_many", methods=["POST"])
+def key_generate_many():
+    """Create several fresh license keys in one click."""
+    if not logged_in():
+        return redirect(url_for("index"))
+    try:
+        count = int(request.form.get("count", "7"))
+    except (TypeError, ValueError):
+        count = 7
+    count = max(1, min(count, 20))
+    duration = request.form.get("duration", "Lifetime")[:40] or "Lifetime"
+    existing = set()
+    for k in fs_list():
+        fields = getattr(k, "fields", None) or {}
+        if isinstance(fields, dict):
+            existing.add(str(fields.get("key") or k.name))
+    chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    created = []
+    attempts = 0
+    while len(created) < count and attempts < count * 20:
+        attempts += 1
+        key = "baypassx-" + "-".join(
+            "".join(secrets.choice(chars) for _ in range(4)) for _ in range(3)
+        )
+        if key in existing or key in created:
+            continue
+        doc_id = re.sub(r"[^A-Za-z0-9_-]", "_", key)
+        if fs_write(doc_id, {"key": key, "package": "ESTRAL",
+                             "duration": duration, "status": "Active"}):
+            created.append(key)
+    audit("key_generate_many", f"{len(created)} keys", alert=True)
+    flash(f"Generated {len(created)} key(s): " + ", ".join(created) if created
+          else "Generation failed (check Firestore API key/rules).")
+    return redirect(url_for("index", tab="keys"))
+
+
 @app.route("/key/kick_many", methods=["POST"])
 def key_kick_many():
     """Kick every selected license key in one click."""
