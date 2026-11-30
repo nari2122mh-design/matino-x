@@ -101,7 +101,7 @@ struct AppLogo: View {
 
     var body: some View {
         Group {
-            // MATINO: embedded dragon logo (no separate bundle file).
+            // ESTRAL: embedded dragon logo (no separate bundle file).
             if let data = EmbeddedMedia.imageData(EmbeddedMedia.dragon),
                let icon = UIImage(data: data) {
                 Image(uiImage: icon)

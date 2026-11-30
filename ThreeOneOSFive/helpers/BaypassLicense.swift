@@ -33,7 +33,7 @@ private func matinoLicenseIsExpired(duration: String?, start: Date?) -> Bool {
     return start.addingTimeInterval(seconds).timeIntervalSinceNow <= 0
 }
 
-/// BaypassX activation gate for MATINO.
+/// BaypassX activation gate for ESTRAL.
 ///
 /// A license key is bound to exactly one device. On the first successful
 /// activation the device identifier is written into the Firestore document;
@@ -462,7 +462,7 @@ struct BaypassActivationView: View {
                     // Brand
                     VStack(spacing: 12) {
                         AppLogo(size: 84)
-                        Text("MATINO")
+                        Text("ESTRAL")
                             .font(.system(size: 32, weight: .heavy, design: .rounded))
                             .tracking(0.5)
                         Text("Enter your license key to unlock the app.")

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// MATINO: switches that hide non-essential sections in Settings.
+/// ESTRAL: switches that hide non-essential sections in Settings.
 private enum SettingsLayout {
     static let showsFeatures = false
     static let showsAppHeader = true
@@ -122,7 +122,7 @@ struct SettingsView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
-                // MATINO: license remaining time card.
+                // ESTRAL: license remaining time card.
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
                         LabeledContent("LICENSE TIME", value: license.remainingTimeText)
@@ -213,7 +213,7 @@ struct SettingsView: View {
                     }
                 }
 
-                // MATINO: exit/deactivate button - removes the stored license key.
+                // ESTRAL: exit/deactivate button - removes the stored license key.
                 Section {
                     Button(role: .destructive) {
                         license.deactivate()

@@ -22,7 +22,7 @@ struct ThreeOneOSFiveApp: App {
 
     init() {
         setupLogCapture()
-        log("app: MATINO launching — iOS \(AppInfo.osVersion) (\(AppInfo.osBuild)) \(AppInfo.machineName)")
+        log("app: ESTRAL launching — iOS \(AppInfo.osVersion) (\(AppInfo.osBuild)) \(AppInfo.machineName)")
     }
 
     private var language: AppLanguage {
@@ -92,7 +92,7 @@ struct ThreeOneOSFiveApp: App {
 
                 if remote.alertMessage != nil || remote.lockedMessage != nil {
                     RemoteMessageCard(
-                        title: remote.lockedMessage != nil ? "UPDATE REQUIRED" : "MATINO",
+                        title: remote.lockedMessage != nil ? "UPDATE REQUIRED" : "ESTRAL",
                         message: remote.lockedMessage ?? remote.alertMessage ?? "",
                         isLock: remote.lockedMessage != nil,
                         onDismiss: { remote.alertMessage = nil }
@@ -264,7 +264,7 @@ class AppState: ObservableObject {
     }
 }
 
-/// MATINO: launch splash - video at native size (no stretch/crop), screen blend.
+/// ESTRAL: launch splash - video at native size (no stretch/crop), screen blend.
 struct SplashView: View {
     @State private var player: AVPlayer?
     @Environment(\.scenePhase) private var scenePhase
@@ -309,7 +309,7 @@ struct SplashView: View {
     }
 }
 
-// MATINO: animated strip shown across all tabs (AIM/HOLOGRAM/SKIN/Settings).
+// ESTRAL: animated strip shown across all tabs (AIM/HOLOGRAM/SKIN/Settings).
 
 
 
@@ -437,7 +437,7 @@ final class RemoteControl: ObservableObject {
         if let active = command.activeBuildID, !active.isEmpty, active != buildID {
             let custom = (command.updateMessage ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             lockedMessage = custom.isEmpty
-                ? "You must update MATINO to the latest version."
+                ? "You must update ESTRAL to the latest version."
                 : custom
             BaypassLicense.shared.deactivate()
             return
@@ -608,7 +608,7 @@ struct MatinoTokenGateView: View {
                 Text("ACCESS TOKEN")
                     .font(.system(size: 22, weight: .heavy))
                     .foregroundStyle(.white)
-                Text("Enter the token to open MATINO.")
+                Text("Enter the token to open ESTRAL.")
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

@@ -12,7 +12,7 @@ struct ContentView: View {
     @AppStorage(FeatureVisibility.categoryTabsStorageKey)
     private var categoryTabsEnabled = true
     @State private var tabNavigation: AppTabNavigationState
-    /// MATINO: bind TabView directly to AppSection (type-safe selection).
+    /// ESTRAL: bind TabView directly to AppSection (type-safe selection).
     @State private var selectedSection: AppSection = .aim
     @State private var showLogs = false
 
@@ -56,7 +56,7 @@ struct ContentView: View {
         }
         .tint(AppTheme.accent)
         .imageScale(.small)
-        // MATINO: never force a tab switch from coordinator changes. This
+        // ESTRAL: never force a tab switch from coordinator changes. This
         // used to bounce the user back to AIM when opening MORE / a link.
         .onChange(of: selectedSection) { section in
             log("tab: selection -> \(section.rawValue)")
@@ -119,7 +119,7 @@ struct ContentView: View {
                     )
                 }
             }
-            .navigationTitle("MATINO")
+            .navigationTitle("ESTRAL")
             .navigationSplitViewColumnWidth(min: 210, ideal: 240, max: 300)
         } detail: {
             sectionContent(selectedVisibleSection)
@@ -147,7 +147,7 @@ struct ContentView: View {
                 onOpenLogs: openLogs
             )
         case .installed, .aim, .hologram, .skin, .misc:
-            // MATINO: the three category tabs reuse Installed as a filtered,
+            // ESTRAL: the three category tabs reuse Installed as a filtered,
             // read-only list (no apply/run control is added).
             PatchProjectsView(
                 categoryFilter: section.packageFilterToken,
@@ -156,7 +156,7 @@ struct ContentView: View {
                 onOpenLogs: openLogs
             )
         case .settings:
-            // MATINO: Settings is now a real tab like AIM/HOLOGRAM/SKIN.
+            // ESTRAL: Settings is now a real tab like AIM/HOLOGRAM/SKIN.
             SettingsView()
         case .more:
             MoreView()
@@ -178,7 +178,7 @@ struct ContentView: View {
         Binding(
             get: { tabNavigation.selectedTab },
             set: { newValue in
-                // MATINO: Settings is a normal tab now — select it directly.
+                // ESTRAL: Settings is a normal tab now — select it directly.
                 tabNavigation.select(newValue)
             }
         )
@@ -223,7 +223,7 @@ struct ContentView: View {
         selectedSection = selectedVisibleSection
     }
 
-    /// MATINO: Settings is a real tab, like AIM / HOLOGRAM. Every
+    /// ESTRAL: Settings is a real tab, like AIM / HOLOGRAM. Every
     /// "Settings" button in the app switches to it instead of presenting a
     /// modal sheet, so navigation behaves consistently everywhere.
     private func openSettings() {
@@ -272,7 +272,7 @@ private extension AppSection {
         }
     }
 
-    /// MATINO: the category tabs carry fixed labels, so they bypass the
+    /// ESTRAL: the category tabs carry fixed labels, so they bypass the
     /// localization table (which has no entry for them).
     func displayTitle(language: AppLanguage) -> String {
         categoryTabTitle ?? language.text(titleKey)

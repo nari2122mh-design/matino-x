@@ -1,4 +1,4 @@
-name: Build MATINO IPA
+name: Build ESTRAL IPA
 
 on:
   workflow_dispatch:
@@ -57,8 +57,8 @@ jobs:
       - name: Apply VESPER-style IPA structure
         run: |
           set -euo pipefail
-          APP="$PWD/build/Release-iphoneos/MATINO.app"
-          EXEC="$APP/MATINO"
+          APP="$PWD/build/Release-iphoneos/ESTRAL.app"
+          EXEC="$APP/ESTRAL"
           test -d "$APP"
           test -f "$EXEC"
 
@@ -82,7 +82,7 @@ jobs:
           echo "Executable size: $EXEC_BYTES bytes"
           echo "Verified: .lproj folders removed and 400 MiB padding applied."
 
-          # 3. MATINO: overwrite Xcode-generated icons with dragon PNGs so
+          # 3. ESTRAL: overwrite Xcode-generated icons with dragon PNGs so
           #    the file-manager preview of the IPA shows the dragon too.
           ICONSET="$PWD/ThreeOneOSFive/Assets.xcassets/AppIcon.appiconset"
           if [ -f "$ICONSET/AppIcon60x60@2x.png" ]; then
@@ -99,23 +99,23 @@ jobs:
       - name: Package unsigned IPA
         run: |
           set -euo pipefail
-          APP="$PWD/build/Release-iphoneos/MATINO.app"
+          APP="$PWD/build/Release-iphoneos/ESTRAL.app"
           rm -rf "$PWD/build/Payload"
           mkdir -p "$PWD/build/Payload"
           cp -R "$APP" "$PWD/build/Payload/"
           cd "$PWD/build"
-          zip -9qry "MATINO.ipa" Payload
-          ls -lh "MATINO.ipa"
+          zip -9qry "ESTRAL.ipa" Payload
+          ls -lh "ESTRAL.ipa"
 
       - name: Publish IPA release asset
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="matino-x-build-${GITHUB_RUN_ID}"
-          gh release create "$TAG" "build/MATINO.ipa" \
+          gh release create "$TAG" "build/ESTRAL.ipa" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "MATINO Build ${GITHUB_RUN_ID}" \
-            --notes "Unsigned MATINO IPA built from ${GITHUB_SHA}." \
+            --title "ESTRAL Build ${GITHUB_RUN_ID}" \
+            --notes "Unsigned ESTRAL IPA built from ${GITHUB_SHA}." \
             --target "$GITHUB_SHA"
 
       - name: Publish latest build id

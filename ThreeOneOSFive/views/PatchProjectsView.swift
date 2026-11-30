@@ -48,7 +48,7 @@ private struct OutlinedText: UIViewRepresentable {
     }
 }
 
-/// MATINO: sound URL from embedded media (no separate bundle files).
+/// ESTRAL: sound URL from embedded media (no separate bundle files).
 private func appSoundURL(_ name: String) -> URL? {
     switch name {
     case "applied": return EmbeddedMedia.url(EmbeddedMedia.applied, filename: "applied.m4a")
@@ -69,7 +69,7 @@ private enum WallpaperPackagePickerPolicy {
     static let allowedContentTypes: [UTType] = [packageType, .data]
 }
 
-/// MATINO: switches that trim the Installed screen down to a plain list.
+/// ESTRAL: switches that trim the Installed screen down to a plain list.
 private enum InstalledScreenLayout {
     /// The "New Patch" call-to-action inside the empty state.
     static let showsNewPatchButton = false
@@ -111,21 +111,21 @@ struct PatchProjectsView: View {
     @State private var showImporter = false
     @State private var showWallpaperImporter = false
     @State private var showCleaner = false
-    /// MATINO: the green bell at the top right opens the notes page.
+    /// ESTRAL: the green bell at the top right opens the notes page.
     @State private var showNotes = false
     @State private var searchText = ""
-    /// MATINO: read-only display filter shown in the category tabs.
+    /// ESTRAL: read-only display filter shown in the category tabs.
     /// 0 = "For You" (curated, non-MAX), 1 = "All Packages" (everything).
     @State private var gameVariant: Int? = 0
     @State private var wallpaperPackages: [WallpaperStagedPackage] = []
     @State private var wallpaperImportFeedback: WallpaperImportFeedback?
     @State private var wallpaperPendingDeletion: WallpaperStagedPackage?
     @State private var isImportingWallpapers = false
-    /// MATINO: true while an inline INJECT from the list is running.
+    /// ESTRAL: true while an inline INJECT from the list is running.
     @State private var isInjecting = false
-    /// MATINO: keeps the confirmation sound alive while it plays.
+    /// ESTRAL: keeps the confirmation sound alive while it plays.
     @State private var injectAudioPlayer: AVAudioPlayer?
-    /// MATINO: error surfaced when an inline INJECT/INJECTED fails.
+    /// ESTRAL: error surfaced when an inline INJECT/INJECTED fails.
     @State private var injectFeedback: InjectFeedback?
     /// Result card shown in the top area after an inject / restore finishes.
     @State private var injectStatus: InjectStatus?
@@ -152,7 +152,7 @@ struct PatchProjectsView: View {
     @State private var simulatedWallpaperDetailGate = OneShotPresentationGate()
     let onOpenSettings: () -> Void
     let onOpenLogs: () -> Void
-    /// MATINO: when set, the list only shows .3105 packages whose file name
+    /// ESTRAL: when set, the list only shows .3105 packages whose file name
     /// contains this token (the AIM / HOLOGRAM P / SKIN category tabs).
     let categoryFilter: String?
     /// Navigation title for a category tab (literal label); nil keeps
@@ -162,7 +162,7 @@ struct PatchProjectsView: View {
     private var filteredItems: [PatchLibraryItem] {
         let base: [PatchLibraryItem]
         if let token = categoryFilter {
-            // MATINO: match only the category prefix. A file named
+            // ESTRAL: match only the category prefix. A file named
             // "HOLOGRAM_AIM_... " belongs to HOLOGRAM, not AIM, so checking
             // anywhere in the name would leak it into other category tabs.
             base = store.items.filter {
@@ -173,7 +173,7 @@ struct PatchProjectsView: View {
         } else {
             base = store.items
         }
-        // MATINO: game-variant filter uses an explicit prefix token. A file
+        // ESTRAL: game-variant filter uses an explicit prefix token. A file
         // in MAX never appears in NORMAL: after the optional category prefix,
         // the name starts with either MAX_ or NORMAL_. Files with no token are
         // treated as NORMAL so they are never shown as MAX.
@@ -192,7 +192,7 @@ struct PatchProjectsView: View {
         } else {
             variantFiltered = base
         }
-        // MATINO: patches whose file name contains ANTENA / ANTENNA are
+        // ESTRAL: patches whose file name contains ANTENA / ANTENNA are
         // listed at the bottom. All other patches keep their relative order
         // and appear first.
         func isAntena(_ item: PatchLibraryItem) -> Bool {
@@ -266,7 +266,7 @@ struct PatchProjectsView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // MATINO: Settings moved to the bottom tab bar; the top
+                // ESTRAL: Settings moved to the bottom tab bar; the top
                 // gear button is hidden (see settingsGearButton).
                 if InstalledScreenLayout.showsSearchField {
                     AppSearchField(
@@ -304,7 +304,7 @@ struct PatchProjectsView: View {
                     } else {
                         if !filteredItems.isEmpty {
                             Section {
-                                // MATINO: header row with the active variant
+                                // ESTRAL: header row with the active variant
                                 // on the left and a static SELECT PATCH label.
                                 if InstalledScreenLayout.showsGameVariantSelector {
                                     HStack {
@@ -321,7 +321,7 @@ struct PatchProjectsView: View {
                                     }
                                     .listRowSeparator(.hidden)
                                 }
-                                // MATINO: swipe-to-delete is disabled; files
+                                // ESTRAL: swipe-to-delete is disabled; files
                                 // are managed from the site only.
                                 if InstalledScreenLayout.allowsRowDeletion {
                                     ForEach(filteredItems) { item in
@@ -382,12 +382,12 @@ struct PatchProjectsView: View {
             }
             .navigationTitle(categoryFilter == nil ? language.text("tab.installed") : "")
             .navigationBarTitleDisplayMode(.inline)
-            // MATINO: green bell, top right — opens the notes written from
+            // ESTRAL: green bell, top right — opens the notes written from
             // the secure console (BundledFiles/windows.json).
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HStack(spacing: 8) {
-                        // MATINO: result slides in from the bell side.
+                        // ESTRAL: result slides in from the bell side.
                         if let status = injectStatus {
                             injectStatusPill(status)
                                 .transition(.move(edge: .trailing).combined(with: .opacity))
@@ -510,13 +510,13 @@ struct PatchProjectsView: View {
                 consumeExternalImport()
             }
             .onChange(of: scenePhase) { phase in
-                // MATINO: coming back to the app re-checks the repository,
+                // ESTRAL: coming back to the app re-checks the repository,
                 // so site-side additions and deletions show up immediately.
                 if phase == .active {
                     store.refreshFromRepository()
                 }
             }
-            // MATINO: poll while the screen is open so a file added or
+            // ESTRAL: poll while the screen is open so a file added or
             // removed on the site appears/disappears shortly, with no need to
             // leave and reopen the app. The store itself throttles the GitHub
             // package listing to once per repositorySyncInterval, so this tick
@@ -529,7 +529,7 @@ struct PatchProjectsView: View {
         }
     }
 
-    /// MATINO: read-only two-option filter (no apply/run). Selecting an
+    /// ESTRAL: read-only two-option filter (no apply/run). Selecting an
     /// option only narrows which .3105 packages are listed in this tab.
     /// Styled as a segmented control with an outer track, matching the design.
     private var gameVariantSelector: some View {
@@ -549,7 +549,7 @@ struct PatchProjectsView: View {
         .padding(.vertical, 4)
     }
 
-    /// MATINO: category header card shown at the top of the AIM /
+    /// ESTRAL: category header card shown at the top of the AIM /
     /// HOLOGRAM / SKIN tabs - icon tile, bold title, subtitle.
     private var categoryHeaderCard: some View {
         let title = (categoryTitle ?? "AIM").uppercased()
@@ -599,7 +599,7 @@ struct PatchProjectsView: View {
     private func variantButton(title: String, subtitle: String, value: Int) -> some View {
         let selected = gameVariant == value
         return Button {
-            // MATINO: keep exactly one variant selected. Tapping twice must
+            // ESTRAL: keep exactly one variant selected. Tapping twice must
             // never clear the filter, otherwise MAX and NORMAL files mix.
             withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
                 gameVariant = value
@@ -644,7 +644,7 @@ struct PatchProjectsView: View {
                     systemImage: "gearshape"
                 )
             }
-            // MATINO: Open Logs is hidden behind a flag.
+            // ESTRAL: Open Logs is hidden behind a flag.
             if InstalledScreenLayout.showsOpenLogs {
                 Button(action: onOpenLogs) {
                     Label(
@@ -667,7 +667,7 @@ struct PatchProjectsView: View {
         .accessibilityLabel(language.text("accessibility.open_settings"))
     }
 
-    /// MATINO: white bell on a black circle in the navigation bar (top right).
+    /// ESTRAL: white bell on a black circle in the navigation bar (top right).
     private var notesBellButton: some View {
         Button {
             showNotes = true
@@ -824,7 +824,7 @@ struct PatchProjectsView: View {
             }
             .buttonStyle(.plain)
         } else {
-            // MATINO: detail screen is hidden - the row only hosts the
+            // ESTRAL: detail screen is hidden - the row only hosts the
             // inline INJECT / INJECTED button, everything else lives here.
             HStack(alignment: .center, spacing: 12) {
                 PatchProjectRow(item: item, language: language)
@@ -834,7 +834,7 @@ struct PatchProjectsView: View {
         }
     }
 
-    /// MATINO: compact INJECT / INJECTED button on the right of every
+    /// ESTRAL: compact INJECT / INJECTED button on the right of every
     /// patch row. INJECT applies the patch directly; INJECTED reverts it
     /// back to the original files once a receipt exists.
     private func injectButton(for item: PatchLibraryItem) -> some View {
@@ -866,7 +866,7 @@ struct PatchProjectsView: View {
         .accessibilityLabel(receipt != nil ? "INJECTED" : "INJECT")
     }
 
-    /// MATINO: applies the patch from the list without opening detail.
+    /// ESTRAL: applies the patch from the list without opening detail.
     /// Waits for the launch-time load/repository sync to settle, retries a
     /// transient failure, and surfaces an error instead of failing silently.
     private func inject(_ item: PatchLibraryItem) {
@@ -922,14 +922,14 @@ struct PatchProjectsView: View {
         }
     }
 
-    /// MATINO: haptic feedback instead of a sound on INJECT / INJECTED.
+    /// ESTRAL: haptic feedback instead of a sound on INJECT / INJECTED.
     private static func buzz(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
         let generator = UIImpactFeedbackGenerator(style: style)
         generator.prepare()
         generator.impactOccurred()
     }
 
-    /// MATINO: INJECTED state - restores the original files for this
+    /// ESTRAL: INJECTED state - restores the original files for this
     /// receipt so the row falls back to the INJECT state. Waits for the
     /// launch-time load to settle and retries once, mirroring inject().
     private func revert(_ receipt: PatchTransactionReceipt) {
@@ -977,7 +977,7 @@ struct PatchProjectsView: View {
         }
     }
 
-    /// MATINO: a small transparent capsule beside the bell. It slides in
+    /// ESTRAL: a small transparent capsule beside the bell. It slides in
     /// from the bell side and disappears by itself after 3 seconds.
     private func injectStatusPill(_ status: InjectStatus) -> some View {
         Text(status.text)
@@ -1056,7 +1056,7 @@ private struct WallpaperImportFeedback: Identifiable {
     let message: String
 }
 
-/// MATINO: alert payload for a failed inline INJECT / INJECTED action.
+/// ESTRAL: alert payload for a failed inline INJECT / INJECTED action.
 private struct InjectFeedback: Identifiable {
     let id = UUID()
     let titleKey: String
@@ -1076,14 +1076,14 @@ private struct PatchProjectRow: View {
                 classicRow
             }
         }
-        // MATINO: redraw when site-side comments/names are re-synced so the
+        // ESTRAL: redraw when site-side comments/names are re-synced so the
         // changed text appears immediately, not only after a full app restart.
         .onReceive(NotificationCenter.default.publisher(
             for: .matinoMetadataUpdated
         )) { _ in metadataVersion += 1 }
     }
 
-    /// MATINO: plain row - decorated text lives in the top header card.
+    /// ESTRAL: plain row - decorated text lives in the top header card.
     private var referenceRow: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(PatchProjectStore.displayName(for: item.packageURL.lastPathComponent)
@@ -1115,20 +1115,20 @@ private struct PatchProjectRow: View {
             AppRowIcon(systemName: item.isLocked ? "lock.doc.fill" : "doc.fill",
                        symbolSize: 10, frameSize: 20)
             VStack(alignment: .leading, spacing: 3) {
-                // MATINO: show the name chosen on the site when available.
+                // ESTRAL: show the name chosen on the site when available.
                 Text(PatchProjectStore.displayName(for: item.packageURL.lastPathComponent)
                      ?? item.project?.name
                      ?? language.text("patch.locked_project"))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
-                // MATINO: comment from the site, shown under the file name.
+                // ESTRAL: comment from the site, shown under the file name.
                 if let comment = PatchProjectStore.comment(for: item.packageURL.lastPathComponent),
                    !comment.isEmpty {
                     Text(comment)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        // MATINO: show the full description, never truncate it.
+                        // ESTRAL: show the full description, never truncate it.
                 }
                 if InstalledScreenLayout.showsKindBadge {
                     InstalledContentKindBadge(kind: .patch, language: language)
@@ -1145,7 +1145,7 @@ private struct PatchProjectRow: View {
                 }
             }
             Spacer()
-            // MATINO: static label only - no apply/run behaviour.
+            // ESTRAL: static label only - no apply/run behaviour.
             if InstalledScreenLayout.showsSelectPatchLabel {
                 Text("SELECT PATCH")
                     .font(.system(size: 11, weight: .semibold))
@@ -1307,7 +1307,7 @@ private struct PatchProjectDetailView: View {
     @State private var isWorking = false
     @State private var actionAlert: PatchStoreAlert?
     @State private var shareRequest: PatchShareRequest?
-    /// MATINO: audio played instead of the "Done" alert after a successful apply.
+    /// ESTRAL: audio played instead of the "Done" alert after a successful apply.
     @State private var successAudioPlayer: AVAudioPlayer?
 
     private var item: PatchLibraryItem? {
@@ -1372,7 +1372,7 @@ private struct PatchProjectDetailView: View {
                         .padding(.vertical, 20)
                     }
                 } else if isWorkspaceProject && !InstalledScreenLayout.showsDetailWorkspace {
-                    // MATINO: Workspace hidden - nothing rendered here.
+                    // ESTRAL: Workspace hidden - nothing rendered here.
                     EmptyView()
                 } else if isWorkspaceProject {
                     Section {
@@ -1628,7 +1628,7 @@ private struct PatchProjectDetailView: View {
         }
     }
 
-    /// MATINO: play the bundled confirmation sound for a finished action
+    /// ESTRAL: play the bundled confirmation sound for a finished action
     /// (in place of the old "Done" alerts).
     private static func playSound(named name: String, player: inout AVAudioPlayer?) {
         guard let url = appSoundURL(name) else { return }
@@ -1877,7 +1877,7 @@ struct MatinoSiteNote: Identifiable, Decodable {
     var id: String { title }
 }
 
-/// MATINO: reads the console notes through the GitHub Contents API (the
+/// ESTRAL: reads the console notes through the GitHub Contents API (the
 /// only source that is never CDN-stale), so anything saved on the site shows
 /// up on this page without rebuilding the IPA.
 @MainActor
@@ -1955,7 +1955,7 @@ final class MatinoNotesStore: ObservableObject {
     }
 }
 
-/// MATINO: the page opened by the green bell in the top right corner.
+/// ESTRAL: the page opened by the green bell in the top right corner.
 struct MatinoNotesView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var store = MatinoNotesStore()

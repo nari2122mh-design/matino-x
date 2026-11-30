@@ -128,7 +128,7 @@ enum AppPaths {
 }
 
 enum AppUpdateChecker {
-    /// MATINO: the "Update available" alert is switched off — set to
+    /// ESTRAL: the "Update available" alert is switched off — set to
     /// `true` to restore the GitHub release check.
     static let enabled = false
 

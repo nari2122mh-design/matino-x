@@ -464,7 +464,7 @@ enum OnboardingStore {
         UserDefaults.standard.string(forKey: completedFingerprintKey)
     }
 
-    /// MATINO: the 4-step onboarding tour is disabled — the app opens
+    /// ESTRAL: the 4-step onboarding tour is disabled — the app opens
     /// directly on the main screen. Set to `false` to restore it.
     private static let onboardingDisabled = true
 

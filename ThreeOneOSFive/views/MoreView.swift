@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// MATINO: "More" tab — community links and MATINO channel cards.
+/// ESTRAL: "More" tab — community links and ESTRAL channel cards.
 struct MoreView: View {
     @Environment(\.appLanguage) private var language
     @Environment(\.openURL) private var openURL
@@ -63,14 +63,14 @@ struct MoreView: View {
                 linkCard(
                     icon: "checkmark.seal.fill",
                     title: "OFFICIAL TELEGRAM",
-                    subtitle: "MATINO",
-                    url: "https://t.me/MATINO123"
+                    subtitle: "ESTRAL",
+                    url: "https://t.me/ESTRAL123"
                 )
 
-                // MATINO Channel (link not provided yet).
+                // ESTRAL Channel (link not provided yet).
                 linkCard(
                     icon: "megaphone.fill",
-                    title: "MATINO CHANNEL",
+                    title: "ESTRAL CHANNEL",
                     subtitle: "Coming soon",
                     url: nil
                 )

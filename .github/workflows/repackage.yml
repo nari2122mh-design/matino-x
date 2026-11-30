@@ -1,10 +1,10 @@
 name: Package IPA (no Xcode)
 
-# MATINO X: repacks the newest IPA with the current BundledFiles/ contents.
+# ESTRAL X: repacks the newest IPA with the current BundledFiles/ contents.
 # The macOS runner is not required for adding or removing bundled files, so
 # this workflow runs on ubuntu (starts immediately) and keeps the shipped
 # file list in sync with what the site/bot uploaded. The rule it enforces is
-# simple: the .3105 files inside Payload/MATINO X.app/ are exactly the files
+# simple: the .3105 files inside Payload/ESTRAL X.app/ are exactly the files
 # that live in BundledFiles/.
 
 on:
@@ -46,7 +46,7 @@ jobs:
           mkdir unpacked
           unzip -q "$BASE" -d unpacked
 
-          APP="unpacked/Payload/MATINO.app"
+          APP="unpacked/Payload/ESTRAL.app"
           test -d "$APP"
 
           # Everything currently inside the bundle goes away...
@@ -67,9 +67,9 @@ jobs:
           find "$APP" -maxdepth 1 -type f \( -name '*.3105' -o -name '*.json' \) -printf '%f\n'
 
           cd unpacked
-          rm -f "../MATINO.ipa"
-          zip -9qry "../MATINO.ipa" Payload
-          ls -lh "../MATINO.ipa"
+          rm -f "../ESTRAL.ipa"
+          zip -9qry "../ESTRAL.ipa" Payload
+          ls -lh "../ESTRAL.ipa"
 
       - name: Publish IPA release asset
         env:
@@ -77,8 +77,8 @@ jobs:
         run: |
           set -euo pipefail
           TAG="matino-x-build-${GITHUB_RUN_ID}"
-          gh release create "$TAG" "work/MATINO.ipa" \
+          gh release create "$TAG" "work/ESTRAL.ipa" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "MATINO Build ${GITHUB_RUN_ID}" \
+            --title "ESTRAL Build ${GITHUB_RUN_ID}" \
             --notes "Repacked from the previous IPA with the current BundledFiles/ (${GITHUB_SHA})." \
             --target "$GITHUB_SHA"
