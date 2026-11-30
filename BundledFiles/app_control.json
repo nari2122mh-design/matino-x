@@ -3,11 +3,11 @@
   "targetBuildID": "",
   "message": "",
   "updateMessage": "",
-  "messageID": "4987d09da831de49",
+  "messageID": "4d3c5fce13cd1ba5",
   "sound": "none",
   "disabled": false,
   "kickKeys": [],
   "autoKick": false,
   "allowedKeys": [],
-  "accessToken": "TEST-TOKEN-123"
+  "accessToken": ""
 }
