@@ -778,6 +778,52 @@ def key_unkick():
     return redirect(url_for("index", tab="keys"))
 
 
+@app.route("/key/kick_many", methods=["POST"])
+def key_kick_many():
+    """Kick every selected license key in one click."""
+    if not logged_in():
+        return redirect(url_for("index"))
+    keys = [k.strip()[:120] for k in request.form.getlist("keys") if k.strip()]
+    if not keys:
+        flash("Select at least one key.")
+        return redirect(url_for("index", tab="keys"))
+    ctrl = load_json("BundledFiles/app_control.json")
+    if not isinstance(ctrl, dict):
+        flash("Could not read app control. Try again.")
+        return redirect(url_for("index", tab="keys"))
+    kicks = ctrl.get("kickKeys")
+    if not isinstance(kicks, list):
+        kicks = []
+    for key in keys:
+        if key not in kicks:
+            kicks.append(key)
+    ctrl["kickKeys"] = kicks[:20]
+    ok = save_json("BundledFiles/app_control.json", ctrl, "Kick selected licenses")
+    audit("key_kick_many", f"{len(keys)} keys", alert=True)
+    flash(f"Kick sent for {len(keys)} key(s)." if ok else "Save failed (check GH_TOKEN).")
+    return redirect(url_for("index", tab="keys"))
+
+
+@app.route("/key/unkick_many", methods=["POST"])
+def key_unkick_many():
+    """Cancel kicks for every selected license key."""
+    if not logged_in():
+        return redirect(url_for("index"))
+    keys = {k.strip() for k in request.form.getlist("keys") if k.strip()}
+    ctrl = load_json("BundledFiles/app_control.json")
+    if not isinstance(ctrl, dict):
+        flash("Could not read app control. Try again.")
+        return redirect(url_for("index", tab="keys"))
+    kicks = ctrl.get("kickKeys")
+    if not isinstance(kicks, list):
+        kicks = []
+    ctrl["kickKeys"] = [k for k in kicks if k not in keys]
+    ok = save_json("BundledFiles/app_control.json", ctrl, "Cancel selected kicks")
+    audit("key_unkick_many", f"{len(keys)} keys", alert=True)
+    flash(f"Kick cancelled for {len(keys)} key(s)." if ok else "Save failed (check GH_TOKEN).")
+    return redirect(url_for("index", tab="keys"))
+
+
 @app.route("/key/delete", methods=["POST"])
 def key_delete():
     if not logged_in():

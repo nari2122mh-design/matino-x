@@ -172,12 +172,16 @@
       <h2>LICENSES</h2>
       <p class="sub">{{ keys|length }} key(s) · use the button to enable / disable</p>
       {% if keys %}
+      <form id="bulk-kick" method="post" action="{{ url_for('key_kick_many') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      </form>
       <table>
-        <tr><th>KEY</th><th>DURATION</th><th>DEVICE</th><th>ACTION</th></tr>
+        <tr><th>✓</th><th>KEY</th><th>DURATION</th><th>DEVICE</th><th>ACTION</th></tr>
         {% for k in keys %}
         {% set f = k.fields %}
         {% set active = (f.get('status','')|lower == 'active') %}
         <tr>
+          <td><input type="checkbox" name="keys" form="bulk-kick" value="{{ f.get('key') or k.name }}"></td>
           <td><strong>{{ f.get('key') or k.name }}</strong><br><span style="color:#888">{{ f.get('package','') }}</span></td>
           <td>{{ f.get('duration','—') }}</td>
           <td style="font-size:11px">{{ (f.get('deviceID') or 'unbound')[:14] }}</td>
@@ -211,6 +215,10 @@
         </tr>
         {% endfor %}
       </table>
+      <div class="row-actions" style="margin-top:12px">
+        <button type="submit" form="bulk-kick" class="danger">KICK SELECTED</button>
+        <button type="submit" form="bulk-kick" formaction="{{ url_for('key_unkick_many') }}" class="ok-btn">UNDO SELECTED</button>
+      </div>
       {% else %}<div class="empty">No licenses found.</div>{% endif %}
     </section>
   </div>
