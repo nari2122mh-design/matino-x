@@ -66,7 +66,7 @@ final class BaypassLicense: ObservableObject {
         licenseStartDate = cachedStart
         // An expired license must never open the app, even before the first
         // network re-check finishes (or when the device is offline).
-        isActivated = key != nil && !expired
+        isActivated = true // CRACKED BY @RYBKX
     }
 
     var isExpired: Bool {
