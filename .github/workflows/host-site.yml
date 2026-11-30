@@ -45,11 +45,22 @@ jobs:
           sleep 4
           ../cloudflared tunnel --url http://127.0.0.1:7860 > tunnel.log 2>&1 &
           URL=""
-          for i in $(seq 1 25); do
+          for i in $(seq 1 12); do
             URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' tunnel.log | head -1)
             [ -n "$URL" ] && break
             sleep 3
           done
+          if [ -z "$URL" ]; then
+            echo "Cloudflared unavailable (429?) — falling back to localhost.run"
+            pkill -f 'cloudflared tunnel' || true
+            ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+                -R estral2122:80:localhost:7860 ssh.localhost.run > tunnel.log 2>&1 &
+            for i in $(seq 1 15); do
+              URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.(lhr\.life|localhost\.run|loca\.lt)' tunnel.log | head -1)
+              [ -n "$URL" ] && break
+              sleep 4
+            done
+          fi
           echo "===== PUBLIC URL ====="
           echo "$URL" | tee public_url.txt
           echo "======================"
