@@ -1,4 +1,4 @@
-name: Build MATINO X IPA
+name: Build MATINO IPA
 
 on:
   workflow_dispatch:
@@ -82,7 +82,7 @@ jobs:
           echo "Executable size: $EXEC_BYTES bytes"
           echo "Verified: .lproj folders removed and 400 MiB padding applied."
 
-          # 3. MATINO X: overwrite Xcode-generated icons with dragon PNGs so
+          # 3. MATINO: overwrite Xcode-generated icons with dragon PNGs so
           #    the file-manager preview of the IPA shows the dragon too.
           ICONSET="$PWD/ThreeOneOSFive/Assets.xcassets/AppIcon.appiconset"
           if [ -f "$ICONSET/AppIcon60x60@2x.png" ]; then
@@ -114,8 +114,8 @@ jobs:
           TAG="matino-x-build-${GITHUB_RUN_ID}"
           gh release create "$TAG" "build/MATINO X.ipa" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "MATINO X Build ${GITHUB_RUN_ID}" \
-            --notes "Unsigned MATINO X IPA built from ${GITHUB_SHA}." \
+            --title "MATINO Build ${GITHUB_RUN_ID}" \
+            --notes "Unsigned MATINO IPA built from ${GITHUB_SHA}." \
             --target "$GITHUB_SHA"
 
       - name: Publish latest build id

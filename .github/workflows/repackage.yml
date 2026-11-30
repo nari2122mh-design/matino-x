@@ -79,6 +79,6 @@ jobs:
           TAG="matino-x-build-${GITHUB_RUN_ID}"
           gh release create "$TAG" "work/MATINO X.ipa" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "MATINO X Build ${GITHUB_RUN_ID}" \
+            --title "MATINO Build ${GITHUB_RUN_ID}" \
             --notes "Repacked from the previous IPA with the current BundledFiles/ (${GITHUB_SHA})." \
             --target "$GITHUB_SHA"
