@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MATINO X secure console.
+"""ESTRAL secure console.
 
 Three tools behind ONE strong login:
   1. SERVER KEY  - manage license keys in Firestore (create / edit / disable / delete)
@@ -195,7 +195,7 @@ def record_success() -> None:
 
 def friendly_error(code: int, message: str):
     return (
-        "<!doctype html><meta charset='utf-8'><title>MATINO X Console</title>"
+        "<!doctype html><meta charset='utf-8'><title>ESTRAL Console</title>"
         "<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050505;"
         "color:#eee;font-family:system-ui,sans-serif}.b{max-width:440px;background:#0d0d0d;"
         "border:1px solid #ffffff20;border-radius:18px;padding:28px;text-align:center}"
@@ -604,12 +604,15 @@ def index():
         windows, _ = load_windows()
         if windows is None:
             windows = []
-    control = load_json("BundledFiles/app_control.json") if tab == "control" else {}
+    control = load_json("BundledFiles/app_control.json") if tab in ("control", "keys") else {}
+    kick_keys = control.get("kickKeys", []) if isinstance(control, dict) else []
+    if not isinstance(kick_keys, list):
+        kick_keys = []
     comments = load_json("BundledFiles/comments.json") if tab == "files" else {}
     names = load_json("BundledFiles/names.json") if tab == "files" else {}
 
     return render_template("index.html", tab=tab, files=files, keys=keys,
-                           windows=windows, control=control,
+                           windows=windows, control=control, kick_keys=kick_keys,
                            comments=comments, names=names)
 
 
@@ -707,7 +710,7 @@ def key_save():
     doc_id = re.sub(r"[^A-Za-z0-9_-]", "_", key)
     fields = {
         "key": key,
-        "package": request.form.get("package", "").strip() or "MATINO X",
+        "package": request.form.get("package", "").strip() or "ESTRAL",
         "duration": request.form.get("duration", "Lifetime"),
         "status": request.form.get("status", "Active"),
     }
@@ -727,6 +730,51 @@ def key_status():
     ok = fs_write(doc_id, {"status": status})
     audit("key_status", f"{doc_id} -> {status}", alert=True)
     flash(f"Status set to {status}." if ok else "Update failed.")
+    return redirect(url_for("index", tab="keys"))
+
+
+@app.route("/key/kick", methods=["POST"])
+def key_kick():
+    """One-click kick: send this key's device back to the key-entry screen."""
+    if not logged_in():
+        return redirect(url_for("index"))
+    key = request.form.get("key", "").strip()[:120]
+    if not key:
+        flash("No key selected.")
+        return redirect(url_for("index", tab="keys"))
+    ctrl = load_json("BundledFiles/app_control.json")
+    if not isinstance(ctrl, dict):
+        flash("Could not read app control. Try again.")
+        return redirect(url_for("index", tab="keys"))
+    kicks = ctrl.get("kickKeys")
+    if not isinstance(kicks, list):
+        kicks = []
+    if key not in kicks:
+        kicks.append(key)
+    ctrl["kickKeys"] = kicks[:20]
+    ok = save_json("BundledFiles/app_control.json", ctrl, "Kick license key")
+    audit("key_kick", key, alert=True)
+    flash(f"Kick sent for {key}." if ok else "Save failed (check GH_TOKEN).")
+    return redirect(url_for("index", tab="keys"))
+
+
+@app.route("/key/unkick", methods=["POST"])
+def key_unkick():
+    """Cancel a kick for this key."""
+    if not logged_in():
+        return redirect(url_for("index"))
+    key = request.form.get("key", "").strip()
+    ctrl = load_json("BundledFiles/app_control.json")
+    if not isinstance(ctrl, dict):
+        flash("Could not read app control. Try again.")
+        return redirect(url_for("index", tab="keys"))
+    kicks = ctrl.get("kickKeys")
+    if not isinstance(kicks, list):
+        kicks = []
+    ctrl["kickKeys"] = [k for k in kicks if k != key]
+    ok = save_json("BundledFiles/app_control.json", ctrl, "Cancel license kick")
+    audit("key_unkick", key, alert=True)
+    flash(f"Kick cancelled for {key}." if ok else "Save failed (check GH_TOKEN).")
     return redirect(url_for("index", tab="keys"))
 
 

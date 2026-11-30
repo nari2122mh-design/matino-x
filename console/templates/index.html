@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MATINO X · Console</title>
+  <title>ESTRAL · Console</title>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
   <style>
     :root { color-scheme: dark; }
@@ -58,7 +58,7 @@
 </head>
 <body>
 <header>
-  <div class="brand">MATINO X <span>secure console</span></div>
+  <div class="brand">ESTRAL <span>secure console</span></div>
   <div class="logout">
     <form method="post" action="{{ url_for('logout') }}">
       <input type="hidden" name="csrf" value="{{ csrf_token() }}">
@@ -150,7 +150,7 @@
           <button type="button" id="genKey" style="width:auto;margin:0;padding:0 14px;white-space:nowrap">GENERATE</button>
         </div>
         <label>PACKAGE</label>
-        <input name="package" placeholder="MATINO X">
+        <input name="package" placeholder="ESTRAL">
         <label>DURATION</label>
         <select name="duration">
           <option>Lifetime</option>
@@ -183,6 +183,18 @@
           <td style="font-size:11px">{{ (f.get('deviceID') or 'unbound')[:14] }}</td>
           <td>
             <div class="row-actions">
+              <form method="post" action="{{ url_for('key_kick') }}">
+                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="key" value="{{ f.get('key') or k.name }}">
+                <button type="submit" class="{{ 'danger' if (f.get('key') or k.name) in kick_keys else '' }}">{{ 'KICKED' if (f.get('key') or k.name) in kick_keys else 'KICK' }}</button>
+              </form>
+              {% if (f.get('key') or k.name) in kick_keys %}
+              <form method="post" action="{{ url_for('key_unkick') }}">
+                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="key" value="{{ f.get('key') or k.name }}">
+                <button type="submit" class="ok-btn">UNDO</button>
+              </form>
+              {% endif %}
               <form method="post" action="{{ url_for('key_status') }}">
                 <input type="hidden" name="csrf" value="{{ csrf_token() }}">
                 <input type="hidden" name="doc_id" value="{{ k.name }}">
@@ -215,7 +227,7 @@
         <label>MESSAGE (for the latest IPA) — leave empty + SEND TO APP to remove the popup</label>
         <textarea name="message" placeholder="Type the message the app owner will see...">{{ control.get('message','') }}</textarea>
         <label>UPDATE MESSAGE (shown only when the lock below is on)</label>
-        <textarea name="update_message" placeholder="You must update MATINO X to the latest version.">{{ control.get('updateMessage','') }}</textarea>
+        <textarea name="update_message" placeholder="You must update ESTRAL to the latest version.">{{ control.get('updateMessage','') }}</textarea>
         <label>KICK LICENSE KEY(S) — one per line (or comma separated)</label>
         <textarea name="kick_keys" placeholder="KEY-OF-THE-PERSON-YOU-WANT-TO-KICK" style="min-height:80px">{{ control.get('kickKeys', [])|join(', ') }}</textarea>
         <p class="sub">Only the app using that key goes back to the key-entry screen. Leave empty + SEND TO APP to cancel.</p>
