@@ -225,6 +225,9 @@
         <label>ALLOWED KEY(S) — your own key(s), one per line (or comma separated)</label>
         <textarea name="allowed_keys" placeholder="YOUR-OWN-KEY" style="min-height:80px">{{ control.get('allowedKeys', [])|join(', ') }}</textarea>
         <p class="sub">Leave AUTO-KICK off while adding your key. With it on, every other key is sent back to the key screen automatically. Empty allowed list = auto mode off.</p>
+        <label>ACCESS TOKEN — everyone must type it to open the app</label>
+        <input name="access_token" value="{{ control.get('accessToken','') }}" placeholder="Leave empty to remove the token gate">
+        <p class="sub">Leave empty + SEND TO APP to remove this gate.</p>
         <label>SOUND</label>
         <select name="sound">
           <option value="none">None</option>
@@ -255,6 +258,8 @@
       <p class="pill {{ 'ok' if control.get('autoKick') and control.get('allowedKeys') else 'no' }}">{{ 'ON' if control.get('autoKick') and control.get('allowedKeys') else 'OFF' }}</p>
       <label>ALLOWED KEYS</label>
       <pre style="white-space:pre-wrap;word-break:break-word;color:#80ff80;font-size:13px">{{ control.get('allowedKeys', [])|join(', ') or '(none)' }}</pre>
+      <label>ACCESS TOKEN</label>
+      <p class="pill {{ 'ok' if control.get('accessToken') else 'no' }}">{{ 'ON' if control.get('accessToken') else 'OFF' }}</p>
       <label>STATE</label>
       <p class="pill {{ 'no' if control.get('disabled') else 'ok' }}">{{ 'DISABLED' if control.get('disabled') else 'ENABLED' }}</p>
       <p class="sub" style="margin-top:14px">Old IPAs are only locked when the lock checkbox is selected.</p>

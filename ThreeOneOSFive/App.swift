@@ -29,6 +29,10 @@ struct ThreeOneOSFiveApp: App {
         AppLanguage(rawValue: languageCode) ?? .english
     }
 
+    private var contentAllowed: Bool {
+        !showOnboarding && license.isActivated && (!remote.tokenRequired || remote.tokenUnlocked)
+    }
+
     private func checkForUpdate() {
         Task {
             guard let offer = await AppUpdateChecker.check() else { return }
@@ -47,8 +51,8 @@ struct ThreeOneOSFiveApp: App {
                     .environmentObject(repositoryStore)
                     .environment(\.appLanguage, language)
                     .environment(\.locale, language.locale)
-                    .opacity(showOnboarding || !license.isActivated ? 0 : 1)
-                    .allowsHitTesting(!showOnboarding && license.isActivated)
+                    .opacity(contentAllowed ? 1 : 0)
+                    .allowsHitTesting(contentAllowed)
 
                 if showOnboarding && license.isActivated {
                     OnboardingView {
@@ -72,6 +76,12 @@ struct ThreeOneOSFiveApp: App {
                 if !license.isActivated {
                     BaypassActivationView()
                         .zIndex(2)
+                }
+
+                if remote.tokenRequired && !remote.tokenUnlocked {
+                    MatinoTokenGateView()
+                        .environmentObject(remote)
+                        .zIndex(5)
                 }
 
                 if showSplash {
@@ -320,6 +330,8 @@ struct RemoteCommand: Codable {
     /// back to the key-entry screen without any manual kick on the site.
     var autoKick: Bool?
     var allowedKeys: [String]?
+    /// Optional gate token: everyone must enter it before using the app.
+    var accessToken: String?
 }
 
 final class RemoteControl: ObservableObject {
@@ -327,6 +339,8 @@ final class RemoteControl: ObservableObject {
 
     @Published var alertMessage: String?
     @Published var lockedMessage: String?
+    @Published private(set) var tokenRequired = false
+    @Published private(set) var tokenUnlocked = true
 
     private let controlURL = URL(string:
         "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/BundledFiles/app_control.json")!
@@ -369,6 +383,19 @@ final class RemoteControl: ObservableObject {
     }
 
     private func apply(_ command: RemoteCommand) {
+        // Optional access token from the site. The app stays locked until the
+        // same token is typed once; it is then remembered on this device.
+        let required = command.accessToken?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if required.isEmpty {
+            tokenRequired = false
+            tokenUnlocked = true
+        } else {
+            tokenRequired = true
+            UserDefaults.standard.set(required, forKey: "matino.required.token")
+            let saved = UserDefaults.standard.string(forKey: "matino.access.token") ?? ""
+            tokenUnlocked = saved == required
+        }
         // Remote kick: only the device whose stored license key is listed on
         // the site is sent back to the key-entry screen. The owner's key is
         // not in the list, so their app keeps working normally. No popup and
@@ -425,6 +452,18 @@ final class RemoteControl: ObservableObject {
                 playSound(command.sound)
             }
         }
+    }
+
+    /// Compare a typed token with the one published on the site.
+    func unlock(token: String) -> Bool {
+        guard tokenRequired else { return true }
+        let typed = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !typed.isEmpty else { return false }
+        let required = UserDefaults.standard.string(forKey: "matino.required.token") ?? ""
+        guard typed == required else { return false }
+        UserDefaults.standard.set(typed, forKey: "matino.access.token")
+        tokenUnlocked = true
+        return true
     }
 
     var lockedBinding: Binding<Bool> {
@@ -549,6 +588,55 @@ struct RemoteMessageCard: View {
             }
             .shadow(color: .black.opacity(0.6), radius: 30, y: 10)
             .padding(.horizontal, 28)
+        }
+    }
+}
+
+/// Full-screen gate shown when the site publishes an access token.
+struct MatinoTokenGateView: View {
+    @EnvironmentObject private var remote: RemoteControl
+    @State private var token = ""
+    @State private var error = ""
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            VStack(spacing: 18) {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 38, weight: .light))
+                    .foregroundStyle(.white)
+                Text("ACCESS TOKEN")
+                    .font(.system(size: 22, weight: .heavy))
+                    .foregroundStyle(.white)
+                Text("Enter the token to open MATINO X.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                SecureField("TOKEN", text: $token)
+                    .textFieldStyle(.roundedBorder)
+                    .autocapitalization(.none)
+                    .disableAutocorrection(true)
+                    .padding(.horizontal, 24)
+                if !error.isEmpty {
+                    Text(error)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.red)
+                }
+                Button {
+                    if remote.unlock(token: token) {
+                        error = ""
+                        token = ""
+                    } else {
+                        error = "Wrong token. Try again."
+                    }
+                } label: {
+                    Text("UNLOCK")
+                        .font(.system(size: 15, weight: .bold))
+                        .frame(maxWidth: 220, minHeight: 44)
+                        .foregroundStyle(.black)
+                        .background(Color.white, in: Capsule())
+                }
+            }
         }
     }
 }
