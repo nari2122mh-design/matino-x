@@ -37,7 +37,7 @@ struct PatchPasswordRequest: Identifiable {
 enum PatchProjectLibrary {
     private static let authorCopiesDirectoryName = ".AuthorCopies"
     private static let originsDirectoryName = ".Origins"
-    /// MATINO X: private storage folder. The original 3105 app (same bundle ID,
+    /// MATINO: private storage folder. The original 3105 app (same bundle ID,
     /// shared container) keeps using the legacy "PatchProjects" folder, so
     /// files mirrored from the site appear here only, never inside 3105.
     private static let rootDirectoryName = "MATINO_X_Patches"
@@ -56,7 +56,7 @@ enum PatchProjectLibrary {
         return root
     }
 
-    /// MATINO X: one-time migration from the shared legacy folder into this
+    /// MATINO: one-time migration from the shared legacy folder into this
     /// app's private folder. Files are MOVED, never deleted, so nothing the
     /// user added through the site is lost. After this, 3105 no longer sees
     /// the patches because it still reads the (now empty) legacy folder.

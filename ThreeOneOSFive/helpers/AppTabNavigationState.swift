@@ -7,20 +7,20 @@ enum AppSection: Int, CaseIterable, Identifiable {
     case installed
     case files
     case search
-    // MATINO X: category tabs. They sit after the legacy cases so the raw
+    // MATINO: category tabs. They sit after the legacy cases so the raw
     // values of the simulator arguments keep meaning the same thing.
     case aim
     case hologram
     case skin
     case misc
     case more
-    /// MATINO X: bottom-bar Settings entry. A distinct raw value keeps it out
+    /// MATINO: bottom-bar Settings entry. A distinct raw value keeps it out
     /// of the legacy simulator argument indices.
     case settings = 99
 
     var id: Int { rawValue }
 
-    /// MATINO X: category tabs are read-only filters over Installed - they
+    /// MATINO: category tabs are read-only filters over Installed - they
     /// show the .3105 packages whose file name mentions the category and
     /// expose no apply/run control of their own.
     var packageFilterToken: String? {
@@ -71,7 +71,7 @@ struct OneShotPresentationGate: Equatable {
 struct FeatureVisibility: Equatable {
     static let cleanerStorageKey = "feature.cleaner.enabled"
     static let developerModeStorageKey = "feature.developer_mode.enabled"
-    /// MATINO X: the AIM / HOLOGRAM P / SKIN category tabs.
+    /// MATINO: the AIM / HOLOGRAM P / SKIN category tabs.
     static let categoryTabsStorageKey = "feature.category_tabs.enabled"
 
     let developerModeEnabled: Bool
@@ -93,7 +93,7 @@ struct FeatureVisibility: Equatable {
         case .settings:
             return true
         case .installed:
-            // MATINO X: Installed is replaced by the three category tabs.
+            // MATINO: Installed is replaced by the three category tabs.
             // It stays available only as the fallback when category tabs are
             // disabled via the flag, so the list is never stranded empty.
             return !categoryTabsEnabled

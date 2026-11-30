@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// MATINO X: switches that hide non-essential sections in Settings.
+/// MATINO: switches that hide non-essential sections in Settings.
 private enum SettingsLayout {
     static let showsFeatures = false
     static let showsAppHeader = true
@@ -122,7 +122,7 @@ struct SettingsView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
-                // MATINO X: license remaining time card.
+                // MATINO: license remaining time card.
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
                         LabeledContent("LICENSE TIME", value: license.remainingTimeText)
@@ -213,7 +213,7 @@ struct SettingsView: View {
                     }
                 }
 
-                // MATINO X: exit/deactivate button - removes the stored license key.
+                // MATINO: exit/deactivate button - removes the stored license key.
                 Section {
                     Button(role: .destructive) {
                         license.deactivate()

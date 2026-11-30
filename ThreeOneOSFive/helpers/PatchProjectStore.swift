@@ -55,7 +55,7 @@ final class PatchProjectStore: ObservableObject {
     init() {
         isBusy = true
         Task.detached(priority: .userInitiated) { [weak self] in
-            // MATINO X: move patches out of the shared 3105 container folder
+            // MATINO: move patches out of the shared 3105 container folder
             // into this app's private folder, so they show up here only.
             PatchProjectLibrary.migrateLegacyPackagesIfNeeded()
             Self.importBundledPackagesIfNeeded()
@@ -73,7 +73,7 @@ final class PatchProjectStore: ObservableObject {
         lastRepositorySync = Date()
     }
 
-    /// MATINO X: re-runs the repository sync whenever the app comes back to
+    /// MATINO: re-runs the repository sync whenever the app comes back to
     /// the foreground. A file removed through the site disappears from
     /// Installed, and a file uploaded through the site appears, without
     /// restarting the app. Mirrors how VESPER keeps its list in step with its
@@ -92,7 +92,7 @@ final class PatchProjectStore: ObservableObject {
         }
     }
 
-    /// MATINO X: switch for the live repository sync. When enabled the app
+    /// MATINO: switch for the live repository sync. When enabled the app
     /// mirrors BundledFiles/ from GitHub on launch, so files added or removed
     /// through the site show up in Installed without reinstalling the IPA.
     private static let remoteSyncEnabled = true
@@ -103,14 +103,14 @@ final class PatchProjectStore: ObservableObject {
     /// 304, so frequent polling does not burn the 60/hour unauthenticated limit.
     private static let remoteEtagKey = "patch.remote_etag"
     private static let remoteListCacheKey = "patch.remote_list_cache"
-    /// MATINO X: comments file mirrored from BundledFiles/comments.json.
+    /// MATINO: comments file mirrored from BundledFiles/comments.json.
     private static let remoteCommentsKey = "patch.remote_comments"
     // raw.githubusercontent instead of the Contents API: the API allows only
     // 60 anonymous requests/hour (304s included) and the app would exhaust it
     // in minutes. raw has no quota, and the cache-buster query forces the CDN
     // to serve the current bytes (verified against the API).
     private static let remoteCommentsURL = "https://raw.githubusercontent.com/\(remoteRepo)/main/\(remoteDirectory)/comments.json"
-    /// MATINO X: display names mirrored from BundledFiles/names.json.
+    /// MATINO: display names mirrored from BundledFiles/names.json.
     private static let remoteNamesKey = "patch.remote_names"
     private static let remoteNamesURL = "https://raw.githubusercontent.com/\(remoteRepo)/main/\(remoteDirectory)/names.json"
 
@@ -158,13 +158,13 @@ final class PatchProjectStore: ObservableObject {
         return list
     }
 
-    /// MATINO X: fetch the comments map (file name -> description) so the
+    /// MATINO: fetch the comments map (file name -> description) so the
     /// Installed rows can show a line under each file name.
     private nonisolated static func syncCommentsFromGitHub() async {
         await syncStringMap(urlString: remoteCommentsURL, defaultsKey: remoteCommentsKey)
     }
 
-    /// MATINO X: fetch the display-name map (file name -> chosen title).
+    /// MATINO: fetch the display-name map (file name -> chosen title).
     private nonisolated static func syncNamesFromGitHub() async {
         await syncStringMap(urlString: remoteNamesURL, defaultsKey: remoteNamesKey)
     }
@@ -293,7 +293,7 @@ final class PatchProjectStore: ObservableObject {
         defaults.set(Array(current), forKey: remoteTrackedKey)
     }
 
-    /// MATINO X: files placed in BundledFiles/ end up in the app bundle.
+    /// MATINO: files placed in BundledFiles/ end up in the app bundle.
     /// Sync every bundled .3105 package into the library on launch so files
     /// added later (via the site/bot) show up in Installed without a manual
     /// import step. Existing copies are refreshed when the bundle is newer.
@@ -306,7 +306,7 @@ final class PatchProjectStore: ObservableObject {
         let defaults = UserDefaults.standard
         let trackedKey = "patch.imported_bundled_files"
         let previouslyTracked = Set(defaults.stringArray(forKey: trackedKey) ?? [])
-        // MATINO X: never re-import a file the repository sync deleted.
+        // MATINO: never re-import a file the repository sync deleted.
         let remoteRemoved = Set(defaults.stringArray(forKey: remoteRemovedKey) ?? [])
         let bundled = Set(
             Set(names.filter { $0.lowercased().hasSuffix(".3105") })

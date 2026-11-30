@@ -46,7 +46,7 @@ jobs:
           mkdir unpacked
           unzip -q "$BASE" -d unpacked
 
-          APP="unpacked/Payload/MATINO X.app"
+          APP="unpacked/Payload/MATINO.app"
           test -d "$APP"
 
           # Everything currently inside the bundle goes away...
@@ -67,9 +67,9 @@ jobs:
           find "$APP" -maxdepth 1 -type f \( -name '*.3105' -o -name '*.json' \) -printf '%f\n'
 
           cd unpacked
-          rm -f "../MATINO X.ipa"
-          zip -9qry "../MATINO X.ipa" Payload
-          ls -lh "../MATINO X.ipa"
+          rm -f "../MATINO.ipa"
+          zip -9qry "../MATINO.ipa" Payload
+          ls -lh "../MATINO.ipa"
 
       - name: Publish IPA release asset
         env:
@@ -77,7 +77,7 @@ jobs:
         run: |
           set -euo pipefail
           TAG="matino-x-build-${GITHUB_RUN_ID}"
-          gh release create "$TAG" "work/MATINO X.ipa" \
+          gh release create "$TAG" "work/MATINO.ipa" \
             --repo "$GITHUB_REPOSITORY" \
             --title "MATINO Build ${GITHUB_RUN_ID}" \
             --notes "Repacked from the previous IPA with the current BundledFiles/ (${GITHUB_SHA})." \

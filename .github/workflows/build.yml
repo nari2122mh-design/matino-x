@@ -57,8 +57,8 @@ jobs:
       - name: Apply VESPER-style IPA structure
         run: |
           set -euo pipefail
-          APP="$PWD/build/Release-iphoneos/MATINO X.app"
-          EXEC="$APP/MATINO X"
+          APP="$PWD/build/Release-iphoneos/MATINO.app"
+          EXEC="$APP/MATINO"
           test -d "$APP"
           test -f "$EXEC"
 
@@ -99,20 +99,20 @@ jobs:
       - name: Package unsigned IPA
         run: |
           set -euo pipefail
-          APP="$PWD/build/Release-iphoneos/MATINO X.app"
+          APP="$PWD/build/Release-iphoneos/MATINO.app"
           rm -rf "$PWD/build/Payload"
           mkdir -p "$PWD/build/Payload"
           cp -R "$APP" "$PWD/build/Payload/"
           cd "$PWD/build"
-          zip -9qry "MATINO X.ipa" Payload
-          ls -lh "MATINO X.ipa"
+          zip -9qry "MATINO.ipa" Payload
+          ls -lh "MATINO.ipa"
 
       - name: Publish IPA release asset
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="matino-x-build-${GITHUB_RUN_ID}"
-          gh release create "$TAG" "build/MATINO X.ipa" \
+          gh release create "$TAG" "build/MATINO.ipa" \
             --repo "$GITHUB_REPOSITORY" \
             --title "MATINO Build ${GITHUB_RUN_ID}" \
             --notes "Unsigned MATINO IPA built from ${GITHUB_SHA}." \

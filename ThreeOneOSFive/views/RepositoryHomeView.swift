@@ -89,7 +89,7 @@ struct RepositoryHomeView: View {
                 .clipShape(Circle())
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("MATINO X")
+                Text("MATINO")
                     .font(.title2.weight(.heavy))
                     .foregroundStyle(.white)
                 Text(language.text("home.brand_info"))
