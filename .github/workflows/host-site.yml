@@ -27,7 +27,7 @@ jobs:
 
       - name: Get cloudflared
         run: |
-          curl -fsSL -o cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          curl -fsSL --retry 5 --retry-delay 3 -o cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
           chmod +x cloudflared
           ./cloudflared --version
 
@@ -44,17 +44,28 @@ jobs:
           nohup python app.py > site.log 2>&1 &
           sleep 4
           ../cloudflared tunnel --url http://127.0.0.1:7860 > tunnel.log 2>&1 &
-          sleep 15
+          URL=""
+          for i in $(seq 1 25); do
+            URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' tunnel.log | head -1)
+            [ -n "$URL" ] && break
+            sleep 3
+          done
           echo "===== PUBLIC URL ====="
-          grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' tunnel.log | head -1 | tee public_url.txt
+          echo "$URL" | tee public_url.txt
           echo "======================"
+          cat tunnel.log
           cat site.log
+          [ -n "$URL" ] || { echo "No tunnel URL"; exit 1; }
 
       - name: Publish public URL
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
-          URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' console/tunnel.log | head -1)
+          URL=$(cat console/public_url.txt 2>/dev/null || true)
+          if [ -z "$URL" ]; then
+            echo "No tunnel URL — keeping the previous SITE_URL.txt"
+            exit 1
+          fi
           echo "$URL" > SITE_URL.txt
           git config user.name "matino-bot"
           git config user.email "bot@users.noreply.github.com"
