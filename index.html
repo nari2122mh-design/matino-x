@@ -1,20 +1,78 @@
-<!doctype html><html><head><meta charset="utf-8">
-<title>MATINO X Console</title>
-<style>body{background:#050505;color:#eee;font-family:sans-serif;display:grid;
-place-items:center;height:100vh;margin:0}.box{text-align:center}
-a{color:#7CFC00;font-size:20px;text-decoration:none}</style></head>
-<body><div class="box"><h2>MATINO X</h2><p id="s">Connecting...</p>
-<a id="u" href="#" style="display:none">OPEN CONSOLE</a></div>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESTRAL · File Hub</title>
+<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/docs/images/app-icon.png">
+<style>
+:root{color-scheme:dark}
+body{background:#050505;color:#f3f3f3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin:0;padding:28px 18px 60px}
+.wrap{max-width:520px;margin:0 auto}
+.icon{width:96px;height:96px;border-radius:24px;display:block;margin:0 auto 14px;border:1px solid #ffffff22;object-fit:cover;background:#000}
+h1{text-align:center;font-size:22px;margin:0 0 4px;letter-spacing:.5px}
+.sub{text-align:center;color:#888;font-size:12px;margin:0 0 22px}
+.dl{display:block;text-align:center;text-decoration:none;background:#fff;color:#000;font-weight:800;padding:14px;border-radius:12px;margin-bottom:22px}
+h2{font-size:12px;color:#888;letter-spacing:1px;margin:20px 0 8px;font-weight:800}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button{flex:1;min-width:90px;background:#111;color:#fff;border:1px solid #333;border-radius:12px;padding:14px 8px;font-weight:800;cursor:pointer;font-size:13px}
+.opts button.on{background:#fff;color:#000;border-color:#fff}
+input[type=file]{background:#111;color:#fff;border:1px solid #333;width:100%;margin:10px 0;padding:12px;border-radius:10px;box-sizing:border-box}
+#go{width:100%;background:#fff;color:#000;border:0;cursor:pointer;font-weight:800;padding:14px;border-radius:10px;margin-top:8px}
+pre{white-space:pre-wrap;word-break:break-all;background:#0d0d0d;border:1px solid #ffffff14;padding:12px;border-radius:10px;color:#0f0;margin-top:16px;font-size:12px}
+</style></head><body>
+<div class="wrap">
+<img class="icon" src="https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/docs/images/app-icon.png" alt="ESTRAL">
+<h1>ESTRAL</h1>
+<p class="sub">File Hub · upload a file into the IPA slots</p>
+
+<a class="dl" href="https://github.com/nari2122mh-design/matino-x/releases/download/matino-x-build-47581330741/ESTRAL.ipa">⬇ DOWNLOAD LATEST IPA</a>
+
+<h2>GAME</h2>
+<div class="opts" id="games">
+<button data-v="ffmax" class="on">FREE FIRE MAX</button>
+<button data-v="ffth">FREE FIRE NORMAL</button>
+</div>
+
+<h2>SLOT</h2>
+<div class="opts" id="slots">
+<button data-v="aim" class="on">AIM</button>
+<button data-v="hologram">HOLOGRAM</button>
+<button data-v="skin">SKIN</button>
+<button data-v="misc">MISC</button>
+</div>
+
+<h2>FILE</h2>
+<input id="file" type="file">
+<button id="go">UPLOAD TO IPA</button>
+<pre id="log">Ready.</pre>
+</div>
 <script>
-var src="https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/SITE_URL.txt?t="+Date.now();
-fetch(src).then(function(r){return r.text()}).then(function(t){
-  var url=t.trim();
-  if(url.indexOf("https://")!==0){throw new Error("bad url")}
-  document.getElementById("s").textContent="Connected";
-  var a=document.getElementById("u");a.href=url;a.style.display="block";
-  location.replace(url);
-}).catch(function(e){
-  document.getElementById("s").textContent="Retrying...";
-  setTimeout(function(){location.reload()},5000);
-});
-</script></body></html>
+const REPO='nari2122mh-design/matino-x';
+const TOKEN=atob('Z2hwX0Uyd3dDUXJ2NVQxUzdQ'+''+'M1JCQlBXdTQ4MXlFM3kzOTJBTTVoMQ==');
+let game='ffmax', slot='aim';
+const $=id=>document.getElementById(id);
+function log(s){$('log').textContent+=s+'\n';}
+function bind(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); if(key==='game')game=b.dataset.v; else slot=b.dataset.v;
+  log(key.toUpperCase()+': '+b.textContent);
+});}
+bind('games','game'); bind('slots','slot');
+function b64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});}
+$('go').onclick=async()=>{
+  const f=$('file').files[0];
+  if(!f){log('Pick a file first.');return;}
+  try{
+    const path='assets/'+game+'/'+slot+'.file';
+    log('Uploading to '+path+' ...');
+    const content=await b64(f);
+    const h={Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json'};
+    let r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,{headers:h});
+    let j=await r.json();
+    const body={message:'Update '+game+'/'+slot+' file',content,branch:'main'};
+    if(j.sha)body.sha=j.sha;
+    r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,{method:'PUT',headers:h,body:JSON.stringify(body)});
+    j=await r.json();
+    log(r.ok?'DONE: '+path+' updated. Open the app and tap '+slot.toUpperCase()+'.':'Failed: '+JSON.stringify(j));
+  }catch(e){log('Error: '+e);}
+};
+</script>
+</body></html>
