@@ -392,6 +392,7 @@ struct PatchProjectsView: View {
                             injectStatusPill(status)
                                 .transition(.move(edge: .trailing).combined(with: .opacity))
                         }
+                        singBoxButton
                         notesBellButton
                     }
                     .animation(.spring(response: 0.4, dampingFraction: 0.78), value: injectStatus)
@@ -668,6 +669,32 @@ struct PatchProjectsView: View {
     }
 
     /// ESTRAL: white bell on a black circle in the navigation bar (top right).
+    private var singBoxButton: some View {
+        Button {
+            openSingBox()
+        } label: {
+            Text("V")
+                .font(.system(size: 17, weight: .black, design: .rounded))
+                .italic()
+                .foregroundStyle(Color.white)
+                .frame(width: 32, height: 32)
+                .background(Color.black, in: RoundedRectangle(cornerRadius: 8))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Sing-Box")
+    }
+
+    private func openSingBox() {
+        for s in ["sing-box://", "io.nekohasekiri.singbox://", "singbox://"] {
+            guard let url = URL(string: s) else { continue }
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        }
+    }
+
     private var notesBellButton: some View {
         Button {
             showNotes = true
