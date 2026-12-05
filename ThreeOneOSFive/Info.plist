@@ -9,7 +9,7 @@
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
-    <string>com.airliftios.vip</string>
+    <string>com.apple.mobile.MobileHouseArrest</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
@@ -34,18 +34,6 @@
                 <string>com.yangjiii.3105.patch-package</string>
             </array>
         </dict>
-        <dict>
-            <key>CFBundleTypeName</key>
-            <string>3106 Config Package</string>
-            <key>CFBundleTypeRole</key>
-            <string>Editor</string>
-            <key>LSHandlerRank</key>
-            <string>Owner</string>
-            <key>LSItemContentTypes</key>
-            <array>
-                <string>com.qingtang.3106.config-package</string>
-            </array>
-        </dict>
     </array>
     <key>CFBundleURLTypes</key>
     <array>
@@ -54,7 +42,6 @@
             <string>com.yangjiii.3105.patch-import</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>threeoneossix</string>
                 <string>threeoneosfive</string>
             </array>
         </dict>
@@ -74,30 +61,10 @@
             <dict>
                 <key>public.filename-extension</key>
                 <array>
-                    <string>3106</string>
                     <string>3105</string>
                 </array>
                 <key>public.mime-type</key>
                 <string>application/x-3105-patch</string>
-            </dict>
-        </dict>
-        <dict>
-            <key>UTTypeConformsTo</key>
-            <array>
-                <string>public.data</string>
-            </array>
-            <key>UTTypeDescription</key>
-            <string>3106 Config Package</string>
-            <key>UTTypeIdentifier</key>
-            <string>com.qingtang.3106.config-package</string>
-            <key>UTTypeTagSpecification</key>
-            <dict>
-                <key>public.filename-extension</key>
-                <array>
-                    <string>3106cfg</string>
-                </array>
-                <key>public.mime-type</key>
-                <string>application/x-3106-config</string>
             </dict>
         </dict>
     </array>
@@ -109,8 +76,6 @@
     <string>$(MARKETING_VERSION)</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
-    <key>NSLocalNetworkUsageDescription</key>
-    <string>ESTRAL uses the local network to transfer files to and from this device over Wi-Fi.</string>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>ESTRAL needs access to photos for wallpaper customization.</string>
     <key>NSDocumentsFolderUsageDescription</key>
@@ -118,19 +83,8 @@
     <key>UIApplicationSceneManifest</key>
     <dict>
         <key>UIApplicationSupportsMultipleScenes</key>
-        <true/>
-        <key>UISceneConfigurations</key>
-        <dict/>
+        <false/>
     </dict>
-    <key>UISupportsDocumentBrowser</key>
-    <true/>
-    <key>UIApplicationSupportsIndirectInputEvents</key>
-    <true/>
-    <key>UIDeviceFamily</key>
-    <array>
-        <integer>1</integer>
-        <integer>2</integer>
-    </array>
     <key>UILaunchScreen</key>
     <dict/>
     <key>UISupportedInterfaceOrientations</key>
