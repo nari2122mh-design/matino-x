@@ -1,0 +1,193 @@
+=== FILELIST ===
+./Payload/3106.app/3106
+./Payload/3106.app/AppIcon59_60x60@2x.png
+./Payload/3106.app/AppIcon59_60x60@3x.png
+./Payload/3106.app/AppIcon59_76x76@2x~ipad.png
+./Payload/3106.app/AppIcon59_83.5x83.5@2x~ipad.png
+./Payload/3106.app/banner-blue.mov
+./Payload/3106.app/banner-gold.mov
+./Payload/3106.app/banner-green.mov
+./Payload/3106.app/banner-orange.mov
+./Payload/3106.app/banner-red.mov
+./Payload/3106.app/embedded.mobileprovision
+./Payload/3106.app/freefire.jpeg
+./Payload/3106.app/freefiremax.jpeg
+./Payload/3106.app/Info.plist
+./Payload/3106.app/PkgInfo
+APP=unpacked/Payload/3106.app
+=== INFO.PLIST ===
+{
+  "BuildMachineOSBuild" => "24H232"
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "Airlift 27ed V2"
+  "CFBundleDocumentTypes" => [
+    0 => {
+      "CFBundleTypeName" => "3106 Patch Package"
+      "CFBundleTypeRole" => "Editor"
+      "LSHandlerRank" => "Owner"
+      "LSItemContentTypes" => [
+        0 => "com.qingtang.3106.patch-package"
+      ]
+    }
+    1 => {
+      "CFBundleTypeName" => "3106 Config Package"
+      "CFBundleTypeRole" => "Editor"
+      "LSHandlerRank" => "Owner"
+      "LSItemContentTypes" => [
+        0 => "com.qingtang.3106.config-package"
+      ]
+    }
+  ]
+  "CFBundleExecutable" => "3106"
+  "CFBundleIconFiles" => [
+    0 => "AppIcon59_60x60"
+    1 => "AppIcon59_76x76"
+    2 => "AppIcon59_83.5x83.5"
+  ]
+  "CFBundleIdentifier" => "com.airliftios.vip"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "3106"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "4.2.88"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneOS"
+  ]
+  "CFBundleURLTypes" => [
+    0 => {
+      "CFBundleURLName" => "com.qingtang.3106.patch-import"
+      "CFBundleURLSchemes" => [
+        0 => "threeoneossix"
+        1 => "threeoneosfive"
+      ]
+    }
+  ]
+  "CFBundleVersion" => "2"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "22F76"
+  "DTPlatformName" => "iphoneos"
+  "DTPlatformVersion" => "18.5"
+  "DTSDKBuild" => "22F76"
+  "DTSDKName" => "iphoneos18.5"
+  "DTXcode" => "1640"
+  "DTXcodeBuild" => "16F6"
+  "LSRequiresIPhoneOS" => true
+  "LSSupportsOpeningDocumentsInPlace" => true
+  "MinimumOSVersion" => "16.0"
+  "NSDocumentsFolderUsageDescription" => "3106 needs access to documents."
+  "NSLocalNetworkUsageDescription" => "3106 uses the local network to transfer files to and from this device over Wi-Fi."
+  "NSPhotoLibraryUsageDescription" => "3106 needs access to photos for wallpaper customization."
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => true
+    "UISceneConfigurations" => {
+    }
+  }
+  "UIApplicationSupportsIndirectInputEvents" => true
+  "UIDeviceFamily" => [
+    0 => 1
+    1 => 2
+  ]
+  "UIFileSharingEnabled" => true
+  "UILaunchScreen" => {
+    "UILaunchScreen" => {
+    }
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+  ]
+  "UISupportedInterfaceOrientations~ipad" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UISupportsDocumentBrowser" => true
+  "UTExportedTypeDeclarations" => [
+    0 => {
+      "UTTypeConformsTo" => [
+        0 => "public.data"
+      ]
+      "UTTypeDescription" => "3106 Patch Package"
+      "UTTypeIdentifier" => "com.qingtang.3106.patch-package"
+      "UTTypeTagSpecification" => {
+        "public.filename-extension" => [
+          0 => "3106"
+          1 => "3105"
+        ]
+        "public.mime-type" => "application/x-3106-patch"
+      }
+    }
+    1 => {
+      "UTTypeConformsTo" => [
+        0 => "public.data"
+      ]
+      "UTTypeDescription" => "3106 Config Package"
+      "UTTypeIdentifier" => "com.qingtang.3106.config-package"
+      "UTTypeTagSpecification" => {
+        "public.filename-extension" => [
+          0 => "3106cfg"
+        ]
+        "public.mime-type" => "application/x-3106-config"
+      }
+    }
+  ]
+}
+=== ENTITLEMENTS ===
+Executable=/Users/runner/work/matino-x/matino-x/unpacked/Payload/3106.app/3106
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>application-identifier</key><string>S9P5T9346J.app.huckleberry7771.amber4531</string><key>aps-environment</key><string>production</string><key>com.apple.developer.ClassKit-environment</key><array><string>production</string></array><key>com.apple.developer.applesignin</key><array><string>Default</string></array><key>com.apple.developer.associated-domains</key><string>*</string><key>com.apple.developer.authentication-services.autofill-credential-provider</key><true/><key>com.apple.developer.avfoundation.multitasking-camera-access</key><true/><key>com.apple.developer.coremedia.hls.low-latency</key><true/><key>com.apple.developer.devicecheck.appattest-environment</key><array><string>development</string><string>production</string></array><key>com.apple.developer.game-center</key><true/><key>com.apple.developer.healthkit</key><true/><key>com.apple.developer.healthkit.access</key><array><string>health-records</string></array><key>com.apple.developer.healthkit.background-delivery</key><true/><key>com.apple.developer.healthkit.recalibrate-estimates</key><true/><key>com.apple.developer.homekit</key><true/><key>com.apple.developer.icloud-container-development-container-identifiers</key><array></array><key>com.apple.developer.icloud-container-identifiers</key><array></array><key>com.apple.developer.icloud-services</key><string>*</string><key>com.apple.developer.in-app-payments</key><array></array><key>com.apple.developer.kernel.extended-virtual-addressing</key><true/><key>com.apple.developer.kernel.increased-debugging-memory-limit</key><true/><key>com.apple.developer.kernel.increased-memory-limit</key><true/><key>com.apple.developer.networking.HotspotConfiguration</key><true/><key>com.apple.developer.networking.multipath</key><true/><key>com.apple.developer.networking.networkextension</key><array><string>app-proxy-provider</string><string>content-filter-provider</string><string>packet-tunnel-provider</string><string>dns-proxy</string><string>dns-settings</string><string>relay</string><string>url-filter-provider</string><string>hotspot-provider</string></array><key>com.apple.developer.networking.vpn.api</key><array><string>allow-vpn</string></array><key>com.apple.developer.networking.wifi-info</key><true/><key>com.apple.developer.nfc.readersession.formats</key><array><string>NDEF</string><string>TAG</string><string>PACE</string></array><key>com.apple.developer.pass-type-identifiers</key><array><string>S9P5T9346J.*</string></array><key>com.apple.developer.siri</key><true/><key>com.apple.developer.system-extension.install</key><true/><key>com.apple.developer.team-identifier</key><string>S9P5T9346J</string><key>com.apple.developer.ubiquity-container-identifiers</key><array></array><key>com.apple.developer.ubiquity-kvstore-identifier</key><string>S9P5T9346J.*</string><key>com.apple.developer.user-fonts</key><array><string>app-usage</string><string>system-installation</string></array><key>com.apple.developer.usernotifications.communication</key><true/><key>com.apple.developer.usernotifications.time-sensitive</key><true/><key>com.apple.developer.weatherkit</key><true/><key>com.apple.developer.wifi-aware</key><array><string>Publish</string><string>Subscribe</string></array><key>com.apple.external-accessory.wireless-configuration</key><true/><key>com.apple.security.application-groups</key><array><string>group.f19fa1bb56867697.5</string><string>group.f19fa1bb56867697.2</string><string>group.f19fa1bb56867697.3</string><string>group.f19fa1bb56867697.4</string><string>group.f19fa1bb56867697.1</string></array><key>get-task-allow</key><false/><key>inter-app-audio</key><true/><key>keychain-access-groups</key><array><string>S9P5T9346J.*</string><string>com.apple.token</string></array></dict></plist>
+EXEC=3106
+=== STRINGS (filtered) ===
+=== ALL STRINGS SAMPLE ===
+=== OTHER BINARIES ===
+=== DYLD / FRAMEWORKS ===
+=== MACH-O HEADER ===
+unpacked/Payload/3106.app/3106:
+Mach header
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64    ARM64        ALL  0x00     EXECUTE    61       7492   NOUNDEFS DYLDLINK TWOLEVEL PIE
+=== LINKED LIBRARIES ===
+unpacked/Payload/3106.app/3106:
+	/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)
+	/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit (compatibility version 1.0.0, current version 275.0.0)
+	/System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 3502.0.0)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+	/System/Library/Frameworks/AVFAudio.framework/AVFAudio (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/AVFoundation.framework/AVFoundation (compatibility version 1.0.0, current version 2.0.0)
+	/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox (compatibility version 1.0.0, current version 1000.0.0)
+	/System/Library/Frameworks/Combine.framework/Combine (compatibility version 1.0.0, current version 3022.0.0)
+	/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation (compatibility version 150.0.0, current version 3502.0.0)
+	/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics (compatibility version 64.0.0, current version 1889.5.3)
+	/System/Library/Frameworks/CoreMedia.framework/CoreMedia (compatibility version 1.0.0, current version 3225.7.1)
+	/System/Library/Frameworks/CryptoKit.framework/CryptoKit (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/IOSurface.framework/IOSurface (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/ImageIO.framework/ImageIO (compatibility version 1.0.0, current version 1.0.0)
+	/System/Library/Frameworks/Security.framework/Security (compatibility version 1.0.0, current version 61439.122.1)
+	/System/Library/Frameworks/SwiftUI.framework/SwiftUI (compatibility version 1.0.0, current version 6.5.4)
+	/System/Library/Frameworks/UIKit.framework/UIKit (compatibility version 1.0.0, current version 8506.1.101)
+	/usr/lib/swift/libswiftAVFoundation.dylib (compatibility version 1.0.0, current version 2330.7.1, weak)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 1.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 328.255.30, weak)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 2.1.0, weak)
+	/usr/lib/swift/libswiftCoreLocation.dylib (compatibility version 1.0.0, current version 44.0.1, weak)
+	/usr/lib/swift/libswiftCoreMIDI.dylib (compatibility version 1.0.0, current version 6.0.0, weak)
+	/usr/lib/swift/libswiftCoreMedia.dylib (compatibility version 1.0.0, current version 3225.7.1, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 310.100.8)
+	/usr/lib/swift/libswiftDataDetection.dylib (compatibility version 1.0.0, current version 801.2.0, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 54.0.0)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 368.12.0, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 8.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 940.4.0)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 4.0.0, weak)
+	/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 841.8.0)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 69.120.3, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 1.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1062.100.1)
+	/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 21.0.0, weak)
+	/usr/lib/swift/libswiftNetwork.dylib (compatibility version 1.0.0, current version 4277.122.6)
+	/usr/lib/swift/libswiftUIKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
