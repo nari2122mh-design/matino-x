@@ -41,12 +41,19 @@ jobs:
           python3 generate_embedded_localizations.py
           python3 generate_embedded_localizations.py --check
 
-      - name: Download Sing-Box (SFI) IPA
+      - name: Download Sing-Box (SFI) files
         run: |
           set -e
-          curl -fsSL -o "$PWD/SFI.ipa" \
-            "https://github.com/Ti800/sfi-builder/releases/download/v1.15.0-alpha.16/SFI-1.15.0-alpha.16-full-unsigned.ipa"
-          ls -lh "$PWD/SFI.ipa"
+          mkdir -p "$PWD/sfi-assets"
+          BASE="https://github.com/Ti800/sfi-builder/releases/download/v1.15.0-alpha.16"
+          for f in \
+            "SFI-1.15.0-alpha.16-full-unsigned.ipa" \
+            "SFI-1.15.0-alpha.16-group.9eafd57774840602.1-full-unsigned.ipa" \
+            "entitlements-1.15.0-alpha.16.zip" \
+            "entitlements-1.15.0-alpha.16-group.9eafd57774840602.1.zip"; do
+            curl -fsSL -o "$PWD/sfi-assets/$f" "$BASE/$f"
+          done
+          ls -lh "$PWD/sfi-assets"
 
       - name: Build unsigned app
         run: |
@@ -101,9 +108,9 @@ jobs:
           echo "Dragon icons copied into bundle."
 
           # Bundle Sing-Box (SFI) IPA so the app can export/install it.
-          if [ -f "$PWD/SFI.ipa" ]; then
-            cp "$PWD/SFI.ipa" "$APP/SFI.ipa"
-            echo "SFI.ipa bundled into app."
+          if [ -d "$PWD/sfi-assets" ]; then
+            cp "$PWD/sfi-assets/"* "$APP/"
+            echo "SFI files bundled into app."
           fi
 
           # Unique build id used by the app to detect an outdated IPA.
