@@ -245,7 +245,7 @@ def security_headers(resp):
     resp.headers["Cache-Control"] = "no-store"
     resp.headers["Content-Security-Policy"] = (
         "default-src 'self'; style-src 'self' 'unsafe-inline'; "
-        "img-src 'self' data:; form-action 'self'; frame-ancestors 'none'"
+        "img-src 'self' data: https://raw.githubusercontent.com; form-action 'self'; frame-ancestors 'none'"
     )
     return resp
 
