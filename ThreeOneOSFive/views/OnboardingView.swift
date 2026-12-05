@@ -231,7 +231,8 @@ struct OnboardingView: View {
                         Spacer()
                         Text(language.text("onboarding.beta")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     }
-        versionRow(icon: "checkmark.circle.fill", title: "iOS 27", value: ExploitSupportPolicy.verifiedIOS27Range, color: .green)
+                        versionRow(icon: "checkmark.circle.fill", title: "iOS 27", value: ExploitSupportPolicy.verifiedIOS27Range, color: .green)
+                            VStack(alignment: .leading, spacing: 2) {
                                 Text(betaLabel)
                                 Text(v.build)
                                     .font(.caption.monospaced().weight(.medium))
