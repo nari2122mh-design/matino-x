@@ -79,6 +79,29 @@
 		3105A211 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3105A031; };
 		3105M001 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105M002; };
 		3105N001 /* EmbeddedMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105N002; };
+		3106ZB002 /* SandboxAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF001; };
+		3106ZB004 /* SandboxDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF003; };
+		3106ZB006 /* GrantRetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF005; };
+		3106ZB008 /* IOSurfaceUAFProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF007; };
+		3106ZB010 /* IOSurfaceUAFRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF009; };
+		3106ZB012 /* JailbreakDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF011; };
+		3106ZB014 /* MGCacheLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF013; };
+		3106ZB016 /* DeviceCPU.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF015; };
+		3106ZB018 /* BackupMetadataPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF017; };
+		3106ZB020 /* BackupCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF019; };
+		3106ZB022 /* SQLiteSidecarPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF021; };
+		3106ZB024 /* SQLiteIntegrityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF023; };
+		3106ZB026 /* CleanerSafetyPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF025; };
+		3106ZB028 /* LaunchServicesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF027; };
+		3106ZB030 /* Pathleak.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF029; };
+		3106ZB032 /* MigrationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF031; };
+		3106ZB034 /* GestaltPlistMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF033; };
+		3106ZB036 /* IdentityComparator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF035; };
+		3106ZB038 /* FileReplaceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF037; };
+		3106ZB040 /* ActivityHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF039; };
+		3106ZB042 /* iosurface_uaf_probe.c in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF041; };
+		3106ZB045 /* worse_query.m in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF044; };
+		3106ZB048 /* MGImageReader.m in Sources */ = {isa = PBXBuildFile; fileRef = 3106ZF047; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -172,6 +195,32 @@
 		3105B123 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		3105M002 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
 		3105N002 /* EmbeddedMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbeddedMedia.swift; sourceTree = "<group>"; };
+		3106ZF001 /* SandboxAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SandboxAccess.swift; sourceTree = "<group>"; };
+		3106ZF003 /* SandboxDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SandboxDiagnostics.swift; sourceTree = "<group>"; };
+		3106ZF005 /* GrantRetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrantRetry.swift; sourceTree = "<group>"; };
+		3106ZF007 /* IOSurfaceUAFProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSurfaceUAFProbe.swift; sourceTree = "<group>"; };
+		3106ZF009 /* IOSurfaceUAFRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSurfaceUAFRunner.swift; sourceTree = "<group>"; };
+		3106ZF011 /* JailbreakDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JailbreakDetector.swift; sourceTree = "<group>"; };
+		3106ZF013 /* MGCacheLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MGCacheLayout.swift; sourceTree = "<group>"; };
+		3106ZF015 /* DeviceCPU.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCPU.swift; sourceTree = "<group>"; };
+		3106ZF017 /* BackupMetadataPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupMetadataPolicy.swift; sourceTree = "<group>"; };
+		3106ZF019 /* BackupCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupCenter.swift; sourceTree = "<group>"; };
+		3106ZF021 /* SQLiteSidecarPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteSidecarPolicy.swift; sourceTree = "<group>"; };
+		3106ZF023 /* SQLiteIntegrityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteIntegrityService.swift; sourceTree = "<group>"; };
+		3106ZF025 /* CleanerSafetyPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanerSafetyPolicy.swift; sourceTree = "<group>"; };
+		3106ZF027 /* LaunchServicesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchServicesStore.swift; sourceTree = "<group>"; };
+		3106ZF029 /* Pathleak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pathleak.swift; sourceTree = "<group>"; };
+		3106ZF031 /* MigrationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigrationModels.swift; sourceTree = "<group>"; };
+		3106ZF033 /* GestaltPlistMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestaltPlistMerge.swift; sourceTree = "<group>"; };
+		3106ZF035 /* IdentityComparator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityComparator.swift; sourceTree = "<group>"; };
+		3106ZF037 /* FileReplaceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileReplaceService.swift; sourceTree = "<group>"; };
+		3106ZF039 /* ActivityHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityHistory.swift; sourceTree = "<group>"; };
+		3106ZF041 /* iosurface_uaf_probe.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = iosurface_uaf_probe.c; sourceTree = "<group>"; };
+		3106ZF043 /* iosurface_uaf_probe.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = iosurface_uaf_probe.h; sourceTree = "<group>"; };
+		3106ZF044 /* worse_query.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = worse_query.m; sourceTree = "<group>"; };
+		3106ZF046 /* worse_query.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = worse_query.h; sourceTree = "<group>"; };
+		3106ZF047 /* MGImageReader.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MGImageReader.m; sourceTree = "<group>"; };
+		3106ZF049 /* MGImageReader.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MGImageReader.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -227,6 +276,10 @@
 				3105A041 /* mcm_bridge.h */,
 				3105F100 /* wallpaper_zip.c */,
 				3105F101 /* wallpaper_zip.h */,
+				3106ZF041 /* iosurface_uaf_probe.c */,
+				3106ZF043 /* iosurface_uaf_probe.h */,
+				3106ZF044 /* worse_query.m */,
+				3106ZF046 /* worse_query.h */,
 			);
 			path = exploit;
 			sourceTree = "<group>";
@@ -302,6 +355,26 @@
 				3105A025 /* Utils.swift */,
 				3105A026 /* SBX.swift */,
 				3105A027 /* MG.swift */,
+				3106ZF001 /* SandboxAccess.swift */,
+				3106ZF003 /* SandboxDiagnostics.swift */,
+				3106ZF005 /* GrantRetry.swift */,
+				3106ZF007 /* IOSurfaceUAFProbe.swift */,
+				3106ZF009 /* IOSurfaceUAFRunner.swift */,
+				3106ZF011 /* JailbreakDetector.swift */,
+				3106ZF013 /* MGCacheLayout.swift */,
+				3106ZF015 /* DeviceCPU.swift */,
+				3106ZF017 /* BackupMetadataPolicy.swift */,
+				3106ZF019 /* BackupCenter.swift */,
+				3106ZF021 /* SQLiteSidecarPolicy.swift */,
+				3106ZF023 /* SQLiteIntegrityService.swift */,
+				3106ZF025 /* CleanerSafetyPolicy.swift */,
+				3106ZF027 /* LaunchServicesStore.swift */,
+				3106ZF029 /* Pathleak.swift */,
+				3106ZF031 /* MigrationModels.swift */,
+				3106ZF033 /* GestaltPlistMerge.swift */,
+				3106ZF035 /* IdentityComparator.swift */,
+				3106ZF037 /* FileReplaceService.swift */,
+				3106ZF039 /* ActivityHistory.swift */,
 			);
 			path = helpers;
 			sourceTree = "<group>";
@@ -323,6 +396,8 @@
 				3105A095 /* sandbox_escape.h */,
 				3105A096 /* machine_info.h */,
 				3105A097 /* xpaci.h */,
+				3106ZF047 /* MGImageReader.m */,
+				3106ZF049 /* MGImageReader.h */,
 			);
 			path = kexploit;
 			sourceTree = "<group>";
@@ -453,7 +528,8 @@
 				3105A953,
 				3105M001,
 				3105N001,
-			);
+			
+				3106ZB002, 3106ZB004, 3106ZB006, 3106ZB008, 3106ZB010, 3106ZB012, 3106ZB014, 3106ZB016, 3106ZB018, 3106ZB020, 3106ZB022, 3106ZB024, 3106ZB026, 3106ZB028, 3106ZB030, 3106ZB032, 3106ZB034, 3106ZB036, 3106ZB038, 3106ZB040, 3106ZB042, 3106ZB045, 3106ZB048,);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
