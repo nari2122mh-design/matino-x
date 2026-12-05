@@ -59,6 +59,11 @@ enum AppInfo {
     static var doubleVersion: Double {
         let v = versionTuple; return Double(v.major) + Double(v.minor) / 10.0
     }
+
+    /// The APP's own version (CFBundleShortVersionString) - NOT the OS version.
+    static var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    }
     static var osBuild: String {
         var size: size_t = 0
         guard sysctlbyname("kern.osversion", nil, &size, nil, 0) == 0, size > 0 else {
@@ -213,5 +218,42 @@ enum AppUpdateChecker {
     private static func numericParts(_ version: String) -> [Int] {
         let core = version.split(separator: "-").first.map(String.init) ?? version
         return core.split(separator: ".").compactMap { Int($0.filter(\.isNumber)) }
+    }
+}
+
+
+func gestaltDeviceMachine() -> String {
+    var size = 0
+    sysctlbyname("hw.machine", nil, &size, nil, 0)
+    guard size > 0 else { return "" }
+    var buffer = [CChar](repeating: 0, count: size)
+    sysctlbyname("hw.machine", &buffer, &size, nil, 0)
+    return String(cString: buffer)
+}
+
+enum SoundEffects {
+    enum Effect {
+        case tap
+        case confirm
+        case warning
+        case success
+        case failure
+    }
+
+    private static let systemSounds: [Effect: UInt32] = [
+        .tap: 1104,
+        .confirm: 1103,
+        .warning: 1050,
+        .success: 1335,
+        .failure: 1053,
+    ]
+
+    static var isEnabled: Bool {
+        UserDefaults.standard.object(forKey: "sound.effects.enabled") as? Bool ?? true
+    }
+
+    static func play(_ effect: Effect) {
+        guard isEnabled, let id = systemSounds[effect] else { return }
+        AudioServicesPlaySystemSound(id)
     }
 }
