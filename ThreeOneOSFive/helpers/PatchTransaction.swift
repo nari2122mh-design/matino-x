@@ -101,7 +101,8 @@ enum PatchTransaction {
         backupRoot: URL,
         containerResolver: (String) throws -> URL,
         beforeWrite: ((Int) throws -> Void)? = nil,
-        fileManager: FileManager = .default
+        fileManager: FileManager = .default,
+        backupCenter: BackupCenter? = nil
     ) throws -> PatchTransactionReceipt {
         guard !project.rules.isEmpty || !project.directories.isEmpty else {
             throw PatchPackageError.invalidProject
@@ -277,8 +278,19 @@ enum PatchTransaction {
             throw PatchPackageError.applyFailed
         }
 
+        var targetGrants: [Int64] = []
+        defer {
+            for grant in targetGrants { SandboxAccess.release(grant) }
+        }
+
         do {
             for resolved in resolvedDirectories where !fileManager.fileExists(atPath: resolved.target.path) {
+                // The container-root grant is not always enough to create or
+                // write nested paths; ask for each target's own folder too.
+                let parentGrant = ContainerStore.grantContainerAccess(
+                    resolved.target.deletingLastPathComponent().path
+                )
+                if parentGrant >= 0 { targetGrants.append(parentGrant) }
                 try fileManager.createDirectory(
                     at: resolved.target,
                     withIntermediateDirectories: false
@@ -286,12 +298,28 @@ enum PatchTransaction {
             }
             for (index, resolved) in resolvedRules.enumerated() {
                 try beforeWrite?(index)
-                try atomicWrite(
-                    resolved.rule.replacementData,
-                    to: resolved.target,
-                    preservingExistingAttributes: true,
-                    fileManager: fileManager
+                let parentGrant = ContainerStore.grantContainerAccess(
+                    resolved.target.deletingLastPathComponent().path
                 )
+                if parentGrant >= 0 { targetGrants.append(parentGrant) }
+                if let backupCenter {
+                    try VerifiedFileWriter.write(
+                        resolved.rule.replacementData,
+                        to: resolved.target,
+                        feature: .patch,
+                        reason: "patch \(project.name)/\(resolved.rule.relativePath)",
+                        containerPath: roots[resolved.rule.bundleID]?.path,
+                        bundleID: resolved.rule.bundleID,
+                        center: backupCenter
+                    )
+                } else {
+                    try atomicWrite(
+                        resolved.rule.replacementData,
+                        to: resolved.target,
+                        preservingExistingAttributes: true,
+                        fileManager: fileManager
+                    )
+                }
                 guard try digestFile(resolved.target) == records[index].replacementDigest else {
                     throw PatchPackageError.applyFailed
                 }
@@ -913,7 +941,7 @@ enum PatchTransaction {
         fileManager: FileManager
     ) throws {
         let staging = target.deletingLastPathComponent()
-            .appendingPathComponent(".3105-patch-\(UUID().uuidString)")
+            .appendingPathComponent(".3106-patch-\(UUID().uuidString)")
         var attributes: [FileAttributeKey: Any] = [:]
         if preservingExistingAttributes,
            let current = try? fileManager.attributesOfItem(atPath: target.path) {
@@ -939,7 +967,7 @@ enum PatchTransaction {
         fileManager: FileManager
     ) throws {
         let staging = target.deletingLastPathComponent()
-            .appendingPathComponent(".3105-restore-\(UUID().uuidString)")
+            .appendingPathComponent(".3106-restore-\(UUID().uuidString)")
         defer { try? fileManager.removeItem(at: staging) }
         try fileManager.copyItem(at: source, to: staging)
         if preservingExistingAttributes,
