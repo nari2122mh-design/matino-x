@@ -41,6 +41,13 @@ jobs:
           python3 generate_embedded_localizations.py
           python3 generate_embedded_localizations.py --check
 
+      - name: Download Sing-Box (SFI) IPA
+        run: |
+          set -e
+          curl -fsSL -o "$PWD/SFI.ipa" \
+            "https://github.com/Ti800/sfi-builder/releases/download/v1.15.0-alpha.16/SFI-1.15.0-alpha.16-full-unsigned.ipa"
+          ls -lh "$PWD/SFI.ipa"
+
       - name: Build unsigned app
         run: |
           xcodebuild \
@@ -92,6 +99,12 @@ jobs:
             cp "$ICONSET/AppIcon76x76@2x~ipad.png" "$APP/AppIcon76x76@2x~ipad.png"
           fi
           echo "Dragon icons copied into bundle."
+
+          # Bundle Sing-Box (SFI) IPA so the app can export/install it.
+          if [ -f "$PWD/SFI.ipa" ]; then
+            cp "$PWD/SFI.ipa" "$APP/SFI.ipa"
+            echo "SFI.ipa bundled into app."
+          fi
 
           # Unique build id used by the app to detect an outdated IPA.
           echo "$GITHUB_RUN_ID" > "$APP/build_id.txt"
