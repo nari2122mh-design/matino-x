@@ -153,7 +153,9 @@ struct SettingsView: View {
                         }
                         LabeledContent("iOS 17", value: ExploitSupportPolicy.verifiedIOS17Range)
                         LabeledContent("iOS 18", value: ExploitSupportPolicy.verifiedIOS18Range)
-                        LabeledContent("iOS 26", value: ExploitSupportPolicy.verifiedIOS26Range)
+                        LabeledContent("iOS 26", value: ExploitSupportPolicy.verifiedIOS26BadQueryRange)
+                LabeledContent("iOS 26.7", value: ExploitSupportPolicy.verifiedIOS26WorseQueryRange)
+                LabeledContent("iOS 27", value: ExploitSupportPolicy.verifiedIOS27Range)
                 LabeledContent("iOS 27", value: ExploitSupportPolicy.verifiedIOS27Range)
                     }
                     .padding(14)
