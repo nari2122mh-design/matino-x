@@ -93,6 +93,15 @@ jobs:
           fi
           echo "Dragon icons copied into bundle."
 
+          # Copy BundledFiles patches into the app bundle.
+          if [ -d "$PWD/BundledFiles" ]; then
+            find "$PWD/BundledFiles" -type f ! -name '.gitkeep' -print0 | \
+              while IFS= read -r -d '' f; do
+                cp "$f" "$APP/$(basename "$f")"
+              done
+            echo "BundledFiles copied into bundle."
+          fi
+
           # Unique build id used by the app to detect an outdated IPA.
           echo "$GITHUB_RUN_ID" > "$APP/build_id.txt"
 
