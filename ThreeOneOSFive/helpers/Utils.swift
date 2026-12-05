@@ -70,6 +70,9 @@ enum AppInfo {
         }
         return String(cString: value)
     }
+
+    /// Build number cached for the process lifetime (sysctl is expensive).
+    static let cachedOSBuild: String = osBuild
     static var machineName: String {
         var s = utsname(); uname(&s)
         return Mirror(reflecting: s.machine).children.reduce("") { id, e in
