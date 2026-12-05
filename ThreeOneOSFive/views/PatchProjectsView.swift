@@ -113,7 +113,6 @@ struct PatchProjectsView: View {
     @State private var showCleaner = false
     /// ESTRAL: the green bell at the top right opens the notes page.
     @State private var showNotes = false
-    @State private var showSFiles = false
     @State private var searchText = ""
     /// ESTRAL: read-only display filter shown in the category tabs.
     /// 0 = "For You" (curated, non-MAX), 1 = "All Packages" (everything).
@@ -393,14 +392,10 @@ struct PatchProjectsView: View {
                             injectStatusPill(status)
                                 .transition(.move(edge: .trailing).combined(with: .opacity))
                         }
-                        singBoxButton
                         notesBellButton
                     }
                     .animation(.spring(response: 0.4, dampingFraction: 0.78), value: injectStatus)
                 }
-            }
-            .sheet(isPresented: $showSFiles) {
-                ShareSheet(activityItems: sFileItems)
             }
             .sheet(isPresented: $showNotes) {
                 MatinoNotesView()
@@ -673,39 +668,6 @@ struct PatchProjectsView: View {
     }
 
     /// ESTRAL: white bell on a black circle in the navigation bar (top right).
-    private var singBoxButton: some View {
-        Button {
-            openSingBox()
-        } label: {
-            Text("V")
-                .font(.system(size: 17, weight: .black, design: .rounded))
-                .italic()
-                .foregroundStyle(Color.white)
-                .frame(width: 32, height: 32)
-                .background(Color.black, in: RoundedRectangle(cornerRadius: 8))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)
-                }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Sing-Box")
-    }
-
-    private func openSingBox() {
-        showSFiles = true
-    }
-
-    private var sFileItems: [URL] {
-        let names = [
-            "SFI-1.15.0-alpha.16-full-unsigned.ipa",
-            "SFI-1.15.0-alpha.16-group.9eafd57774840602.1-full-unsigned.ipa",
-            "entitlements-1.15.0-alpha.16.zip",
-            "entitlements-1.15.0-alpha.16-group.9eafd57774840602.1.zip"
-        ]
-        return names.compactMap { Bundle.main.url(forResource: $0, withExtension: nil) }
-    }
-
     private var notesBellButton: some View {
         Button {
             showNotes = true
@@ -2093,10 +2055,3 @@ struct MatinoNotesView: View {
 
 
 
-struct ShareSheet: UIViewControllerRepresentable {
-    let activityItems: [Any]
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
-    }
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
-}
