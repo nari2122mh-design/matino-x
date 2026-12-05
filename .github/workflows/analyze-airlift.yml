@@ -1,0 +1,63 @@
+name: Analyze Airlift IPA (iOS 27 inject)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  analyze:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Airlift IPA
+        run: |
+          set -e
+          curl -fsSL -o airlift.ipa \
+            "https://github.com/nari2122mh-design/matino-x/releases/download/airlift-analysis/Airlift_27ed_V2_1796141796.ipa"
+          ls -lh airlift.ipa
+
+      - name: Unpack
+        run: |
+          set -e
+          mkdir -p unpacked
+          cd unpacked
+          unzip -q ../airlift.ipa
+          find . -maxdepth 3 -type f | sort > ../filelist.txt
+          echo "=== FILELIST ===" > ../report.txt
+          cat ../filelist.txt >> ../report.txt
+
+      - name: Inspect Info.plist
+        run: |
+          set -e
+          APP=$(find unpacked/Payload -maxdepth 1 -type d -name '*.app' | head -1)
+          echo "APP=$APP" >> report.txt
+          echo "=== INFO.PLIST ===" >> report.txt
+          plutil -p "$APP/Info.plist" >> report.txt 2>&1 || true
+          echo "=== ENTITLEMENTS ===" >> report.txt
+          codesign -d --entitlements :- "$APP" >> report.txt 2>&1 || true
+          EXEC=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
+          echo "EXEC=$EXEC" >> report.txt
+          echo "=== STRINGS (filtered) ===" >> report.txt
+          strings -a "$APP/$EXEC" | grep -Ei 'inject|patch|3106|3105|house|container|mha|sandbox|geod|install|iptables|remount|root|fdus|fileprovider|mobilehousearrest|entitlement|task|launch|posix|spawn|exec|cred|sudo|setuid|vnode|krw|kalloc|offset|syscall|hook|bypass|patch' | sort -u | head -400 >> report.txt 2>&1 || true
+          echo "=== ALL STRINGS SAMPLE ===" >> report.txt
+          strings -a "$APP/$EXEC" | sort -u | head -300 >> report.txt 2>&1 || true
+          echo "=== OTHER BINARIES ===" >> report.txt
+          find "$APP" -type f -perm -111 | sort >> report.txt 2>&1 || true
+          echo "=== DYLD / FRAMEWORKS ===" >> report.txt
+          find "$APP" -name '*.dylib' -o -name '*.framework' | sort >> report.txt 2>&1 || true
+          echo "=== MACH-O HEADER ===" >> report.txt
+          otool -hv "$APP/$EXEC" >> report.txt 2>&1 || true
+          echo "=== LINKED LIBRARIES ===" >> report.txt
+          otool -L "$APP/$EXEC" >> report.txt 2>&1 || true
+
+      - name: Commit report
+        run: |
+          git config user.name "matino-bot"
+          git config user.email "bot@users.noreply.github.com"
+          cp report.txt airlift-report.txt
+          git add airlift-report.txt
+          git commit -m "Add Airlift IPA analysis report [skip ci]" || true
+          git push || true
