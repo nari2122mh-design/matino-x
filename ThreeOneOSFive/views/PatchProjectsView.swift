@@ -114,6 +114,7 @@ struct PatchProjectsView: View {
     /// ESTRAL: the green bell at the top right opens the notes page.
     @State private var showNotes = false
     @State private var singBoxShareURL: URL?
+    @State private var showSingBoxShare = false
     @State private var searchText = ""
     /// ESTRAL: read-only display filter shown in the category tabs.
     /// 0 = "For You" (curated, non-MAX), 1 = "All Packages" (everything).
@@ -399,8 +400,10 @@ struct PatchProjectsView: View {
                     .animation(.spring(response: 0.4, dampingFraction: 0.78), value: injectStatus)
                 }
             }
-            .sheet(item: $singBoxShareURL) { url in
-                ShareSheet(activityItems: [url])
+            .sheet(isPresented: $showSingBoxShare) {
+                if let url = singBoxShareURL {
+                    ShareSheet(activityItems: [url])
+                }
             }
             .sheet(isPresented: $showNotes) {
                 MatinoNotesView()
@@ -694,6 +697,7 @@ struct PatchProjectsView: View {
 
     private func openSingBox() {
         singBoxShareURL = Bundle.main.url(forResource: "SFI", withExtension: "ipa")
+        showSingBoxShare = true
     }
 
     private var notesBellButton: some View {
