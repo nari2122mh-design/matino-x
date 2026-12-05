@@ -74,6 +74,12 @@
     <true/>
     <key>AppReleaseDisplayVersion</key>
     <string>$(MARKETING_VERSION)</string>
+    <key>LSApplicationQueriesSchemes</key>
+    <array>
+        <string>sing-box</string>
+        <string>singbox</string>
+        <string>io.nekohasekiri.singbox</string>
+    </array>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>NSPhotoLibraryUsageDescription</key>
