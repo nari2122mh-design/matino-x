@@ -155,14 +155,7 @@ struct ContentView: View {
                 onOpenSettings: openSettings,
                 onOpenLogs: openLogs
             )
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button(action: openSingBox) {
-                        Image(systemName: "network")
-                    }
-                    .accessibilityLabel("Sing-Box")
-                }
-            }
+
         case .settings:
             // ESTRAL: Settings is now a real tab like AIM/HOLOGRAM/SKIN.
             SettingsView()
@@ -236,16 +229,6 @@ struct ContentView: View {
     /// modal sheet, so navigation behaves consistently everywhere.
     private func openSettings() {
         selectedSection = .settings
-    }
-
-    private func openSingBox() {
-        let schemes = ["sing-box://", "io.nekohasekiri.singbox://", "singbox://"]
-        for s in schemes {
-            guard let url = URL(string: s) else { continue }
-            UIApplication.shared.open(url, options: [:]) { success in
-                if success { return }
-            }
-        }
     }
 
     private func openLogs() {
