@@ -23,6 +23,7 @@ struct ThreeOneOSFiveApp: App {
     init() {
         setupLogCapture()
         log("app: ESTRAL launching — iOS \(AppInfo.osVersion) (\(AppInfo.osBuild)) \(AppInfo.machineName)")
+        SandboxAccess.prepare()
     }
 
     private var language: AppLanguage {
