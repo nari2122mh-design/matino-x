@@ -54,6 +54,12 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
+      - name: Inject entitlements (ad-hoc)
+        run: |
+          set -e
+          APP="$PWD/build/Release-iphoneos/ESTRAL.app"
+          codesign --force --sign - --entitlements "$PWD/ThreeOneOSFive/ESTRAL.entitlements" "$APP" || true
+
       - name: Apply VESPER-style IPA structure
         run: |
           set -euo pipefail
