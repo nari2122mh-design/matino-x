@@ -113,8 +113,6 @@ struct PatchProjectsView: View {
     @State private var showCleaner = false
     /// ESTRAL: the green bell at the top right opens the notes page.
     @State private var showNotes = false
-    @State private var singBoxShareURL: URL?
-    @State private var showSingBoxShare = false
     @State private var searchText = ""
     /// ESTRAL: read-only display filter shown in the category tabs.
     /// 0 = "For You" (curated, non-MAX), 1 = "All Packages" (everything).
@@ -398,11 +396,6 @@ struct PatchProjectsView: View {
                         notesBellButton
                     }
                     .animation(.spring(response: 0.4, dampingFraction: 0.78), value: injectStatus)
-                }
-            }
-            .sheet(isPresented: $showSingBoxShare) {
-                if let url = singBoxShareURL {
-                    ShareSheet(activityItems: [url])
                 }
             }
             .sheet(isPresented: $showNotes) {
@@ -696,8 +689,10 @@ struct PatchProjectsView: View {
     }
 
     private func openSingBox() {
-        singBoxShareURL = Bundle.main.url(forResource: "SFI", withExtension: "ipa")
-        showSingBoxShare = true
+        for s in ["sing-box://", "io.nekohasekiri.singbox://", "singbox://", "io.nekohasekai.sfamt://"] {
+            guard let url = URL(string: s) else { continue }
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        }
     }
 
     private var notesBellButton: some View {
@@ -2085,12 +2080,3 @@ struct MatinoNotesView: View {
 }
 
 
-struct ShareSheet: UIViewControllerRepresentable {
-    let activityItems: [Any]
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
-    }
-
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
-}
