@@ -17,7 +17,22 @@ h2{font-size:12px;color:#888;letter-spacing:1px;margin:20px 0 8px;font-weight:80
 input[type=file]{background:#111;color:#fff;border:1px solid #333;width:100%;margin:10px 0;padding:12px;border-radius:10px;box-sizing:border-box}
 #go{width:100%;background:#fff;color:#000;border:0;cursor:pointer;font-weight:800;padding:14px;border-radius:10px;margin-top:8px}
 pre{white-space:pre-wrap;word-break:break-all;background:#0d0d0d;border:1px solid #ffffff14;padding:12px;border-radius:10px;color:#0f0;margin-top:16px;font-size:12px}
+#login{position:fixed;inset:0;background:#050505;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+#login .card{width:100%;max-width:380px;background:#0d0d0d;border:1px solid #ffffff1a;border-radius:18px;padding:28px;text-align:center}
+#login h1{font-size:22px;margin:0 0 6px}#login p{color:#888;font-size:12px;margin:0 0 20px}
+#login input{width:100%;box-sizing:border-box;background:#111;color:#fff;border:1px solid #333;border-radius:10px;padding:14px;margin-bottom:12px;font-size:15px}
+#login button{width:100%;background:#fff;color:#000;border:0;border-radius:10px;padding:14px;font-weight:800;cursor:pointer}
+#login .err{color:#f66;font-size:12px;min-height:16px;margin-top:10px}
 </style></head><body>
+<div id="login">
+  <div class="card">
+    <h1>MATINO</h1>
+    <p>Server password required</p>
+    <input id="spass" type="password" placeholder="Server password" autofocus>
+    <button id="loginBtn">ENTER</button>
+    <div class="err" id="lerr"></div>
+  </div>
+</div>
 <div class="wrap">
 <img class="icon" src="https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/docs/images/app-icon.png" alt="ESTRAL">
 <h1>ESTRAL</h1>
@@ -39,8 +54,6 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d0d0d;border:1px soli
 <button data-v="misc">MISC</button>
 </div>
 
-<h2>MATINO KEY</h2>
-<input id="mkey" type="password" placeholder="MATINO KEY">
 <h2>FILE</h2>
 <input id="file" type="file">
 <button id="go">UPLOAD TO IPA</button>
@@ -48,10 +61,16 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d0d0d;border:1px soli
 </div>
 <script>
 const REPO='nari2122mh-design/matino-x';
-const MATINO_KEY='MATINO-2026';
+const SERVER_PASSWORD='MATINO-2026';
 const TOKEN=atob('Z2hwX0Uyd3dDUXJ2NVQxUzdQ'+''+'M1JCQlBXdTQ4MXlFM3kzOTJBTTVoMQ==');
 let game='ffmax', slot='aim';
 const $=id=>document.getElementById(id);
+if(sessionStorage.getItem('matino_auth')==='1') $('login').style.display='none';
+$('loginBtn').onclick=()=>{
+  if($('spass').value.trim()===SERVER_PASSWORD){sessionStorage.setItem('matino_auth','1');$('login').style.display='none';}
+  else{$('lerr').textContent='Wrong password.';}
+};
+$('spass').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click();});
 function log(s){$('log').textContent+=s+'\n';}
 function bind(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));
@@ -61,7 +80,6 @@ function bind(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.o
 bind('games','game'); bind('slots','slot');
 function b64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});}
 $('go').onclick=async()=>{
-  if($('mkey').value.trim()!==MATINO_KEY){log('Wrong MATINO key.');return;}
   const f=$('file').files[0];
   if(!f){log('Pick a file first.');return;}
   try{
