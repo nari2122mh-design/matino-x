@@ -76,6 +76,18 @@ final class PatchProjectStore: ObservableObject {
             "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/assets/files.json",
             "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/BundledFiles/files.json"
         ]
+        guard let root = try? PatchProjectLibrary.packageRootURL() else { return }
+        let fm = FileManager.default
+        let defaults = UserDefaults.standard
+        let previouslyTracked = Set(defaults.stringArray(forKey: remoteTrackedKey) ?? [])
+        let resources = Bundle.main.resourceURL ?? Bundle.main.bundleURL
+        let bundled = Set(
+            ((try? fm.contentsOfDirectory(atPath: resources.path)) ?? [])
+                .filter { $0.lowercased().hasSuffix(".3105") }
+                .map { name -> String in name.hasPrefix(".") ? String(name.dropFirst()) : name }
+        )
+        var current = Set<String>()
+        var sawAnyManifest = false
         for manifest in manifests {
             guard var components = URLComponents(string: manifest) else { continue }
             components.queryItems = [URLQueryItem(name: "t", value: String(Int(Date().timeIntervalSince1970)))]
@@ -87,7 +99,12 @@ final class PatchProjectStore: ObservableObject {
             guard let (data, response) = try? await URLSession.shared.data(for: req),
                   let http = response as? HTTPURLResponse, http.statusCode == 200,
                   let entries = try? JSONDecoder().decode([ServerFile].self, from: data) else { continue }
+            sawAnyManifest = true
             for entry in entries {
+                let name = entry.name
+                guard name.lowercased().hasSuffix(".3105") else { continue }
+                current.insert(name)
+                guard !bundled.contains(name) else { continue }
                 guard let url = URL(string: entry.url) else { continue }
                 var freq = URLRequest(url: url)
                 freq.setValue("matino-x-app", forHTTPHeaderField: "User-Agent")
@@ -95,12 +112,30 @@ final class PatchProjectStore: ObservableObject {
                 freq.cachePolicy = .reloadIgnoringLocalCacheData
                 guard let (fileData, fresp) = try? await URLSession.shared.data(for: freq),
                       (fresp as? HTTPURLResponse)?.statusCode == 200 else { continue }
-                let projectName = entry.name.replacingOccurrences(of: ".3105", with: "", options: [.caseInsensitive, .anchored], range: nil)
-                    .replacingOccurrences(of: #".3105$"#, with: "", options: .regularExpression)
-                let clean = projectName.isEmpty ? entry.name : projectName
+                let projectName = name.replacingOccurrences(of: #".3105$"#, with: "", options: .regularExpression)
+                let clean = projectName.isEmpty ? name : projectName
                 try? PatchProjectLibrary.save(data: fileData, projectName: clean)
             }
         }
+        // Mirror deletions based on manifest (reliable, no Contents API rate limit).
+        guard sawAnyManifest else { return }
+        let libraryNames = Set(
+            ((try? fm.contentsOfDirectory(atPath: root.path)) ?? [])
+                .filter { $0.lowercased().hasSuffix(".3105") }
+        )
+        let synced = previouslyTracked.union(libraryNames)
+        let removed = synced.subtracting(current)
+        for name in removed {
+            let stale = root.appendingPathComponent(name)
+            if fm.fileExists(atPath: stale.path) {
+                try? fm.removeItem(at: stale)
+            }
+        }
+        var removedNames = Set(defaults.stringArray(forKey: remoteRemovedKey) ?? [])
+        removedNames.subtract(current)
+        removedNames.formUnion(removed)
+        defaults.set(Array(removedNames), forKey: remoteRemovedKey)
+        defaults.set(Array(current), forKey: remoteTrackedKey)
     }
 
     private func markRepositorySynced() {
