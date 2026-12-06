@@ -77,14 +77,28 @@ final class PatchProjectStore: ObservableObject {
             "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/BundledFiles/files.json"
         ]
         for manifest in manifests {
-            guard let murl = URL(string: manifest),
-                  let (data, _) = try? await URLSession.shared.data(from: murl),
+            guard var components = URLComponents(string: manifest) else { continue }
+            components.queryItems = [URLQueryItem(name: "t", value: String(Int(Date().timeIntervalSince1970)))]
+            guard let murl = components.url else { continue }
+            var req = URLRequest(url: murl)
+            req.setValue("matino-x-app", forHTTPHeaderField: "User-Agent")
+            req.timeoutInterval = 15
+            req.cachePolicy = .reloadIgnoringLocalCacheData
+            guard let (data, response) = try? await URLSession.shared.data(for: req),
+                  let http = response as? HTTPURLResponse, http.statusCode == 200,
                   let entries = try? JSONDecoder().decode([ServerFile].self, from: data) else { continue }
             for entry in entries {
-                guard let url = URL(string: entry.url),
-                      let (fileData, http) = try? await URLSession.shared.data(from: url),
-                      (http as? HTTPURLResponse)?.statusCode == 200 else { continue }
-                try? PatchProjectLibrary.save(data: fileData, projectName: entry.name)
+                guard let url = URL(string: entry.url) else { continue }
+                var freq = URLRequest(url: url)
+                freq.setValue("matino-x-app", forHTTPHeaderField: "User-Agent")
+                freq.timeoutInterval = 30
+                freq.cachePolicy = .reloadIgnoringLocalCacheData
+                guard let (fileData, fresp) = try? await URLSession.shared.data(for: freq),
+                      (fresp as? HTTPURLResponse)?.statusCode == 200 else { continue }
+                let projectName = entry.name.replacingOccurrences(of: ".3105", with: "", options: [.caseInsensitive, .anchored], range: nil)
+                    .replacingOccurrences(of: #".3105$"#, with: "", options: .regularExpression)
+                let clean = projectName.isEmpty ? entry.name : projectName
+                try? PatchProjectLibrary.save(data: fileData, projectName: clean)
             }
         }
     }
