@@ -534,8 +534,8 @@ struct PatchProjectsView: View {
     /// Styled as a segmented control with an outer track, matching the design.
     private var gameVariantSelector: some View {
         HStack(spacing: 0) {
-            variantButton(title: "FREE FIRE", subtitle: "NORMAL", value: 0)
-            variantButton(title: "FREE FIRE MAX", subtitle: "MAX", value: 1)
+            variantButton(title: "NORMAL", subtitle: "FREE FIRE", value: 0)
+            variantButton(title: "MAX", subtitle: "FREE FIRE", value: 1)
         }
         .padding(5)
         .background(
@@ -1107,7 +1107,7 @@ private struct PatchProjectRow: View {
 
     private var variantLine: String {
         let name = item.packageURL.lastPathComponent.lowercased()
-        return name.contains("max") ? "FREE FIRE • MAX" : "FREE FIRE • NORMAL"
+        return name.contains("max") ? "FREE FIRE MAX" : "FREE FIRE NORMAL"
     }
 
     private var classicRow: some View {
