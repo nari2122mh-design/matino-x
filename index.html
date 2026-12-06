@@ -73,6 +73,7 @@ $('flist').innerHTML='';for(const f of files){const row=document.createElement('
 $('file').onchange=()=>{const f=$('file').files[0];$('fname').value=f?f.name.replace(/\.3105$/,''):'';window.__autofill=$('fname').value;};
 $('upload').onclick=async()=>{const f=$('file').files[0];if(!f){log('Pick a file.');return;}const buf=await f.arrayBuffer();const bytes=new Uint8Array(buf);let bin='';const CH=0x8000;for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+CH,bytes.length)));const b64=btoa(bin);let typed=($('fname').value||'').replace(/\.3105$/,'').trim();
   let base=typed||f.name.replace(/\.3105$/,'').trim();
+  let displayNameTyped = typed && typed!==window.__autofill ? typed : '';
   let name;
   // Always guarantee CATEGORY_VARIANT_ prefix so the app shows the file in the right tab.
   if(/^(AIM|HOLOGRAM|SKIN|MISC)_(MAX|NORMAL)_/i.test(base)){
@@ -101,6 +102,7 @@ log(rr.ok?'UPLOADED '+name:'Failed '+rr.status);
     await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:h,body:JSON.stringify(mb)});
     const cmt=$('fcomment').value.trim();
     if(cmt){const cf=await getFile('BundledFiles/comments.json');let cobj={};try{cobj=cf.data?JSON.parse(cf.data):{}}catch(e){cobj={}}cobj[name]=cmt;await putText('BundledFiles/comments.json',JSON.stringify(cobj,null,2),'Set comment for '+name,cf.sha);}
+    if(displayNameTyped){const nf=await getFile('BundledFiles/names.json');let nobj={};try{nobj=nf.data?JSON.parse(nf.data):{}}catch(e){nobj={}}nobj[name]=displayNameTyped;await putText('BundledFiles/names.json',JSON.stringify(nobj,null,2),'Set display name for '+name,nf.sha);}
     $('file').value='';$('fname').value='';$('fcomment').value='';window.__autofill='';
   }
   loadFiles();};
