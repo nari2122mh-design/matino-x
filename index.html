@@ -39,9 +39,10 @@ async function loadFiles(){const r=await fetch('https://api.github.com/repos/'+R
       await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(mb)});
       loadFiles();
     };row.querySelector('button').onclick=async()=>{const rr=await fetch('https://api.github.com/repos/'+REPO+'/contents/BundledFiles/'+f.name,{method:'DELETE',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({message:'Delete '+f.name,sha:f.sha,branch:'main'})});log(rr.ok?'Deleted '+f.name:'Delete failed');loadFiles();};$('flist').appendChild(row);}if(!files.length)$('flist').textContent='No packages yet.';}
-$('upload').onclick=async()=>{const f=$('file').files[0];if(!f){log('Pick a file.');return;}const buf=await f.arrayBuffer();const bytes=new Uint8Array(buf);let bin='';const CH=0x8000;for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+CH,bytes.length)));const b64=btoa(bin);let name=f.name;
-  let cat=$('cat').value;if(cat!=='-auto-')name=cat.toUpperCase()+'_'+name;
-  if($('var').value==='MAX')name=name.replace(/\.3105$/,'_MAX.3105');const path='BundledFiles/'+name;const h={...H,'Content-Type':'application/json'};
+$('upload').onclick=async()=>{const f=$('file').files[0];if(!f){log('Pick a file.');return;}const buf=await f.arrayBuffer();const bytes=new Uint8Array(buf);let bin='';const CH=0x8000;for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+CH,bytes.length)));const b64=btoa(bin);let name=f.name.replace(/\.3105$/,'');
+  let cat=$('cat').value;let prefix=(cat!=='-auto-'?cat.toUpperCase()+'_':'');
+  let variant=$('var').value==='MAX'?'MAX_':'NORMAL_';
+  name=prefix+variant+name+'.3105';const path='BundledFiles/'+name;const h={...H,'Content-Type':'application/json'};
 let existing=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,{headers:H});let ej=existing.status===404?null:await existing.json();
 const payload={message:'Upload '+name,content:b64,branch:'main'};if(ej&&ej.sha)payload.sha=ej.sha;
 const rr=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,{method:'PUT',headers:h,body:JSON.stringify(payload)});
