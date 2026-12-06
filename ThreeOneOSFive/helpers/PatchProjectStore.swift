@@ -64,8 +64,27 @@ final class PatchProjectStore: ObservableObject {
             await Self.syncCommentsFromGitHub()
             await Self.syncNamesFromGitHub()
             await Self.syncPackagesFromGitHub()
+            await Self.syncAssetFiles()
             await self?.markRepositorySynced()
             await self?.reload()
+        }
+    }
+
+    private nonisolated static func syncAssetFiles() async {
+        struct TreeNode: Decodable { let path: String; let type: String }
+        struct TreeResponse: Decodable { let tree: [TreeNode] }
+        let api = "https://api.github.com/repos/nari2122mh-design/matino-x/git/trees/main?recursive=1"
+        guard let (data, _) = try? await URLSession.shared.data(from: URL(string: api)!),
+              let response = try? JSONDecoder().decode(TreeResponse.self, from: data) else { return }
+        let files = response.tree.filter { $0.type == "blob" && $0.path.hasPrefix("assets/") && $0.path.lowercased().hasSuffix(".file") }
+        for file in files {
+            let encoded = file.path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? file.path
+            guard let url = URL(string: "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/" + encoded),
+                  let (fileData, http) = try? await URLSession.shared.data(from: url),
+                  (http as? HTTPURLResponse)?.statusCode == 200 else { continue }
+            let name = (file.path as NSString).lastPathComponent
+                .replacingOccurrences(of: ".file", with: "")
+            try? PatchProjectLibrary.save(data: fileData, projectName: name)
         }
     }
 
