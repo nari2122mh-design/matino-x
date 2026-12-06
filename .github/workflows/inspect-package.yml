@@ -1,0 +1,30 @@
+name: Inspect package
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and inspect
+        run: |
+          set -e
+          F="AIM_MAX_C1PH3R KSL.3105"
+          curl -fsSL -o pkg.3105 "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/BundledFiles/$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))' "$F")"
+          ls -l pkg.3105
+          python3 - <<'PY'
+          import plistlib, json
+          d = open('pkg.3105','rb').read()
+          print('magic:', d[:10])
+          try:
+            env = plistlib.loads(d[10:])
+            print('keys:', sorted(env.keys()))
+            for k in ['schemaVersion','packageID','isPasswordProtected','publicContentKey','keyFingerprint','encryptedPayload']:
+              v = env.get(k)
+              if k=='encryptedPayload' and isinstance(v, bytes): v = '<bytes '+str(len(v))+'>'
+              print(k, '=', v)
+          except Exception as e:
+            print('PLIST ERROR:', e)
+          PY
