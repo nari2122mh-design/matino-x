@@ -157,6 +157,7 @@ final class PatchProjectStore: ObservableObject {
         let defaults = UserDefaults.standard
         var request = URLRequest(url: url)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        request.setValue("matino-x-app", forHTTPHeaderField: "User-Agent")
         request.timeoutInterval = 15
         if let etag = defaults.string(forKey: remoteEtagKey) {
             request.setValue(etag, forHTTPHeaderField: "If-None-Match")
