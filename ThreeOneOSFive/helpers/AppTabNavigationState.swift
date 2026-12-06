@@ -93,10 +93,8 @@ struct FeatureVisibility: Equatable {
         case .settings:
             return true
         case .installed:
-            // ESTRAL: Installed is replaced by the three category tabs.
-            // It stays available only as the fallback when category tabs are
-            // disabled via the flag, so the list is never stranded empty.
-            return !categoryTabsEnabled
+            // Show every package (including ones without a category token).
+            return true
         case .files:
             return developerModeEnabled
         case .home, .new, .sources, .search:
