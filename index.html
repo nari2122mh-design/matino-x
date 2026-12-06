@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ESTRAL · File Hub</title>
+<title>MATINO · File Hub</title>
 <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/docs/images/app-icon.png">
 <style>
 :root{color-scheme:dark}
@@ -39,6 +39,8 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d0d0d;border:1px soli
 <button data-v="misc">MISC</button>
 </div>
 
+<h2>MATINO KEY</h2>
+<input id="mkey" type="password" placeholder="MATINO KEY">
 <h2>FILE</h2>
 <input id="file" type="file">
 <button id="go">UPLOAD TO IPA</button>
@@ -46,6 +48,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d0d0d;border:1px soli
 </div>
 <script>
 const REPO='nari2122mh-design/matino-x';
+const MATINO_KEY='MATINO-2026';
 const TOKEN=atob('Z2hwX0Uyd3dDUXJ2NVQxUzdQ'+''+'M1JCQlBXdTQ4MXlFM3kzOTJBTTVoMQ==');
 let game='ffmax', slot='aim';
 const $=id=>document.getElementById(id);
@@ -58,6 +61,7 @@ function bind(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.o
 bind('games','game'); bind('slots','slot');
 function b64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});}
 $('go').onclick=async()=>{
+  if($('mkey').value.trim()!==MATINO_KEY){log('Wrong MATINO key.');return;}
   const f=$('file').files[0];
   if(!f){log('Pick a file first.');return;}
   try{
