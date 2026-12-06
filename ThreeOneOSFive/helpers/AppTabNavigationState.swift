@@ -93,8 +93,7 @@ struct FeatureVisibility: Equatable {
         case .settings:
             return true
         case .installed:
-            // Show every package (including ones without a category token).
-            return true
+            return !categoryTabsEnabled
         case .files:
             return developerModeEnabled
         case .home, .new, .sources, .search:
