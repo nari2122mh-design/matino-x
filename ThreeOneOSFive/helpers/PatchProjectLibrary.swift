@@ -184,12 +184,9 @@ enum PatchProjectLibrary {
         } else {
             let root = try packageRootURL(fileManager: fileManager)
             let baseName = sanitizedFilename(projectName)
-            var candidate = root.appendingPathComponent(baseName).appendingPathExtension("3105")
-            var suffix = 2
-            while fileManager.fileExists(atPath: candidate.path) {
-                candidate = root.appendingPathComponent("\(baseName)-\(suffix)").appendingPathExtension("3105")
-                suffix += 1
-            }
+            let candidate = root.appendingPathComponent(baseName).appendingPathExtension("3105")
+            // If a file with the same name already exists, overwrite it in place
+            // (prevents duplicate accumulation from repeated syncs).
             destination = candidate
         }
         try data.write(to: destination, options: [.atomic, .completeFileProtection])
