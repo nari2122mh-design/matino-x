@@ -38,6 +38,21 @@ async function loadFiles(){const r=await fetch('https://api.github.com/repos/'+R
       const mb={message:'Update manifest rename',content:btoa(unescape(encodeURIComponent(JSON.stringify(entries,null,2)))),branch:'main'};if(mj&&mj.sha)mb.sha=mj.sha;
       await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(mb)});
       loadFiles();
+    };
+    row.querySelector('.del').onclick=async()=>{
+      if(!confirm('Delete '+f.name+'?'))return;
+      const rr=await fetch('https://api.github.com/repos/'+REPO+'/contents/BundledFiles/'+f.name,{
+        method:'DELETE',headers:{...H,'Content-Type':'application/json'},
+        body:JSON.stringify({message:'Delete '+f.name,sha:f.sha,branch:'main'})});
+      log(rr.ok?'DELETED '+f.name:'Delete failed '+rr.status);
+      if(rr.ok){
+        const mp='BundledFiles/files.json';let mr=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{headers:H});
+        let mj=mr.status===404?null:await mr.json();let entries=[];if(mj){try{entries=JSON.parse(decodeURIComponent(escape(atob(mj.content.replace(/\s/g,'')))))}catch(e){}}
+        entries=entries.filter(x=>x.name!==f.name);
+        const mb={message:'Update manifest delete',content:btoa(unescape(encodeURIComponent(JSON.stringify(entries,null,2)))),branch:'main'};if(mj&&mj.sha)mb.sha=mj.sha;
+        await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(mb)});
+      }
+      loadFiles();
     };row.querySelector('button').onclick=async()=>{const rr=await fetch('https://api.github.com/repos/'+REPO+'/contents/BundledFiles/'+f.name,{method:'DELETE',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({message:'Delete '+f.name,sha:f.sha,branch:'main'})});log(rr.ok?'Deleted '+f.name:'Delete failed');loadFiles();};$('flist').appendChild(row);}if(!files.length)$('flist').textContent='No packages yet.';}
 $('upload').onclick=async()=>{const f=$('file').files[0];if(!f){log('Pick a file.');return;}const buf=await f.arrayBuffer();const bytes=new Uint8Array(buf);let bin='';const CH=0x8000;for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+CH,bytes.length)));const b64=btoa(bin);let name=f.name.replace(/\.3105$/,'');
   let cat=$('cat').value;let prefix=(cat!=='-auto-'?cat.toUpperCase()+'_':'');
