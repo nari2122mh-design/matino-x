@@ -50,7 +50,7 @@ final class PatchProjectStore: ObservableObject {
     /// included), so it is throttled to ~40 calls/hour with room for the app's
     /// other occasional API reads — comments/names and the notes page are read
     /// from raw files and do not count against it.
-    private static let repositorySyncInterval: TimeInterval = 90
+    private static let repositorySyncInterval: TimeInterval = 5
 
     init() {
         isBusy = true
