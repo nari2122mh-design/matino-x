@@ -24,7 +24,8 @@ async function loadText(path,id){const f=await getFile(path);$(id).textContent=f
 async function loadAudit(){const r=await fetch('https://api.github.com/repos/'+REPO+'/commits?per_page=10',{headers:H});const j=await r.json();$('audit').textContent=(j||[]).map(x=>x.sha.slice(0,7)+'  '+x.commit.message).join('\n')||'No commits.';}
 async function loadFiles(){const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/BundledFiles',{headers:H});const j=await r.json();const files=(Array.isArray(j)?j:[]).filter(x=>x.name.toLowerCase().endsWith('.3105'));
 const cf=await getFile('BundledFiles/comments.json');let comments={};try{comments=cf.data?JSON.parse(cf.data):{}}catch(e){comments={}}
-$('flist').innerHTML='';for(const f of files){const row=document.createElement('div');row.className='row';const cmt=comments[f.name]||'';row.innerHTML='<span style="display:flex;flex-direction:column;gap:4px"><b>'+f.name+'</b>'+(cmt?'<span style="display:inline-block;width:max-content;background:#143d1a;color:#7CFC7C;border:1px solid #2d6a36;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.5px">'+cmt.replace(/</g,'&lt;')+'</span>':'')+'</span><span><button class="cm">COMMENT</button> <button class="rn">RENAME</button> <button class="del">DELETE</button></span>';
+const nf=await getFile('BundledFiles/names.json');let names={};try{names=nf.data?JSON.parse(nf.data):{}}catch(e){names={}}
+$('flist').innerHTML='';for(const f of files){const row=document.createElement('div');row.className='row';const cmt=comments[f.name]||'';const dname=names[f.name]||'';row.innerHTML='<span style="display:flex;flex-direction:column;gap:4px"><b>'+(dname?dname.replace(/</g,'&lt;'):f.name)+'</b>'+(dname?'<small style="color:#888">'+f.name+'</small>':'')+(cmt?'<span style="display:inline-block;width:max-content;background:#143d1a;color:#7CFC7C;border:1px solid #2d6a36;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.5px">'+cmt.replace(/</g,'&lt;')+'</span>':'')+'</span><span><button class="cm">COMMENT</button> <button class="rn">RENAME</button> <button class="del">DELETE</button></span>';
     row.querySelector('.cm').onclick=async()=>{
       const cur=comments[f.name]||'';
       const nn=prompt('Comment for '+f.name+':',cur);
@@ -36,21 +37,13 @@ $('flist').innerHTML='';for(const f of files){const row=document.createElement('
       loadFiles();
     };
     row.querySelector('.rn').onclick=async()=>{
-      const nn=prompt('New file name (.3105):',f.name);if(!nn||nn===f.name)return;
-      let newName=nn.endsWith('.3105')?nn:nn+'.3105';
-      const oldPath='BundledFiles/'+f.name, newPath='BundledFiles/'+newName;
-      const gr=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+oldPath,{headers:H});const gj=await gr.json();
-      const pr=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+newPath,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({message:'Rename '+f.name+' -> '+newName,content:gj.content,branch:'main'})});
-      if(!pr.ok){log('Rename failed '+pr.status);return;}
-      await fetch('https://api.github.com/repos/'+REPO+'/contents/'+oldPath,{method:'DELETE',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({message:'Remove old '+f.name,sha:f.sha,branch:'main'})});
-      log('Renamed to '+newName);
-      // update manifest
-      const mp='BundledFiles/files.json';let mr=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{headers:H});let mj=mr.status===404?null:await mr.json();let entries=[];if(mj){try{entries=JSON.parse(decodeURIComponent(escape(atob(mj.content.replace(/\s/g,'')))))}catch(e){}}
-      entries=entries.map(x=>x.name===f.name?{name:newName,url:'https://raw.githubusercontent.com/'+REPO+'/main/BundledFiles/'+encodeURIComponent(newName)}:x);
-      const f3=await getFile('BundledFiles/comments.json');let cobj={};try{cobj=f3.data?JSON.parse(f3.data):{}}catch(e){cobj={}}
-      if(cobj[f.name]!==undefined){cobj[newName]=cobj[f.name];delete cobj[f.name];await putText('BundledFiles/comments.json',JSON.stringify(cobj,null,2),'Move comment on rename',f3.sha);}
-      const mb={message:'Update manifest rename',content:btoa(unescape(encodeURIComponent(JSON.stringify(entries,null,2)))),branch:'main'};if(mj&&mj.sha)mb.sha=mj.sha;
-      await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(mb)});
+      const curDisplay = names[f.name] || f.name.replace(/\.3105$/,'');
+      const nn=prompt('New display name (السمية اللي غادي تبان):',curDisplay);if(!nn||nn===curDisplay)return;
+      // keep technical filename stable when possible; just update display name
+      const nf2=await getFile('BundledFiles/names.json');let nobj={};try{nobj=nf2.data?JSON.parse(nf2.data):{}}catch(e){nobj={}}
+      nobj[f.name]=nn.trim();
+      await putText('BundledFiles/names.json',JSON.stringify(nobj,null,2),'Set display name for '+f.name,nf2.sha);
+      log('Name updated: '+nn.trim());
       loadFiles();
     };
     row.querySelector('.del').onclick=async()=>{
