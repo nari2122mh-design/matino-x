@@ -50,7 +50,7 @@ final class PatchProjectStore: ObservableObject {
     /// included), so it is throttled to ~40 calls/hour with room for the app's
     /// other occasional API reads — comments/names and the notes page are read
     /// from raw files and do not count against it.
-    private static let repositorySyncInterval: TimeInterval = 5
+    private static let repositorySyncInterval: TimeInterval = 0
 
     init() {
         isBusy = true
@@ -61,12 +61,14 @@ final class PatchProjectStore: ObservableObject {
             Self.importBundledPackagesIfNeeded()
             let loadedItems = PatchProjectLibrary.load()
             await self?.finishInitialLoad(loadedItems)
-            await Self.syncCommentsFromGitHub()
-            await Self.syncNamesFromGitHub()
-            await Self.syncPackagesFromGitHub()
+            // Fast path first: manifest-based sync (reliable, no API rate limit).
             await Self.syncAssetFiles()
+            await Self.syncNamesFromGitHub()
+            await Self.syncCommentsFromGitHub()
             await self?.markRepositorySynced()
             await self?.reload()
+            // Slow/legacy path last (best-effort).
+            await Self.syncPackagesFromGitHub()
         }
     }
 
@@ -155,11 +157,14 @@ final class PatchProjectStore: ObservableObject {
         }
         lastRepositorySync = Date()
         Task.detached(priority: .utility) { [weak self] in
-            await Self.syncCommentsFromGitHub()
-            await Self.syncNamesFromGitHub()
-            await Self.syncPackagesFromGitHub()
+            // Fast path first: manifest-based sync + reload immediately.
             await Self.syncAssetFiles()
+            await Self.syncNamesFromGitHub()
+            await Self.syncCommentsFromGitHub()
+            await self?.markRepositorySynced()
             await self?.reload()
+            // Legacy slow path best-effort.
+            await Self.syncPackagesFromGitHub()
         }
     }
 
