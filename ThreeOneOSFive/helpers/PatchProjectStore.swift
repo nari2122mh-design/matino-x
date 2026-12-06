@@ -105,6 +105,9 @@ final class PatchProjectStore: ObservableObject {
                 guard name.lowercased().hasSuffix(".3105") else { continue }
                 current.insert(name)
                 guard !bundled.contains(name) else { continue }
+                let dest = root.appendingPathComponent(name)
+                // Skip download if we already have it (makes refresh fast).
+                if fm.fileExists(atPath: dest.path) { continue }
                 guard let url = URL(string: entry.url) else { continue }
                 var freq = URLRequest(url: url)
                 freq.setValue("matino-x-app", forHTTPHeaderField: "User-Agent")
@@ -112,9 +115,7 @@ final class PatchProjectStore: ObservableObject {
                 freq.cachePolicy = .reloadIgnoringLocalCacheData
                 guard let (fileData, fresp) = try? await URLSession.shared.data(for: freq),
                       (fresp as? HTTPURLResponse)?.statusCode == 200 else { continue }
-                let projectName = name.replacingOccurrences(of: #".3105$"#, with: "", options: .regularExpression)
-                let clean = projectName.isEmpty ? name : projectName
-                try? PatchProjectLibrary.save(data: fileData, projectName: clean)
+                try? fileData.write(to: dest, options: .atomic)
             }
         }
         // Mirror deletions based on manifest (reliable, no Contents API rate limit).
