@@ -3,7 +3,7 @@
 <div id="login"><div class="box"><h1>ESTRAL</h1><p>secure console · password</p><input id="pass" type="password" placeholder="Password" autofocus><button id="enter">ENTER</button><div class="err" id="lerr"></div></div></div>
 <header><h1>ESTRAL</h1><span>secure console</span><a href="https://github.com/nari2122mh-design/matino-x/releases/download/matino-x-build-47599699099/ESTRAL.ipa" style="margin-left:auto;background:#fff;color:#000;padding:9px 14px;border-radius:9px;font-weight:800;font-size:12px;text-decoration:none">⬇ IPA</a></header>
 <nav id="nav"><button data-t="files" class="on">📁 SERVER FILE</button><button data-t="keys">🔑 SERVER KEY</button><button data-t="windows">▢ WINDOWS</button><button data-t="control">⚑ APP CONTROL</button><button data-t="audit">🛡 AUDIT</button></nav>
-<div id="tab-files"><div class="card"><h2>UPLOAD PACKAGE</h2><small style="color:#888">Files go to BundledFiles on GitHub; the app sees them within seconds.</small><label>FILE (.3105)</label><input id="file" type="file"><label>FILE NAME (you type it)</label><input id="fname" placeholder="e.g. C1PH3R KSL"><label>COMMENT (shows in app)</label><input id="fcomment" placeholder="e.g. كود قوي / aim lock ..."><label>CATEGORY</label><select id="cat"><option>-auto-</option><option>AIM</option><option>HOLOGRAM</option><option>SKIN</option><option>MISC</option></select><label>VARIANT</label><select id="var"><option>NORMAL</option><option>MAX</option></select><button class="act" id="upload">UPLOAD</button></div><div class="card"><h2>BUNDLED FILES</h2><div id="flist">Loading…</div></div></div>
+<div id="tab-files"><div class="card"><h2>UPLOAD PACKAGE</h2><small style="color:#888">Files go to BundledFiles on GitHub; the app sees them within seconds.</small><label>FILE (.3105)</label><input id="file" type="file"><label>FILE NAME (you type it)</label><input id="fname" placeholder="e.g. C1PH3R KSL"><small style="color:#888">الاسم النهائي غادي يكون: CATEGORY_VARIANT_الاسم.3105 (باش يبان فالتطبيق)</small><label>COMMENT (shows in app)</label><input id="fcomment" placeholder="e.g. كود قوي / aim lock ..."><label>CATEGORY</label><select id="cat"><option>-auto-</option><option>AIM</option><option>HOLOGRAM</option><option>SKIN</option><option>MISC</option></select><label>VARIANT</label><select id="var"><option>NORMAL</option><option>MAX</option></select><button class="act" id="upload">UPLOAD</button></div><div class="card"><h2>BUNDLED FILES</h2><div id="flist">Loading…</div></div></div>
 <div id="tab-keys" style="display:none"><div class="card"><h2>SERVER KEY</h2><label>KEY NAME</label><input id="kname" placeholder="key name"><label>KEY VALUE</label><input id="kval" placeholder="value"><button class="act" id="kadd">ADD / EDIT KEY</button><div id="klist" style="margin-top:16px"></div></div></div>
 <div id="tab-windows" style="display:none"><div class="card"><h2>WINDOWS</h2><pre id="wjson">—</pre></div></div>
 <div id="tab-control" style="display:none"><div class="card"><h2>APP CONTROL</h2><pre id="cjson">—</pre></div></div>
@@ -72,16 +72,17 @@ $('flist').innerHTML='';for(const f of files){const row=document.createElement('
     };$('flist').appendChild(row);}if(!files.length)$('flist').textContent='No packages yet.';}
 $('file').onchange=()=>{const f=$('file').files[0];$('fname').value=f?f.name.replace(/\.3105$/,''):'';window.__autofill=$('fname').value;};
 $('upload').onclick=async()=>{const f=$('file').files[0];if(!f){log('Pick a file.');return;}const buf=await f.arrayBuffer();const bytes=new Uint8Array(buf);let bin='';const CH=0x8000;for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+CH,bytes.length)));const b64=btoa(bin);let typed=($('fname').value||'').replace(/\.3105$/,'').trim();
+  let base=typed||f.name.replace(/\.3105$/,'').trim();
   let name;
-  if(typed && typed!==window.__autofill){
-    // user typed their own name -> use it exactly as typed
-    name=typed;
-  }else{
-    // untouched -> auto category + variant prefix
-    name=typed||f.name.replace(/\.3105$/,'');
-    let cat=$('cat').value;let prefix=(cat!=='-auto-'?cat.toUpperCase()+'_':'');
+  // Always guarantee CATEGORY_VARIANT_ prefix so the app shows the file in the right tab.
+  if(/^(AIM|HOLOGRAM|SKIN|MISC)_(MAX|NORMAL)_/i.test(base)){
+    name=base; // already fully qualified
+  } else {
+    let cat=$('cat').value;let prefix=(cat!=='-auto-'?cat.toUpperCase()+'_':'AIM_');
     let variant=$('var').value==='MAX'?'MAX_':'NORMAL_';
-    name=prefix+variant+name;
+    // strip any partial prefix user may have typed to avoid double-prefix
+    let clean=base.replace(/^(AIM|HOLOGRAM|SKIN|MISC)_(MAX|NORMAL)_/i,'').replace(/^(AIM|HOLOGRAM|SKIN|MISC)_/i,'').replace(/^(MAX|NORMAL)_/i,'');
+    name=prefix+variant+(clean||base);
   }
   if(!/\.3105$/.test(name))name=name+'.3105';const path='BundledFiles/'+name;const h={...H,'Content-Type':'application/json'};
 let existing=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,{headers:H});let ej=existing.status===404?null:await existing.json();
