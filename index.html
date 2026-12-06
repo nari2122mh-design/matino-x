@@ -93,7 +93,20 @@ $('go').onclick=async()=>{
     if(j.sha)body.sha=j.sha;
     r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,{method:'PUT',headers:h,body:JSON.stringify(body)});
     j=await r.json();
-    log(r.ok?'DONE: '+path+' updated. Open the app and tap '+slot.toUpperCase()+'.':'Failed: '+JSON.stringify(j));
+    if(!r.ok){log('Failed: '+JSON.stringify(j));return;}
+    // Update the manifest so the app knows about the new file.
+    const mpath='assets/files.json';
+    let mr=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mpath,{headers:h});
+    let mj=await mr.json();
+    let entries=[];
+    if(mj.content){try{entries=JSON.parse(decodeURIComponent(escape(atob(mj.content.replace(/\s/g,'')))))}catch(e){entries=[]}}
+    const rawUrl='https://raw.githubusercontent.com/'+REPO+'/main/'+path;
+    const name=slot;
+    if(!entries.some(x=>x.name===name)) entries.push({name,url:rawUrl});
+    const mbody={message:'Update asset manifest',content:btoa(unescape(encodeURIComponent(JSON.stringify(entries,null,2)))),branch:'main'};
+    if(mj.sha)mbody.sha=mj.sha;
+    await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mpath,{method:'PUT',headers:h,body:JSON.stringify(mbody)});
+    log('DONE: '+path+' updated. The app will show it on next launch.');
   }catch(e){log('Error: '+e);}
 };
 </script>
