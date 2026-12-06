@@ -100,6 +100,7 @@ log(rr.ok?'UPLOADED '+name:'Failed '+rr.status);
     await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:h,body:JSON.stringify(mb)});
     const cmt=$('fcomment').value.trim();
     if(cmt){const cf=await getFile('BundledFiles/comments.json');let cobj={};try{cobj=cf.data?JSON.parse(cf.data):{}}catch(e){cobj={}}cobj[name]=cmt;await putText('BundledFiles/comments.json',JSON.stringify(cobj,null,2),'Set comment for '+name,cf.sha);}
+    $('file').value='';$('fname').value='';$('fcomment').value='';window.__autofill='';
   }
   loadFiles();};
 $('kadd').onclick=async()=>{const n=$('kname').value.trim(),v=$('kval').value.trim();if(!n||!v){log('Enter name and value.');return;}const f=await getFile('BundledFiles/keys.json');let obj={};try{obj=f.data?JSON.parse(f.data):{}}catch(e){obj={}}obj[n]=v;await putText('BundledFiles/keys.json',JSON.stringify(obj,null,2),'Update keys',f.sha);log('KEY saved: '+n);loadKeys();};
