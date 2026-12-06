@@ -1107,7 +1107,7 @@ private struct PatchProjectRow: View {
 
     private var variantLine: String {
         let name = item.packageURL.lastPathComponent.lowercased()
-        return name.contains("max") ? "FREE FIRE MAX" : "FREE FIRE NORMAL"
+        return name.contains("max") ? "MAX" : "NORMAL"
     }
 
     private var classicRow: some View {
