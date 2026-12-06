@@ -326,7 +326,9 @@ struct PatchProjectsView: View {
                                 if InstalledScreenLayout.allowsRowDeletion {
                                     ForEach(filteredItems) { item in
                                         itemRow(item)
-                                            
+                                            .listRowSeparator(.hidden)
+                                            .listRowInsets(EdgeInsets(top: 0, leading: 16,
+                                                                      bottom: 0, trailing: 16))
                                     }
                                     .onDelete { offsets in
                                         offsets.map { filteredItems[$0] }.forEach(store.delete)
@@ -334,7 +336,9 @@ struct PatchProjectsView: View {
                                 } else {
                                     ForEach(filteredItems) { item in
                                         itemRow(item)
-                                            
+                                            .listRowSeparator(.hidden)
+                                            .listRowInsets(EdgeInsets(top: 0, leading: 16,
+                                                                      bottom: 0, trailing: 16))
                                     }
                                 }
                             }
