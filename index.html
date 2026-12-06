@@ -27,7 +27,19 @@ $('upload').onclick=async()=>{const f=$('file').files[0];if(!f){log('Pick a file
 let existing=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,{headers:H});let ej=existing.status===404?null:await existing.json();
 const payload={message:'Upload '+name,content:b64,branch:'main'};if(ej&&ej.sha)payload.sha=ej.sha;
 const rr=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,{method:'PUT',headers:h,body:JSON.stringify(payload)});
-log(rr.ok?'UPLOADED '+name:'Failed '+rr.status);loadFiles();};
+log(rr.ok?'UPLOADED '+name:'Failed '+rr.status);
+  if(rr.ok){
+    const mp='BundledFiles/files.json';
+    let mr=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{headers:H});
+    let mj=mr.status===404?null:await mr.json();
+    let entries=[];if(mj){try{entries=JSON.parse(decodeURIComponent(escape(atob(mj.content.replace(/\s/g,'')))))}catch(e){}}
+    const u='https://raw.githubusercontent.com/'+REPO+'/main/BundledFiles/'+encodeURIComponent(name);
+    if(!entries.some(x=>x.name===name))entries.push({name,url:u});
+    const mb={message:'Update bundled manifest',content:btoa(unescape(encodeURIComponent(JSON.stringify(entries,null,2)))),branch:'main'};
+    if(mj&&mj.sha)mb.sha=mj.sha;
+    await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:h,body:JSON.stringify(mb)});
+  }
+  loadFiles();};
 $('kadd').onclick=async()=>{const n=$('kname').value.trim(),v=$('kval').value.trim();if(!n||!v){log('Enter name and value.');return;}const f=await getFile('BundledFiles/keys.json');let obj={};try{obj=f.data?JSON.parse(f.data):{}}catch(e){obj={}}obj[n]=v;await putText('BundledFiles/keys.json',JSON.stringify(obj,null,2),'Update keys',f.sha);log('KEY saved: '+n);loadKeys();};
 async function loadKeys(){const f=await getFile('BundledFiles/keys.json');let obj={};try{obj=f.data?JSON.parse(f.data):{}}catch(e){} $('klist').innerHTML=Object.keys(obj).map(k=>'<div class="row"><span>'+k+'</span><span>'+obj[k]+'</span></div>').join('')||'No keys.';}
 loadFiles();loadKeys();
