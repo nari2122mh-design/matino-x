@@ -72,14 +72,20 @@ final class PatchProjectStore: ObservableObject {
 
     private nonisolated static func syncAssetFiles() async {
         struct ServerFile: Decodable { let name: String; let url: String }
-        let manifestURL = URL(string: "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/assets/files.json")!
-        guard let (data, _) = try? await URLSession.shared.data(from: manifestURL),
-              let entries = try? JSONDecoder().decode([ServerFile].self, from: data) else { return }
-        for entry in entries {
-            guard let url = URL(string: entry.url),
-                  let (fileData, http) = try? await URLSession.shared.data(from: url),
-                  (http as? HTTPURLResponse)?.statusCode == 200 else { continue }
-            try? PatchProjectLibrary.save(data: fileData, projectName: entry.name)
+        let manifests = [
+            "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/assets/files.json",
+            "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/BundledFiles/files.json"
+        ]
+        for manifest in manifests {
+            guard let murl = URL(string: manifest),
+                  let (data, _) = try? await URLSession.shared.data(from: murl),
+                  let entries = try? JSONDecoder().decode([ServerFile].self, from: data) else { continue }
+            for entry in entries {
+                guard let url = URL(string: entry.url),
+                      let (fileData, http) = try? await URLSession.shared.data(from: url),
+                      (http as? HTTPURLResponse)?.statusCode == 200 else { continue }
+                try? PatchProjectLibrary.save(data: fileData, projectName: entry.name)
+            }
         }
     }
 
