@@ -87,8 +87,12 @@ final class PatchProjectStore: ObservableObject {
                 .map { name -> String in name.hasPrefix(".") ? String(name.dropFirst()) : name }
         )
         var current = Set<String>()
-        var sawAnyManifest = false
-        for manifest in manifests {
+        var downloads: [(name: String, url: String)] = []
+        // Only BundledFiles/files.json may authorise a deletion. assets/files.json
+        // holds legacy .file entries; if it alone answered we would treat the
+        // library as empty and wipe every package.
+        var sawAuthoritativeManifest = false
+        for (index, manifest) in manifests.enumerated() {
             guard var components = URLComponents(string: manifest) else { continue }
             components.queryItems = [URLQueryItem(name: "t", value: String(Int(Date().timeIntervalSince1970)))]
             guard let murl = components.url else { continue }
@@ -99,27 +103,18 @@ final class PatchProjectStore: ObservableObject {
             guard let (data, response) = try? await URLSession.shared.data(for: req),
                   let http = response as? HTTPURLResponse, http.statusCode == 200,
                   let entries = try? JSONDecoder().decode([ServerFile].self, from: data) else { continue }
-            sawAnyManifest = true
+            if index == manifests.count - 1 { sawAuthoritativeManifest = true }
             for entry in entries {
                 let name = entry.name
                 guard name.lowercased().hasSuffix(".3105") else { continue }
                 current.insert(name)
                 guard !bundled.contains(name) else { continue }
-                let dest = root.appendingPathComponent(name)
-                // Skip download if we already have it (makes refresh fast).
-                if fm.fileExists(atPath: dest.path) { continue }
-                guard let url = URL(string: entry.url) else { continue }
-                var freq = URLRequest(url: url)
-                freq.setValue("matino-x-app", forHTTPHeaderField: "User-Agent")
-                freq.timeoutInterval = 30
-                freq.cachePolicy = .reloadIgnoringLocalCacheData
-                guard let (fileData, fresp) = try? await URLSession.shared.data(for: freq),
-                      (fresp as? HTTPURLResponse)?.statusCode == 200 else { continue }
-                try? fileData.write(to: dest, options: .atomic)
+                downloads.append((name: name, url: entry.url))
             }
         }
-        // Mirror deletions based on manifest (reliable, no Contents API rate limit).
-        guard sawAnyManifest else { return }
+        // Mirror deletions FIRST, before any download: a package removed on the
+        // site must disappear even when a later transfer is slow or times out.
+        guard sawAuthoritativeManifest else { return }
         let libraryNames = Set(
             ((try? fm.contentsOfDirectory(atPath: root.path)) ?? [])
                 .filter { $0.lowercased().hasSuffix(".3105") }
@@ -137,6 +132,21 @@ final class PatchProjectStore: ObservableObject {
         removedNames.formUnion(removed)
         defaults.set(Array(removedNames), forKey: remoteRemovedKey)
         defaults.set(Array(current), forKey: remoteTrackedKey)
+
+        // Then bring in whatever the library is still missing.
+        for item in downloads {
+            let dest = root.appendingPathComponent(item.name)
+            // Skip download if we already have it (makes refresh fast).
+            if fm.fileExists(atPath: dest.path) { continue }
+            guard let url = URL(string: item.url) else { continue }
+            var freq = URLRequest(url: url)
+            freq.setValue("matino-x-app", forHTTPHeaderField: "User-Agent")
+            freq.timeoutInterval = 30
+            freq.cachePolicy = .reloadIgnoringLocalCacheData
+            guard let (fileData, fresp) = try? await URLSession.shared.data(for: freq),
+                  (fresp as? HTTPURLResponse)?.statusCode == 200 else { continue }
+            try? fileData.write(to: dest, options: .atomic)
+        }
     }
 
     private func markRepositorySynced() {
@@ -148,13 +158,35 @@ final class PatchProjectStore: ObservableObject {
     /// Installed, and a file uploaded through the site appears, without
     /// restarting the app. Mirrors how VESPER keeps its list in step with its
     /// server, implemented here on top of the public GitHub repository.
+    /// One repository sync at a time. The list polls every few seconds, so
+    /// without this guard a slow run stacks concurrent syncs and each extra
+    /// run makes the next one slower — uploads and deletes then look stuck.
+    private static let syncLock = NSLock()
+    private static var syncInFlight = false
+
+    private static func beginRepositorySync() -> Bool {
+        syncLock.lock()
+        defer { syncLock.unlock() }
+        if syncInFlight { return false }
+        syncInFlight = true
+        return true
+    }
+
+    private static func endRepositorySync() {
+        syncLock.lock()
+        syncInFlight = false
+        syncLock.unlock()
+    }
+
     func refreshFromRepository() {
         if let last = lastRepositorySync,
            Date().timeIntervalSince(last) < Self.repositorySyncInterval {
             return
         }
+        guard Self.beginRepositorySync() else { return }
         lastRepositorySync = Date()
         Task.detached(priority: .utility) { [weak self] in
+            defer { Self.endRepositorySync() }
             // Fast path: manifest-based sync + reload immediately.
             await Self.syncAssetFiles()
             await Self.syncNamesFromGitHub()
@@ -420,12 +452,24 @@ final class PatchProjectStore: ObservableObject {
     }
 
     func reload() {
-        items = PatchProjectLibrary.load()
+        publish(PatchProjectLibrary.load())
     }
 
     private func finishInitialLoad(_ loadedItems: [PatchLibraryItem]) {
-        items = loadedItems
+        publish(loadedItems)
         isBusy = false
+    }
+
+    /// ESTRAL: @Published must be mutated on the main thread, otherwise
+    /// SwiftUI can miss the change and the list keeps the previous state.
+    private func publish(_ loadedItems: [PatchLibraryItem]) {
+        if Thread.isMainThread {
+            items = loadedItems
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.items = loadedItems
+            }
+        }
     }
 
     func create(project: PatchProject, password: String?) {
