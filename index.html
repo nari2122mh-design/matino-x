@@ -67,7 +67,18 @@ $('flist').innerHTML='';for(const f of files){const row=document.createElement('
         if(cobj[f.name]!==undefined){delete cobj[f.name];writes.push(putText('BundledFiles/comments.json',JSON.stringify(cobj,null,2),'Remove comment on delete',f3.sha));}
         const mb={message:'Update manifest delete',content:btoa(unescape(encodeURIComponent(JSON.stringify(entries,null,2)))),branch:'main'};if(mj&&mj.sha)mb.sha=mj.sha;
         writes.push(fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(mb)}));
-        await Promise.all(writes);
+        const res=await Promise.all(writes);
+        // The manifest is what the app mirrors: if its write failed the package
+        // would stay listed forever, so re-read it and retry once with a fresh sha.
+        if(res.some(x=>!x.ok)){
+          const mr2=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{headers:H});
+          if(mr2.ok){const mj2=await mr2.json();let e2=[];try{e2=JSON.parse(decodeURIComponent(escape(atob(mj2.content.replace(/\s/g,'')))))}catch(e){}
+            e2=e2.filter(x=>x.name!==f.name);
+            const mb2={message:'Update manifest delete (retry)',content:btoa(unescape(encodeURIComponent(JSON.stringify(e2,null,2)))),sha:mj2.sha,branch:'main'};
+            const rr2=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(mb2)});
+            log(rr2.ok?'Manifest synced':'Manifest update failed '+rr2.status);
+          } else { log('Manifest re-read failed '+mr2.status); }
+        }
       }
       loadFiles();
     };$('flist').appendChild(row);}if(!files.length)$('flist').textContent='No packages yet.';}
