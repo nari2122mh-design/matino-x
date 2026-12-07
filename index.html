@@ -22,9 +22,12 @@ async function getFile(path){const r=await fetch('https://api.github.com/repos/'
 async function putText(path,text,msg,sha){const h={...H,'Content-Type':'application/json'};const body={message:msg,content:btoa(unescape(encodeURIComponent(text))),branch:'main'};if(sha)body.sha=sha;return fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,{method:'PUT',headers:h,body:JSON.stringify(body)});}
 async function loadText(path,id){const f=await getFile(path);$(id).textContent=f.data||'No data.';}
 async function loadAudit(){const r=await fetch('https://api.github.com/repos/'+REPO+'/commits?per_page=10',{headers:H});const j=await r.json();$('audit').textContent=(j||[]).map(x=>x.sha.slice(0,7)+'  '+x.commit.message).join('\n')||'No commits.';}
-async function loadFiles(){const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/BundledFiles',{headers:H});const j=await r.json();const files=(Array.isArray(j)?j:[]).filter(x=>x.name.toLowerCase().endsWith('.3105'));
-const cf=await getFile('BundledFiles/comments.json');let comments={};try{comments=cf.data?JSON.parse(cf.data):{}}catch(e){comments={}}
-const nf=await getFile('BundledFiles/names.json');let names={};try{names=nf.data?JSON.parse(nf.data):{}}catch(e){names={}}
+async function loadFiles(){const [r,cf,nf]=await Promise.all([
+fetch('https://api.github.com/repos/'+REPO+'/contents/BundledFiles',{headers:H}),
+getFile('BundledFiles/comments.json'),getFile('BundledFiles/names.json')]);
+const j=await r.json();const files=(Array.isArray(j)?j:[]).filter(x=>x.name.toLowerCase().endsWith('.3105'));
+let comments={};try{comments=cf.data?JSON.parse(cf.data):{}}catch(e){comments={}}
+let names={};try{names=nf.data?JSON.parse(nf.data):{}}catch(e){names={}}
 $('flist').innerHTML='';for(const f of files){const row=document.createElement('div');row.className='row';const cmt=comments[f.name]||'';const dname=names[f.name]||'';row.innerHTML='<span style="display:flex;flex-direction:column;gap:4px"><b>'+(dname?dname.replace(/</g,'&lt;'):f.name)+'</b>'+(dname?'<small style="color:#888">'+f.name+'</small>':'')+(cmt?'<span style="display:inline-block;width:max-content;background:#143d1a;color:#7CFC7C;border:1px solid #2d6a36;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.5px">'+cmt.replace(/</g,'&lt;')+'</span>':'')+'</span><span><button class="cm">COMMENT</button> <button class="rn">RENAME</button> <button class="del">DELETE</button></span>';
     row.querySelector('.cm').onclick=async()=>{
       const cur=comments[f.name]||'';
@@ -53,13 +56,18 @@ $('flist').innerHTML='';for(const f of files){const row=document.createElement('
         body:JSON.stringify({message:'Delete '+f.name,sha:f.sha,branch:'main'})});
       log(rr.ok?'DELETED '+f.name:'Delete failed '+rr.status);
       if(rr.ok){
-        const mp='BundledFiles/files.json';let mr=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{headers:H});
+        const mp='BundledFiles/files.json';
+        const [mr,f3]=await Promise.all([
+          fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{headers:H}),
+          getFile('BundledFiles/comments.json')]);
         let mj=mr.status===404?null:await mr.json();let entries=[];if(mj){try{entries=JSON.parse(decodeURIComponent(escape(atob(mj.content.replace(/\s/g,'')))))}catch(e){}}
         entries=entries.filter(x=>x.name!==f.name);
-        const f3=await getFile('BundledFiles/comments.json');let cobj={};try{cobj=f3.data?JSON.parse(f3.data):{}}catch(e){cobj={}}
-        if(cobj[f.name]!==undefined){delete cobj[f.name];await putText('BundledFiles/comments.json',JSON.stringify(cobj,null,2),'Remove comment on delete',f3.sha);}
+        let cobj={};try{cobj=f3.data?JSON.parse(f3.data):{}}catch(e){cobj={}}
+        const writes=[];
+        if(cobj[f.name]!==undefined){delete cobj[f.name];writes.push(putText('BundledFiles/comments.json',JSON.stringify(cobj,null,2),'Remove comment on delete',f3.sha));}
         const mb={message:'Update manifest delete',content:btoa(unescape(encodeURIComponent(JSON.stringify(entries,null,2)))),branch:'main'};if(mj&&mj.sha)mb.sha=mj.sha;
-        await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(mb)});
+        writes.push(fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(mb)}));
+        await Promise.all(writes);
       }
       loadFiles();
     };$('flist').appendChild(row);}if(!files.length)$('flist').textContent='No packages yet.';}
