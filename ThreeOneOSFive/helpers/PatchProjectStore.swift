@@ -5,6 +5,9 @@ import Foundation
 /// detached task whose `defer` cannot await MainActor state.
 private let matinoSyncLock = NSLock()
 private var matinoSyncInFlight = false
+/// When the in-flight sync started, so a hung request can be taken over
+/// after a while instead of blocking every future sync forever.
+private var matinoSyncStartedAt: Date?
 
 extension Notification.Name {
     static let matinoMetadataUpdated = Notification.Name("matino.metadata.updated")
@@ -68,21 +71,24 @@ final class PatchProjectStore: ObservableObject {
             let loadedItems = PatchProjectLibrary.load()
             await self?.finishInitialLoad(loadedItems)
             // Fast path: manifest-based sync (reliable, no API rate limit).
-            await Self.syncAssetFiles()
-            await Self.syncNamesFromGitHub()
-            await Self.syncCommentsFromGitHub()
+            // Init runs once, so always reload: the list must reflect whatever
+            // the sync just mirrored, whatever the change flags say.
+            _ = await Self.syncAssetFiles()
+            _ = await Self.syncNamesFromGitHub()
+            _ = await Self.syncCommentsFromGitHub()
             await self?.markRepositorySynced()
             await self?.reload()
         }
     }
 
-    private nonisolated static func syncAssetFiles() async {
+    private nonisolated static func syncAssetFiles() async -> Bool {
         struct ServerFile: Decodable { let name: String; let url: String }
+        // Only BundledFiles/files.json is written by the site; the legacy
+        // assets listing holds no .3105 entries and only costs a request.
         let manifests = [
-            "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/assets/files.json",
             "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/BundledFiles/files.json"
         ]
-        guard let root = try? PatchProjectLibrary.packageRootURL() else { return }
+        guard let root = try? PatchProjectLibrary.packageRootURL() else { return false }
         let fm = FileManager.default
         let defaults = UserDefaults.standard
         let previouslyTracked = Set(defaults.stringArray(forKey: remoteTrackedKey) ?? [])
@@ -94,9 +100,9 @@ final class PatchProjectStore: ObservableObject {
         )
         var current = Set<String>()
         var downloads: [(name: String, url: String)] = []
-        // Only BundledFiles/files.json may authorise a deletion. assets/files.json
-        // holds legacy .file entries; if it alone answered we would treat the
-        // library as empty and wipe every package.
+        var changed = false
+        // Only an authoritative BundledFiles manifest may authorise a
+        // deletion: if the fetch failed we must not wipe the library.
         var sawAuthoritativeManifest = false
         for manifest in manifests {
             guard var components = URLComponents(string: manifest) else { continue }
@@ -105,6 +111,7 @@ final class PatchProjectStore: ObservableObject {
             var req = URLRequest(url: murl)
             req.setValue("matino-x-app", forHTTPHeaderField: "User-Agent")
             req.timeoutInterval = 15
+            req.timeoutIntervalForResource = 20
             req.cachePolicy = .reloadIgnoringLocalCacheData
             guard let (data, response) = try? await URLSession.shared.data(for: req),
                   let http = response as? HTTPURLResponse, http.statusCode == 200,
@@ -122,7 +129,7 @@ final class PatchProjectStore: ObservableObject {
         }
         // Mirror deletions FIRST, before any download: a package removed on the
         // site must disappear even when a later transfer is slow or times out.
-        guard sawAuthoritativeManifest else { return }
+        guard sawAuthoritativeManifest else { return false }
         let libraryNames = Set(
             ((try? fm.contentsOfDirectory(atPath: root.path)) ?? [])
                 .filter { $0.lowercased().hasSuffix(".3105") }
@@ -133,6 +140,7 @@ final class PatchProjectStore: ObservableObject {
             let stale = root.appendingPathComponent(name)
             if fm.fileExists(atPath: stale.path) {
                 try? fm.removeItem(at: stale)
+                changed = true
             }
         }
         var removedNames = Set(defaults.stringArray(forKey: remoteRemovedKey) ?? [])
@@ -152,9 +160,14 @@ final class PatchProjectStore: ObservableObject {
             freq.timeoutInterval = 30
             freq.cachePolicy = .reloadIgnoringLocalCacheData
             guard let (fileData, fresp) = try? await URLSession.shared.data(for: freq),
-                  (fresp as? HTTPURLResponse)?.statusCode == 200 else { continue }
+                  (fresp as? HTTPURLResponse)?.statusCode == 200 else {
+                log("patch: download failed " + item.name)
+                continue
+            }
             try? fileData.write(to: dest, options: .atomic)
+            changed = true
         }
+        return changed
     }
 
     private func markRepositorySynced() {
@@ -172,14 +185,23 @@ final class PatchProjectStore: ObservableObject {
     private nonisolated static func beginRepositorySync() -> Bool {
         matinoSyncLock.lock()
         defer { matinoSyncLock.unlock() }
-        if matinoSyncInFlight { return false }
+        if matinoSyncInFlight {
+            // A request that never finishes (bad network, captive portal)
+            // must not block every future sync: take over after 60 seconds.
+            if let started = matinoSyncStartedAt,
+               Date().timeIntervalSince(started) < 60 {
+                return false
+            }
+        }
         matinoSyncInFlight = true
+        matinoSyncStartedAt = Date()
         return true
     }
 
     private nonisolated static func endRepositorySync() {
         matinoSyncLock.lock()
         matinoSyncInFlight = false
+        matinoSyncStartedAt = nil
         matinoSyncLock.unlock()
     }
 
@@ -192,14 +214,22 @@ final class PatchProjectStore: ObservableObject {
         lastRepositorySync = Date()
         Task.detached(priority: .utility) { [weak self] in
             defer { Self.endRepositorySync() }
-            // Assets first, then reload: a package added or removed on the
-            // site must reach the list before the metadata fetches can stall it.
-            await Self.syncAssetFiles()
-            await self?.reload()
-            await Self.syncNamesFromGitHub()
-            await Self.syncCommentsFromGitHub()
+            // Only a real change pays for a full library reload. An idle poll
+            // must not re-decode every package twice, or each 5s tick grows
+            // slower than the last and a fresh upload looks like it never
+            // arrives. A new file is caught the moment its download lands.
+            let assetsChanged = await Self.syncAssetFiles()
+            var didReload = false
+            if assetsChanged {
+                await self?.reload()
+                didReload = true
+            }
+            let namesChanged = await Self.syncNamesFromGitHub()
+            let commentsChanged = await Self.syncCommentsFromGitHub()
             await self?.markRepositorySynced()
-            await self?.reload()
+            if !didReload && (namesChanged || commentsChanged) {
+                await self?.reload()
+            }
         }
     }
 
@@ -272,33 +302,33 @@ final class PatchProjectStore: ObservableObject {
 
     /// ESTRAL: fetch the comments map (file name -> description) so the
     /// Installed rows can show a line under each file name.
-    private nonisolated static func syncCommentsFromGitHub() async {
+    private nonisolated static func syncCommentsFromGitHub() async -> Bool {
         await syncStringMap(urlString: remoteCommentsURL, defaultsKey: remoteCommentsKey)
     }
 
     /// ESTRAL: fetch the display-name map (file name -> chosen title).
-    private nonisolated static func syncNamesFromGitHub() async {
+    private nonisolated static func syncNamesFromGitHub() async -> Bool {
         await syncStringMap(urlString: remoteNamesURL, defaultsKey: remoteNamesKey)
     }
 
     /// Shared reader for the two metadata maps. Accepts both the plain JSON
     /// served by raw.githubusercontent and the base64 Contents-API envelope,
     /// so either transport can be used without a rebuild.
-    private nonisolated static func syncStringMap(urlString: String, defaultsKey: String) async {
+    private nonisolated static func syncStringMap(urlString: String, defaultsKey: String) async -> Bool {
         guard remoteSyncEnabled,
-              var components = URLComponents(string: urlString) else { return }
+              var components = URLComponents(string: urlString) else { return false }
         // Cache-buster: a changing query forces the CDN to answer with the
         // bytes written by the site, not with a snapshot from minutes ago.
         components.queryItems = [URLQueryItem(
             name: "t", value: String(Int(Date().timeIntervalSince1970))
         )]
-        guard let url = components.url else { return }
+        guard let url = components.url else { return false }
         var request = URLRequest(url: url)
         request.setValue("matino-x-app", forHTTPHeaderField: "User-Agent")
         request.timeoutInterval = 10
         request.cachePolicy = .reloadIgnoringLocalCacheData
         guard let (data, response) = try? await URLSession.shared.data(for: request),
-              let http = response as? HTTPURLResponse, http.statusCode == 200 else { return }
+              let http = response as? HTTPURLResponse, http.statusCode == 200 else { return false }
 
         var map: [String: String]? = try? JSONDecoder().decode(
             [String: String].self, from: data
@@ -309,9 +339,14 @@ final class PatchProjectStore: ObservableObject {
                               options: .ignoreUnknownCharacters) {
             map = try? JSONDecoder().decode([String: String].self, from: decoded)
         }
-        guard let map else { return }
+        guard let map else { return false }
+        // Only touch defaults (and redraw the rows) when the site side really
+        // changed: an idle poll must not force every row to re-render.
+        let existing = UserDefaults.standard.dictionary(forKey: defaultsKey) as? [String: String]
+        guard existing != map else { return false }
         UserDefaults.standard.set(map, forKey: defaultsKey)
         NotificationCenter.default.post(name: .matinoMetadataUpdated, object: nil)
+        return true
     }
 
     static func displayName(for fileName: String) -> String? {
