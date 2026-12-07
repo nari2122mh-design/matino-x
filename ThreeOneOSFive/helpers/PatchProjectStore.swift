@@ -92,7 +92,7 @@ final class PatchProjectStore: ObservableObject {
         // holds legacy .file entries; if it alone answered we would treat the
         // library as empty and wipe every package.
         var sawAuthoritativeManifest = false
-        for (index, manifest) in manifests.enumerated() {
+        for manifest in manifests {
             guard var components = URLComponents(string: manifest) else { continue }
             components.queryItems = [URLQueryItem(name: "t", value: String(Int(Date().timeIntervalSince1970)))]
             guard let murl = components.url else { continue }
@@ -103,7 +103,9 @@ final class PatchProjectStore: ObservableObject {
             guard let (data, response) = try? await URLSession.shared.data(for: req),
                   let http = response as? HTTPURLResponse, http.statusCode == 200,
                   let entries = try? JSONDecoder().decode([ServerFile].self, from: data) else { continue }
-            if index == manifests.count - 1 { sawAuthoritativeManifest = true }
+            if manifest.contains("BundledFiles/files.json") {
+                sawAuthoritativeManifest = true
+            }
             for entry in entries {
                 let name = entry.name
                 guard name.lowercased().hasSuffix(".3105") else { continue }
@@ -187,8 +189,10 @@ final class PatchProjectStore: ObservableObject {
         lastRepositorySync = Date()
         Task.detached(priority: .utility) { [weak self] in
             defer { Self.endRepositorySync() }
-            // Fast path: manifest-based sync + reload immediately.
+            // Assets first, then reload: a package added or removed on the
+            // site must reach the list before the metadata fetches can stall it.
             await Self.syncAssetFiles()
+            await self?.reload()
             await Self.syncNamesFromGitHub()
             await Self.syncCommentsFromGitHub()
             await self?.markRepositorySynced()
