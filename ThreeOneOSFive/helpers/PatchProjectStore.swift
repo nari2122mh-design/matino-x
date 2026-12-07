@@ -111,7 +111,6 @@ final class PatchProjectStore: ObservableObject {
             var req = URLRequest(url: murl)
             req.setValue("matino-x-app", forHTTPHeaderField: "User-Agent")
             req.timeoutInterval = 15
-            req.timeoutIntervalForResource = 20
             req.cachePolicy = .reloadIgnoringLocalCacheData
             guard let (data, response) = try? await URLSession.shared.data(for: req),
                   let http = response as? HTTPURLResponse, http.statusCode == 200,
