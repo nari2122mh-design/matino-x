@@ -1,5 +1,11 @@
 import Foundation
 
+/// Guards the repository sync so only one run is in flight at a time. Kept at
+/// file scope because PatchProjectStore is @MainActor and the sync runs from a
+/// detached task whose `defer` cannot await MainActor state.
+private let matinoSyncLock = NSLock()
+private var matinoSyncInFlight = false
+
 extension Notification.Name {
     static let matinoMetadataUpdated = Notification.Name("matino.metadata.updated")
 }
@@ -163,21 +169,18 @@ final class PatchProjectStore: ObservableObject {
     /// One repository sync at a time. The list polls every few seconds, so
     /// without this guard a slow run stacks concurrent syncs and each extra
     /// run makes the next one slower — uploads and deletes then look stuck.
-    private static let syncLock = NSLock()
-    private static var syncInFlight = false
-
-    private static func beginRepositorySync() -> Bool {
-        syncLock.lock()
-        defer { syncLock.unlock() }
-        if syncInFlight { return false }
-        syncInFlight = true
+    private nonisolated static func beginRepositorySync() -> Bool {
+        matinoSyncLock.lock()
+        defer { matinoSyncLock.unlock() }
+        if matinoSyncInFlight { return false }
+        matinoSyncInFlight = true
         return true
     }
 
-    private static func endRepositorySync() {
-        syncLock.lock()
-        syncInFlight = false
-        syncLock.unlock()
+    private nonisolated static func endRepositorySync() {
+        matinoSyncLock.lock()
+        matinoSyncInFlight = false
+        matinoSyncLock.unlock()
     }
 
     func refreshFromRepository() {
