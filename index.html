@@ -68,15 +68,19 @@ $('upload').onclick=async()=>{const f=$('file').files[0];if(!f){log('Pick a file
   let base=typed||f.name.replace(/\.3105$/,'').trim();
   let displayNameTyped = typed && typed!==window.__autofill ? typed : '';
   let name;
-  // Always guarantee CATEGORY_VARIANT_ prefix so the app shows the file in the right tab.
-  if(/^(AIM|HOLOGRAM|SKIN|MISC)_(MAX|NORMAL)_/i.test(base)){
-    name=base; // already fully qualified
-  } else {
-    let cat=$('cat').value;let prefix=(cat!=='-auto-'?cat.toUpperCase()+'_':'AIM_');
-    let variant=$('var').value==='MAX'?'MAX_':'NORMAL_';
-    // strip any partial prefix user may have typed to avoid double-prefix
-    let clean=base.replace(/^(AIM|HOLOGRAM|SKIN|MISC)_(MAX|NORMAL)_/i,'').replace(/^(AIM|HOLOGRAM|SKIN|MISC)_/i,'').replace(/^(MAX|NORMAL)_/i,'');
-    name=prefix+variant+(clean||base);
+  // Always rebuild the filename from the SELECTED category + variant so the
+  // same typed name in MAX and NORMAL stays two different files.
+  {
+    let cat=$('cat').value;
+    let variant=$('var').value==='MAX'?'MAX':'NORMAL';
+    // strip any AIM_/HOLOGRAM_/SKIN_/MISC_ and MAX_/NORMAL_ the user typed
+    let clean=base
+      .replace(/^(AIM|HOLOGRAM|SKIN|MISC)_/i,'')
+      .replace(/^(MAX|NORMAL)_/i,'')
+      .trim();
+    if(!clean) clean = base || f.name.replace(/\.3105$/,'').trim();
+    let prefix = (cat!=='-auto-' ? cat.toUpperCase() : 'AIM') + '_' + variant + '_';
+    name = prefix + clean;
   }
   if(!/\.3105$/.test(name))name=name+'.3105';const path='BundledFiles/'+name;const h={...H,'Content-Type':'application/json'};
 let existing=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,{headers:H});let ej=existing.status===404?null:await existing.json();
