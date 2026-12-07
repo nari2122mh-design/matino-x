@@ -1,9 +1,5 @@
 [
   {
-    "name": "AIM_MAX_AIM BODY - ANTENA.3105",
-    "url": "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/BundledFiles/AIM_MAX_AIM%20BODY%20-%20ANTENA.3105"
-  },
-  {
     "name": "AIM_MAX_AIM DRAG - ANTENA.3105",
     "url": "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/BundledFiles/AIM_MAX_AIM%20DRAG%20-%20ANTENA.3105"
   },
@@ -58,10 +54,6 @@
   {
     "name": "MISC_NORMAL_Reset Guest.3105",
     "url": "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/BundledFiles/MISC_NORMAL_Reset%20Guest.3105"
-  },
-  {
-    "name": "SKIN_MAX_TEST FILE.3105",
-    "url": "https://raw.githubusercontent.com/nari2122mh-design/matino-x/main/BundledFiles/SKIN_MAX_TEST%20FILE.3105"
   },
   {
     "name": "AIM_NORMAL_MAGIC.3105",
