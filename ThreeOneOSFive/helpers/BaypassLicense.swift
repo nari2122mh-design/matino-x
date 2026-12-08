@@ -254,14 +254,19 @@ final class BaypassLicense: ObservableObject {
         let deviceID: String?
         let duration: String?
         let createdAt: String?
+        /// Set once on the first activation on this device. The license timer
+        /// starts here (not at key creation), so an unused key never expires.
+        let activatedAt: String?
     }
 
     private static func licenseDocDate(_ doc: LicenseDoc) -> Date? {
-        guard let createdAt = doc.createdAt else { return nil }
+        // Prefer the real activation moment. Falling back to createdAt keeps
+        // older documents (activated before this field existed) working.
+        guard let raw = doc.activatedAt ?? doc.createdAt else { return nil }
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter.date(from: createdAt)
-            ?? ISO8601DateFormatter().date(from: createdAt)
+        return formatter.date(from: raw)
+            ?? ISO8601DateFormatter().date(from: raw)
     }
 
     // MARK: - Activation logic (single device)
@@ -280,17 +285,29 @@ final class BaypassLicense: ObservableObject {
             let mine = self.deviceID
             if let bound = doc.deviceID, !bound.isEmpty {
                 if bound == mine {
-                    completion(.accepted(doc))
+                    // Legacy: key was bound before we tracked activation time.
+                    // Stamp the start now (first real use on this device) so a
+                    // key never counts down before it was ever used.
+                    if doc.activatedAt == nil || doc.activatedAt?.isEmpty == true {
+                        let now = Date()
+                        self.stampActivatedAt(name: doc.name, at: now) { _ in
+                            completion(.accepted(Self.withActivatedAt(doc, date: now)))
+                        }
+                    } else {
+                        completion(.accepted(doc))
+                    }
                 } else {
                     completion(.rejected("This key is already activated on another device."))
                 }
                 return
             }
 
-            // First activation: bind the key to this device.
-            self.claimDocument(name: doc.name, deviceID: mine) { success in
+            // First activation: bind the key to this device and start the
+            // license timer NOW (not at key creation time).
+            let now = Date()
+            self.claimDocument(name: doc.name, deviceID: mine, activatedAt: now) { success in
                 if success {
-                    completion(.accepted(doc))
+                    completion(.accepted(Self.withActivatedAt(doc, date: now)))
                 } else {
                     completion(.unavailable("Could not bind the license. Check your connection."))
                 }
@@ -354,16 +371,20 @@ final class BaypassLicense: ObservableObject {
         }.resume()
     }
 
-    private func claimDocument(name: String, deviceID: String, completion: @escaping (Bool) -> Void) {
+    private func claimDocument(name: String, deviceID: String, activatedAt: Date, completion: @escaping (Bool) -> Void) {
         // PATCH without updateMask REPLACES the whole document and deletes
-        // `key` / `status`, breaking the license forever. A mask of ONLY
-        // `deviceID` updates that one field and preserves everything else.
-        guard let url = URL(string: "https://firestore.googleapis.com/v1/\(name)?key=\(Self.apiKey)&updateMask.fieldPaths=deviceID") else {
+        // `key` / `status`, breaking the license forever. The mask limits
+        // the write to deviceID + activatedAt so everything else is preserved.
+        guard let url = URL(string: "https://firestore.googleapis.com/v1/\(name)?key=\(Self.apiKey)&updateMask.fieldPaths=deviceID&updateMask.fieldPaths=activatedAt") else {
             completion(false)
             return
         }
+        let ts = Self.firestoreTimestamp(activatedAt)
         let payload: [String: Any] = [
-            "fields": ["deviceID": ["stringValue": deviceID]]
+            "fields": [
+                "deviceID": ["stringValue": deviceID],
+                "activatedAt": ["timestampValue": ts]
+            ]
         ]
         guard let body = try? JSONSerialization.data(withJSONObject: payload) else {
             completion(false)
@@ -386,6 +407,47 @@ final class BaypassLicense: ObservableObject {
         }.resume()
     }
 
+    /// Legacy migration: write activatedAt for a key that was already bound
+    /// to this device but has no activation timestamp yet.
+    private func stampActivatedAt(name: String, at: Date, completion: @escaping (Bool) -> Void) {
+        guard let url = URL(string: "https://firestore.googleapis.com/v1/\(name)?key=\(Self.apiKey)&updateMask.fieldPaths=activatedAt") else {
+            completion(false)
+            return
+        }
+        let payload: [String: Any] = [
+            "fields": ["activatedAt": ["timestampValue": Self.firestoreTimestamp(at)]]
+        ]
+        guard let body = try? JSONSerialization.data(withJSONObject: payload) else {
+            completion(false); return
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "PATCH"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.timeoutInterval = 20
+        request.httpBody = body
+        URLSession.shared.dataTask(with: request) { _, response, error in
+            guard error == nil,
+                  let http = response as? HTTPURLResponse,
+                  (200...299).contains(http.statusCode) else {
+                completion(false); return
+            }
+            completion(true)
+        }.resume()
+    }
+
+    private static func withActivatedAt(_ doc: LicenseDoc, date: Date) -> LicenseDoc {
+        LicenseDoc(name: doc.name, status: doc.status, deviceID: doc.deviceID,
+                   duration: doc.duration, createdAt: doc.createdAt,
+                   activatedAt: firestoreTimestamp(date))
+    }
+
+    private static func firestoreTimestamp(_ date: Date) -> String {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        f.timeZone = TimeZone(secondsFromGMT: 0)
+        return f.string(from: date)
+    }
+
     private static func parseDocument(from data: Data) -> LicenseDoc? {
         guard let payload = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
             return nil
@@ -398,8 +460,10 @@ final class BaypassLicense: ObservableObject {
             let device = (fields["deviceID"] as? [String: Any])?["stringValue"] as? String
             let duration = (fields["duration"] as? [String: Any])?["stringValue"] as? String
             let createdAt = (fields["createdAt"] as? [String: Any])?["timestampValue"] as? String
+            let activatedAt = (fields["activatedAt"] as? [String: Any])?["timestampValue"] as? String
             return LicenseDoc(name: name, status: status, deviceID: device,
-                              duration: duration, createdAt: createdAt)
+                              duration: duration, createdAt: createdAt,
+                              activatedAt: activatedAt)
         }
         return nil
     }
