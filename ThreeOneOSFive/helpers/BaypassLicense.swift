@@ -174,15 +174,31 @@ final class BaypassLicense: ObservableObject {
     func revalidateStoredKey() {
         guard let key = storedKey else { return }
         fetchDocument(key: key) { [weak self] doc, error in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                if error != nil { return } // offline: keep unlocked
-                guard let doc else { self.lock(); return }
-                guard doc.status.lowercased() == "active",
-                      doc.deviceID == self.deviceID else {
-                    self.lock()
-                    return
+            guard let self else { return }
+            if error != nil { return } // offline: keep unlocked
+            guard let doc else {
+                DispatchQueue.main.async { self.lock() }
+                return
+            }
+            guard doc.status.lowercased() == "active",
+                  doc.deviceID == self.deviceID else {
+                DispatchQueue.main.async { self.lock() }
+                return
+            }
+            // Legacy migration: key was bound before we tracked activation
+            // time. Stamp "now" so the countdown starts from real use, not
+            // from key creation (which may have been long ago).
+            if doc.activatedAt == nil || doc.activatedAt?.isEmpty == true {
+                let now = Date()
+                self.stampActivatedAt(name: doc.name, at: now) { _ in
+                    DispatchQueue.main.async {
+                        self.applyLicenseInfo(Self.withActivatedAt(doc, date: now))
+                        if self.isExpired { self.lockExpired() }
+                    }
                 }
+                return
+            }
+            DispatchQueue.main.async {
                 self.applyLicenseInfo(doc)
                 if self.isExpired { self.lockExpired() }
             }
