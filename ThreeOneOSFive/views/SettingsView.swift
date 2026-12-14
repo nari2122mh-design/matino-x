@@ -106,20 +106,8 @@ struct SettingsView: View {
 
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Text("IPHONE MODEL")
-                            Spacer()
-                            Text(AppInfo.displayMachineName)
-                                .foregroundStyle(.secondary)
-                        }
-                        .font(.system(.body, design: .rounded))
-                        HStack {
-                            Text("IOS")
-                            Spacer()
-                            Text(AppInfo.osVersion)
-                                .foregroundStyle(.secondary)
-                        }
-                        .font(.system(.body, design: .rounded))
+                        infoRow("IPHONE MODEL", AppInfo.displayMachineName)
+                        infoRow("IOS", AppInfo.osVersion)
                     }
                     .padding(14)
                     .background(
@@ -137,21 +125,9 @@ struct SettingsView: View {
                 // ESTRAL: license remaining time card.
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Text("LICENSE TIME")
-                            Spacer()
-                            Text(license.remainingTimeText)
-                                .foregroundStyle(.secondary)
-                        }
-                        .font(.system(.body, design: .rounded))
+                        infoRow("LICENSE TIME", license.remainingTimeText)
                         if let duration = license.licenseDuration {
-                            HStack {
-                                Text("DURATION")
-                                Spacer()
-                                Text(duration)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .font(.system(.body, design: .rounded))
+                            infoRow("DURATION", duration)
                         }
                     }
                     .padding(14)
@@ -169,55 +145,17 @@ struct SettingsView: View {
 
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Text(language.text("settings.current_version"))
-                            Spacer()
-                            Text(language.text(appState.isSupported ? "settings.supported" : "settings.unsupported"))
-                            .foregroundStyle(appState.isSupported ? Color.green : Color.red)
-                        }
-                        .font(.system(.body, design: .rounded))
-                        HStack {
-                            Text("iOS 17")
-                            Spacer()
-                            Text(ExploitSupportPolicy.verifiedIOS17Range)
-                                .foregroundStyle(.secondary)
-                        }
-                        .font(.system(.body, design: .rounded))
-                        HStack {
-                            Text("iOS 18")
-                            Spacer()
-                            Text(ExploitSupportPolicy.verifiedIOS18Range)
-                                .foregroundStyle(.secondary)
-                        }
-                        .font(.system(.body, design: .rounded))
-                        HStack {
-                            Text("iOS 26")
-                            Spacer()
-                            Text(ExploitSupportPolicy.verifiedIOS26BadQueryRange)
-                                .foregroundStyle(.secondary)
-                        }
-                        .font(.system(.body, design: .rounded))
-                        HStack {
-                            Text("iOS 26.7")
-                            Spacer()
-                            Text(ExploitSupportPolicy.verifiedIOS26WorseQueryRange)
-                                .foregroundStyle(.secondary)
-                        }
-                        .font(.system(.body, design: .rounded))
-                        HStack {
-                            Text("iOS 27")
-                            Spacer()
-                            Text(ExploitSupportPolicy.verifiedIOS27Range)
-                                .foregroundStyle(.secondary)
-                        }
-                        .font(.system(.body, design: .rounded))
-                        HStack {
-                            Text("iOS 27")
-                            Spacer()
-                            Text(ExploitSupportPolicy.verifiedIOS27Range)
-                                .foregroundStyle(.secondary)
-                        }
-                        .font(.system(.body, design: .rounded))
+                        infoRow(
+                            language.text("settings.current_version"),
+                            language.text(appState.isSupported ? "settings.supported" : "settings.unsupported"),
+                            valueColor: appState.isSupported ? .green : .red
+                        )
+                        infoRow("iOS 17", ExploitSupportPolicy.verifiedIOS17Range)
+                        infoRow("iOS 18", ExploitSupportPolicy.verifiedIOS18Range)
+                        infoRow("iOS 26", ExploitSupportPolicy.verifiedIOS26BadQueryRange)
+                        infoRow("iOS 26.7", ExploitSupportPolicy.verifiedIOS26WorseQueryRange)
+                        infoRow("iOS 27", ExploitSupportPolicy.verifiedIOS27Range)
+                        infoRow("iOS 27", ExploitSupportPolicy.verifiedIOS27Range)
                     }
                     .padding(14)
                     .background(
@@ -326,6 +264,21 @@ struct SettingsView: View {
             Int64(version.beta),
             version.build
         )
+    }
+
+    /// ESTRAL: Settings card row - wide SF Pro Rounded, semibold and
+    /// slightly tracked so the text reads big and spaced.
+    private func infoRow(_ label: String, _ value: String, valueColor: Color = .secondary) -> some View {
+        HStack {
+            Text(label)
+                .font(.system(.body, design: .rounded, weight: .semibold))
+                .tracking(0.5)
+            Spacer()
+            Text(value)
+                .font(.system(.body, design: .rounded, weight: .semibold))
+                .tracking(0.5)
+                .foregroundStyle(valueColor)
+        }
     }
 
     @ViewBuilder

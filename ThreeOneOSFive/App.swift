@@ -45,6 +45,8 @@ struct ThreeOneOSFiveApp: App {
         appearance.inlineLayoutAppearance.selected.titleTextAttributes = [.font: tabFont]
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
+        UITabBarItem.appearance().setTitleTextAttributes([.font: tabFont], for: .normal)
+        UITabBarItem.appearance().setTitleTextAttributes([.font: tabFont], for: .selected)
 
         UINavigationBar.appearance().titleTextAttributes = [
             .font: rounded("SFProRounded-Semibold", weight: .semibold, size: 17)

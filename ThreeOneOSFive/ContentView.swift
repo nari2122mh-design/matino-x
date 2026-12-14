@@ -94,6 +94,7 @@ struct ContentView: View {
         .toolbarBackground(AppTheme.consoleBackground.opacity(0.96), for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
         .toolbarColorScheme(.dark, for: .tabBar)
+        .background(TabBarFontConfigurator())
     }
 
     private var regularLayout: some View {
@@ -252,6 +253,74 @@ private struct CompactTabLabel: View {
                 .font(.system(size: 17, weight: .medium, design: .rounded))
         }
         Text(title)
+    }
+}
+
+/// ESTRAL: SwiftUI rebuilds the tab bar appearance, wiping the launch-time
+/// proxy fonts. This applies the rounded tab font directly to the live
+/// UITabBarController whenever the TabView updates.
+private struct TabBarFontConfigurator: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController {
+        UIViewController()
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
+        guard let tabBarController = Self.findTabBarController(from: uiViewController) else { return }
+        Self.applyRoundedFont(to: tabBarController.tabBar)
+    }
+
+    private static func applyRoundedFont(to tabBar: UITabBar) {
+        let font = UIFont(name: "SFProRounded-Semibold", size: 10.5)
+            ?? UIFont.systemFont(ofSize: 10.5, weight: .semibold)
+        let appearance: UITabBarAppearance
+        if let existing = tabBar.standardAppearance {
+            appearance = existing
+        } else {
+            appearance = UITabBarAppearance()
+            appearance.configureWithOpaqueBackground()
+        }
+        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.font: font]
+        appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.font: font]
+        appearance.inlineLayoutAppearance.normal.titleTextAttributes = [.font: font]
+        appearance.inlineLayoutAppearance.selected.titleTextAttributes = [.font: font]
+        tabBar.standardAppearance = appearance
+        tabBar.scrollEdgeAppearance = appearance
+    }
+
+    private static func findTabBarController(from viewController: UIViewController) -> UITabBarController? {
+        var current: UIViewController? = viewController
+        while let candidate = current {
+            if let tabBarController = candidate as? UITabBarController {
+                return tabBarController
+            }
+            current = candidate.parent
+        }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        for scene in scenes {
+            for window in scene.windows {
+                if let found = findTabBarController(in: window.rootViewController) {
+                    return found
+                }
+            }
+        }
+        return nil
+    }
+
+    private static func findTabBarController(in viewController: UIViewController?) -> UITabBarController? {
+        guard let viewController else { return nil }
+        if let tabBarController = viewController as? UITabBarController {
+            return tabBarController
+        }
+        if let navigationController = viewController as? UINavigationController,
+           let found = findTabBarController(in: navigationController.visibleViewController) {
+            return found
+        }
+        for child in viewController.children {
+            if let found = findTabBarController(in: child) {
+                return found
+            }
+        }
+        return viewController.presentedViewController.flatMap { findTabBarController(in: $0) }
     }
 }
 
