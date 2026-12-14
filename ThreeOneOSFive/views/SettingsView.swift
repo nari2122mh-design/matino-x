@@ -89,7 +89,7 @@ struct SettingsView: View {
                                 .tracking(0.5)
                                 .foregroundStyle(appState.isSupported ? Color.green : Color.red)
                             collapseChevron(isExpanded: iosVersionCardExpanded) {
-                                iosVersionCardExpanded.toggle()
+                                withAnimation(.easeInOut(duration: 0.28)) { iosVersionCardExpanded.toggle() }
                             }
                         }
                         if iosVersionCardExpanded {
@@ -168,7 +168,12 @@ struct SettingsView: View {
             }
             .listStyle(.plain)
             .scrollIndicators(.hidden)
-            // ESTRAL: smooth row-height animation when cards collapse/expand.
+            // ESTRAL: smooth (ease) row-height animation when cards
+            // collapse/expand - no spring bounce.
+            .animation(.easeInOut(duration: 0.28), value: deviceCardExpanded)
+            .animation(.easeInOut(duration: 0.28), value: licenseCardExpanded)
+            .animation(.easeInOut(duration: 0.28), value: iosVersionCardExpanded)
+            .animation(.easeInOut(duration: 0.28), value: exitKeyCardExpanded)
             .tint(AppTheme.accent)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -256,7 +261,7 @@ struct SettingsView: View {
         }
         .overlay(alignment: .topTrailing) {
             collapseChevron(isExpanded: deviceCardExpanded) {
-                deviceCardExpanded.toggle()
+                withAnimation(.easeInOut(duration: 0.28)) { deviceCardExpanded.toggle() }
             }
             .padding(.top, 8)
             .padding(.trailing, 8)
@@ -276,7 +281,7 @@ struct SettingsView: View {
                     .foregroundStyle(.white)
                 Spacer()
                 collapseChevron(isExpanded: exitKeyCardExpanded) {
-                    exitKeyCardExpanded.toggle()
+                    withAnimation(.easeInOut(duration: 0.28)) { exitKeyCardExpanded.toggle() }
                 }
             }
             if exitKeyCardExpanded {
@@ -324,7 +329,7 @@ struct SettingsView: View {
                     .foregroundStyle(.white)
                 Spacer()
                 collapseChevron(isExpanded: licenseCardExpanded) {
-                    licenseCardExpanded.toggle()
+                    withAnimation(.easeInOut(duration: 0.28)) { licenseCardExpanded.toggle() }
                 }
             }
             if licenseCardExpanded {
@@ -364,9 +369,11 @@ struct SettingsView: View {
     /// a card's rows.
     private func collapseChevron(isExpanded: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+            Image(systemName: "chevron.up")
                 .font(.system(size: 13, weight: .bold, design: .rounded))
                 .foregroundStyle(.white.opacity(0.85))
+                .rotationEffect(.degrees(isExpanded ? 0 : 180))
+                .animation(.easeInOut(duration: 0.28), value: isExpanded)
                 .frame(width: 30, height: 30)
                 .contentShape(Rectangle())
         }
