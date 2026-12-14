@@ -17,6 +17,10 @@ struct SettingsView: View {
     @AppStorage(FeatureVisibility.cleanerStorageKey) private var cleanerEnabled = true
     @AppStorage(FeatureVisibility.developerModeStorageKey)
     private var developerModeEnabled = false
+    // ESTRAL: tap the chevron on a card to show/hide its rows.
+    @State private var deviceCardExpanded = true
+    @State private var licenseCardExpanded = true
+    @State private var iosVersionCardExpanded = true
 
     var body: some View {
         NavigationStack {
@@ -74,16 +78,30 @@ struct SettingsView: View {
 
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
-                        infoRow(
-                            "IOS VERSION",
-                            appState.isSupported ? "SUPPORTED" : "UNSUPPORTED",
-                            valueColor: appState.isSupported ? .green : .red
-                        )
-                        infoRow("IOS 17", "17.0 - 17.7.X")
-                        infoRow("IOS 18", "18.0 - 18.7.1")
-                        infoRow("IOS 26", "26.0 - 26.7.2")
-                        infoRow("IOS 27", "27.0 - 27.2.1")
+                        HStack {
+                            Text("IOS VERSION")
+                                .font(.system(.body, design: .rounded, weight: .semibold))
+                                .tracking(0.5)
+                            Spacer()
+                            Text(appState.isSupported ? "SUPPORTED" : "UNSUPPORTED")
+                                .font(.system(.body, design: .rounded, weight: .semibold))
+                                .tracking(0.5)
+                                .foregroundStyle(appState.isSupported ? Color.green : Color.red)
+                            collapseChevron(isExpanded: iosVersionCardExpanded) {
+                                withAnimation(.easeInOut(duration: 0.24)) { iosVersionCardExpanded.toggle() }
+                            }
+                        }
+                        if iosVersionCardExpanded {
+                            VStack(alignment: .leading, spacing: 10) {
+                                infoRow("IOS 17", "17.0 - 17.7.X")
+                                infoRow("IOS 18", "18.0 - 18.7.1")
+                                infoRow("IOS 26", "26.0 - 26.7.2")
+                                infoRow("IOS 27", "27.0 - 27.2.1")
+                            }
+                            .transition(.opacity)
+                        }
                     }
+                    .animation(.easeInOut(duration: 0.24), value: iosVersionCardExpanded)
                     .padding(14)
                     .background(
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -212,15 +230,20 @@ struct SettingsView: View {
                     .foregroundStyle(.white)
             }
             .frame(maxWidth: .infinity)
-            statusRow(icon: "apple.logo", label: "iOS", value: AppInfo.osVersion)
-            statusRow(icon: "iphone", label: "Device", value: AppInfo.displayMachineName)
-            statusRow(
-                icon: "checkmark.seal.fill",
-                label: "Support",
-                value: appState.isSupported ? "SUPPORTED" : "UNSUPPORTED",
-                valueColor: appState.isSupported ? .white : .red,
-                iconColor: appState.isSupported ? .green : .red
-            )
+            if deviceCardExpanded {
+                VStack(alignment: .leading, spacing: 16) {
+                    statusRow(icon: "apple.logo", label: "iOS", value: AppInfo.osVersion)
+                    statusRow(icon: "iphone", label: "Device", value: AppInfo.displayMachineName)
+                    statusRow(
+                        icon: "checkmark.seal.fill",
+                        label: "Support",
+                        value: appState.isSupported ? "SUPPORTED" : "UNSUPPORTED",
+                        valueColor: appState.isSupported ? .white : .red,
+                        iconColor: appState.isSupported ? .green : .red
+                    )
+                }
+                .transition(.opacity)
+            }
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -232,6 +255,14 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
         }
+        .overlay(alignment: .topTrailing) {
+            collapseChevron(isExpanded: deviceCardExpanded) {
+                withAnimation(.easeInOut(duration: 0.24)) { deviceCardExpanded.toggle() }
+            }
+            .padding(.top, 8)
+            .padding(.trailing, 8)
+        }
+        .animation(.easeInOut(duration: 0.24), value: deviceCardExpanded)
     }
 
     /// ESTRAL: EXIT KEY card - key icon, label and a red capsule button.
@@ -287,16 +318,25 @@ struct SettingsView: View {
                     .font(.system(.body, design: .rounded, weight: .heavy))
                     .tracking(0.8)
                     .foregroundStyle(.white)
+                Spacer()
+                collapseChevron(isExpanded: licenseCardExpanded) {
+                    withAnimation(.easeInOut(duration: 0.24)) { licenseCardExpanded.toggle() }
+                }
             }
-            statusRow(
-                icon: "clock.arrow.circlepath",
-                label: "Time left",
-                value: license.remainingTimeText == "Lifetime" ? "UNLIMITED" : license.remainingTimeText
-            )
-            if let duration = license.licenseDuration {
-                statusRow(icon: "calendar.badge.checkmark", label: "Valid for", value: duration)
+            if licenseCardExpanded {
+                VStack(alignment: .leading, spacing: 16) {
+                    statusRow(
+                        icon: "clock.arrow.circlepath",
+                        label: "Time left",
+                        value: license.remainingTimeText == "Lifetime" ? "UNLIMITED" : license.remainingTimeText
+                    )
+                    if let duration = license.licenseDuration {
+                        statusRow(icon: "calendar.badge.checkmark", label: "Valid for", value: duration)
+                    }
+                    statusRow(icon: "number", label: "Key", value: maskedLicenseKey)
+                }
+                .transition(.opacity)
             }
-            statusRow(icon: "number", label: "Key", value: maskedLicenseKey)
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -308,6 +348,7 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
         }
+        .animation(.easeInOut(duration: 0.24), value: licenseCardExpanded)
     }
 
     /// First two and last four characters of the key, bullets between.
@@ -315,6 +356,20 @@ struct SettingsView: View {
         guard let key = license.storedKey, !key.isEmpty else { return "—" }
         guard key.count > 6 else { return "••••" }
         return "\(key.prefix(2))••••\(key.suffix(4))"
+    }
+
+    /// ESTRAL: small chevron (^ expanded / v collapsed) to show or hide
+    /// a card's rows.
+    private func collapseChevron(isExpanded: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.85))
+                .frame(width: 30, height: 30)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isExpanded ? "Hide card" : "Show card")
     }
 
     private func statusRow(
