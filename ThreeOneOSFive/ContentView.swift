@@ -146,7 +146,7 @@ struct ContentView: View {
         .overlay(alignment: .top) {
             Divider()
                 .opacity(0.15)
-                .padding(.horizontal, 24)
+                .padding(.horizontal, 56)
         }
     }
 
