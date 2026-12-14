@@ -265,11 +265,28 @@ class AppState: ObservableObject {
     }
 }
 
-/// ESTRAL: launch splash - static black screen.
+/// ESTRAL: launch splash - static black image in place of the old snow video.
+/// The base stays clear so the app underneath remains visible.
 struct SplashView: View {
+    private static let blackImage: UIImage = {
+        let size = CGSize(width: 1, height: 1)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor.black.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+        }
+    }()
+
     var body: some View {
-        Color.black
-            .ignoresSafeArea()
+        ZStack {
+            Color.clear.ignoresSafeArea()
+            Image(uiImage: Self.blackImage)
+                .resizable()
+                .ignoresSafeArea()
+                .blendMode(.screen)
+                .opacity(0.6)
+        }
     }
 }
 
