@@ -80,7 +80,7 @@ struct ContentView: View {
 
     private var compactLayout: some View {
         GeometryReader { geo in
-            let barHeight: CGFloat = 38
+            let barHeight: CGFloat = 34
             ZStack(alignment: .bottom) {
                 // ESTRAL: smooth crossfade + gentle scale between pages.
                 // All pages stay mounted so their state (scroll, search,
@@ -139,7 +139,7 @@ struct ContentView: View {
                 .accessibilityLabel(section.displayTitle(language: language))
             }
         }
-        .padding(.top, 12)
+        .padding(.top, 14)
         .padding(.bottom, bottomInset)
         .frame(maxWidth: .infinity, alignment: .top)
         .background(AppTheme.consoleBackground.opacity(0.96))
