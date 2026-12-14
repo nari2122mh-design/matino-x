@@ -142,7 +142,7 @@ struct ContentView: View {
         .padding(.top, 20)
         .padding(.bottom, bottomInset)
         .frame(maxWidth: .infinity, alignment: .top)
-        .background(AppTheme.consoleBackground.opacity(0.96))
+        .background(Color.clear)
         .overlay(alignment: .top) {
             Divider()
                 .opacity(0.15)
