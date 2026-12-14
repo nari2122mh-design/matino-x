@@ -67,21 +67,7 @@ struct SettingsView: View {
 
                 // ESTRAL: license remaining time card.
                 Section {
-                    VStack(alignment: .leading, spacing: 10) {
-                        infoRow("LICENSE TIME", license.remainingTimeText)
-                        if let duration = license.licenseDuration {
-                            infoRow("DURATION", duration)
-                        }
-                    }
-                    .padding(14)
-                    .background(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(AppTheme.consoleBackground)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
-                    }
+                    licenseStatusCard
                 }
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
@@ -228,15 +214,16 @@ struct SettingsView: View {
     /// support status with icons, values bold on the right.
     private var deviceStatusCard: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 10) {
+            VStack(spacing: 6) {
                 Image(systemName: "shield.fill")
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
+                    .font(.system(size: 22, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
                 Text("DEVICE STATUS")
                     .font(.system(.body, design: .rounded, weight: .heavy))
                     .tracking(0.8)
                     .foregroundStyle(.white)
             }
+            .frame(maxWidth: .infinity)
             statusRow(icon: "apple.logo", label: "iOS", value: AppInfo.osVersion)
             statusRow(icon: "iphone", label: "Device", value: AppInfo.displayMachineName)
             statusRow(
@@ -257,6 +244,48 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
         }
+    }
+
+    /// ESTRAL: transparent LICENSE STATUS card - time left, validity
+    /// period and the masked license key.
+    private var licenseStatusCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 10) {
+                Image(systemName: "key.fill")
+                    .font(.system(size: 17, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                Text("LICENSE STATUS")
+                    .font(.system(.body, design: .rounded, weight: .heavy))
+                    .tracking(0.8)
+                    .foregroundStyle(.white)
+            }
+            statusRow(
+                icon: "clock.arrow.circlepath",
+                label: "Time left",
+                value: license.remainingTimeText == "Lifetime" ? "UNLIMITED" : license.remainingTimeText
+            )
+            if let duration = license.licenseDuration {
+                statusRow(icon: "calendar.badge.checkmark", label: "Valid for", value: duration)
+            }
+            statusRow(icon: "number", label: "Key", value: maskedLicenseKey)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(Color.white.opacity(0.06))
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+        }
+    }
+
+    /// First two and last four characters of the key, bullets between.
+    private var maskedLicenseKey: String {
+        guard let key = license.storedKey, !key.isEmpty else { return "—" }
+        guard key.count > 6 else { return "••••" }
+        return "\(key.prefix(2))••••\(key.suffix(4))"
     }
 
     private func statusRow(
