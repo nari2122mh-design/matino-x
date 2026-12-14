@@ -272,13 +272,7 @@ private struct TabBarFontConfigurator: UIViewControllerRepresentable {
     private static func applyRoundedFont(to tabBar: UITabBar) {
         let font = UIFont(name: "SFProRounded-Semibold", size: 10.5)
             ?? UIFont.systemFont(ofSize: 10.5, weight: .semibold)
-        let appearance: UITabBarAppearance
-        if let existing = tabBar.standardAppearance {
-            appearance = existing
-        } else {
-            appearance = UITabBarAppearance()
-            appearance.configureWithOpaqueBackground()
-        }
+        let appearance = tabBar.standardAppearance
         appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.font: font]
         appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.font: font]
         appearance.inlineLayoutAppearance.normal.titleTextAttributes = [.font: font]
