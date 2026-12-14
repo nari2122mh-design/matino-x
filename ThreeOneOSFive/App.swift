@@ -265,48 +265,11 @@ class AppState: ObservableObject {
     }
 }
 
-/// ESTRAL: launch splash - video at native size (no stretch/crop), screen blend.
+/// ESTRAL: launch splash - static black screen.
 struct SplashView: View {
-    @State private var player: AVPlayer?
-    @Environment(\.scenePhase) private var scenePhase
-
     var body: some View {
-        ZStack {
-            Color.clear.ignoresSafeArea()
-            if let player {
-                VideoPlayer(player: player)
-                    .ignoresSafeArea()
-                    .blendMode(.screen)
-                    .opacity(0.6)
-                    .onAppear {
-                        player.play()
-                    }
-            }
-        }
-        .onAppear {
-            if player == nil,
-               let url = EmbeddedMedia.url(EmbeddedMedia.snow, filename: "snow_overlay.mp4") {
-                let p = AVPlayer(url: url)
-                p.isMuted = true
-                p.actionAtItemEnd = .none
-                self.player = p
-                NotificationCenter.default.addObserver(
-                    forName: .AVPlayerItemDidPlayToEndTime,
-                    object: p.currentItem,
-                    queue: .main
-                ) { _ in
-                    p.seek(to: .zero)
-                    p.play()
-                }
-                p.play()
-            }
-        }
-        // Resume when returning from background - video must keep playing.
-        .onChange(of: scenePhase) { phase in
-            if phase == .active {
-                player?.play()
-            }
-        }
+        Color.black
+            .ignoresSafeArea()
     }
 }
 
