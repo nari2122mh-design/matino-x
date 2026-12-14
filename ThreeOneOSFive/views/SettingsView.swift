@@ -174,7 +174,7 @@ struct SettingsView: View {
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: deviceCardExpanded)
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: licenseCardExpanded)
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: iosVersionCardExpanded)
-            .animation(.spring(response: 0.38, dampingFraction: 0.86), value: exitKeyCardExpanded)
+            .animation(.easeInOut(duration: 0.28), value: exitKeyCardExpanded)
             .tint(AppTheme.accent)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -284,7 +284,7 @@ struct SettingsView: View {
                     .foregroundStyle(.white)
                 Spacer()
                 collapseChevron(isExpanded: exitKeyCardExpanded) {
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) { exitKeyCardExpanded.toggle() }
+                    withAnimation(.easeInOut(duration: 0.28)) { exitKeyCardExpanded.toggle() }
                 }
             }
             if exitKeyCardExpanded {
@@ -317,7 +317,7 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
         }
-        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: exitKeyCardExpanded)
+        .animation(.easeInOut(duration: 0.28), value: exitKeyCardExpanded)
     }
 
     /// ESTRAL: transparent LICENSE STATUS card - time left, validity
