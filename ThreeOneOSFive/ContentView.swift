@@ -119,10 +119,19 @@ struct ContentView: View {
                     }
                 } label: {
                     VStack(spacing: 2) {
-                        Image(systemName: section.systemImage)
-                            .font(.system(size: 17, weight: .medium, design: .rounded))
+                        if let image = UIImage(
+                            systemName: section.systemImage,
+                            withConfiguration: UIImage.SymbolConfiguration(
+                                pointSize: 22, weight: .medium
+                            )
+                        )?.withRenderingMode(.alwaysTemplate) {
+                            Image(uiImage: image)
+                        } else {
+                            Image(systemName: section.systemImage)
+                                .font(.system(size: 22, weight: .medium))
+                        }
                         Text(section.displayTitle(language: language))
-                            .font(.system(size: 10, weight: section == selectedSection ? .semibold : .regular, design: .rounded))
+                            .font(.system(size: 11, weight: section == selectedSection ? .semibold : .regular, design: .rounded))
                     }
                     .foregroundStyle(section == selectedSection ? .white : .gray)
                     .frame(maxWidth: .infinity)
