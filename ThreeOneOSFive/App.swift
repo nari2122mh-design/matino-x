@@ -43,8 +43,6 @@ struct ThreeOneOSFiveApp: App {
         appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.font: tabFont]
         appearance.inlineLayoutAppearance.normal.titleTextAttributes = [.font: tabFont]
         appearance.inlineLayoutAppearance.selected.titleTextAttributes = [.font: tabFont]
-        appearance.sideBarLayoutAppearance.normal.titleTextAttributes = [.font: tabFont]
-        appearance.sideBarLayoutAppearance.selected.titleTextAttributes = [.font: tabFont]
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
 
