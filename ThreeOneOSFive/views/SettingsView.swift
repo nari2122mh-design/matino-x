@@ -88,7 +88,7 @@ struct SettingsView: View {
                                 .tracking(0.5)
                                 .foregroundStyle(appState.isSupported ? Color.green : Color.red)
                             collapseChevron(isExpanded: iosVersionCardExpanded) {
-                                withAnimation(.easeInOut(duration: 0.24)) { iosVersionCardExpanded.toggle() }
+                                withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) { iosVersionCardExpanded.toggle() }
                             }
                         }
                         if iosVersionCardExpanded {
@@ -101,7 +101,7 @@ struct SettingsView: View {
                             .transition(.opacity)
                         }
                     }
-                    .animation(.easeInOut(duration: 0.24), value: iosVersionCardExpanded)
+                    .animation(.spring(response: 0.38, dampingFraction: 0.86), value: iosVersionCardExpanded)
                     .padding(14)
                     .background(
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -169,6 +169,10 @@ struct SettingsView: View {
             }
             .listStyle(.plain)
             .scrollIndicators(.hidden)
+            // ESTRAL: smooth row-height animation when cards collapse/expand.
+            .animation(.spring(response: 0.38, dampingFraction: 0.86), value: deviceCardExpanded)
+            .animation(.spring(response: 0.38, dampingFraction: 0.86), value: licenseCardExpanded)
+            .animation(.spring(response: 0.38, dampingFraction: 0.86), value: iosVersionCardExpanded)
             .tint(AppTheme.accent)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -257,12 +261,12 @@ struct SettingsView: View {
         }
         .overlay(alignment: .topTrailing) {
             collapseChevron(isExpanded: deviceCardExpanded) {
-                withAnimation(.easeInOut(duration: 0.24)) { deviceCardExpanded.toggle() }
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) { deviceCardExpanded.toggle() }
             }
             .padding(.top, 8)
             .padding(.trailing, 8)
         }
-        .animation(.easeInOut(duration: 0.24), value: deviceCardExpanded)
+        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: deviceCardExpanded)
     }
 
     /// ESTRAL: EXIT KEY card - key icon, label and a red capsule button.
@@ -320,7 +324,7 @@ struct SettingsView: View {
                     .foregroundStyle(.white)
                 Spacer()
                 collapseChevron(isExpanded: licenseCardExpanded) {
-                    withAnimation(.easeInOut(duration: 0.24)) { licenseCardExpanded.toggle() }
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) { licenseCardExpanded.toggle() }
                 }
             }
             if licenseCardExpanded {
@@ -348,7 +352,7 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
         }
-        .animation(.easeInOut(duration: 0.24), value: licenseCardExpanded)
+        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: licenseCardExpanded)
     }
 
     /// First two and last four characters of the key, bullets between.
@@ -362,9 +366,11 @@ struct SettingsView: View {
     /// a card's rows.
     private func collapseChevron(isExpanded: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+            Image(systemName: "chevron.up")
                 .font(.system(size: 13, weight: .bold, design: .rounded))
                 .foregroundStyle(.white.opacity(0.85))
+                .rotationEffect(.degrees(isExpanded ? 0 : 180))
+                .animation(.spring(response: 0.38, dampingFraction: 0.86), value: isExpanded)
                 .frame(width: 30, height: 30)
                 .contentShape(Rectangle())
         }
