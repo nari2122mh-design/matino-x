@@ -80,7 +80,7 @@ struct ContentView: View {
 
     private var compactLayout: some View {
         GeometryReader { geo in
-            let barHeight: CGFloat = 50
+            let barHeight: CGFloat = 34
             ZStack(alignment: .bottom) {
                 // ESTRAL: smooth crossfade + gentle scale between pages.
                 // All pages stay mounted so their state (scroll, search,
@@ -118,31 +118,18 @@ struct ContentView: View {
                         tabNavigation.select(section.rawValue)
                     }
                 } label: {
-                    VStack(spacing: 2) {
-                        if let image = UIImage(
-                            systemName: section.systemImage,
-                            withConfiguration: UIImage.SymbolConfiguration(
-                                pointSize: 22, weight: .medium
-                            )
-                        )?.withRenderingMode(.alwaysTemplate) {
-                            Image(uiImage: image)
-                        } else {
-                            Image(systemName: section.systemImage)
-                                .font(.system(size: 22, weight: .medium))
-                        }
-                        Text(section.displayTitle(language: language))
-                            .font(.system(size: 11, weight: section == selectedSection ? .semibold : .regular, design: .rounded))
-                    }
-                    .foregroundStyle(section == selectedSection ? .white : .gray)
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
+                    Text(section.displayTitle(language: language))
+                        .font(.system(size: 12, weight: section == selectedSection ? .semibold : .regular, design: .rounded))
+                        .foregroundStyle(section == selectedSection ? .white : .gray)
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(section.displayTitle(language: language))
             }
         }
-        .padding(.top, 6)
-        .padding(.bottom, bottomInset)
+        .padding(.top, 8)
+        .padding(.bottom, bottomInset + 8)
         .frame(maxWidth: .infinity, alignment: .top)
         .background(AppTheme.consoleBackground.opacity(0.96))
         .overlay(alignment: .top) {
