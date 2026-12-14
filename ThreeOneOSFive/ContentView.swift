@@ -118,16 +118,18 @@ struct ContentView: View {
                         tabNavigation.select(section.rawValue)
                     }
                 } label: {
-                    if let image = UIImage(
-                        systemName: section.systemImage,
-                        withConfiguration: UIImage.SymbolConfiguration(
-                            pointSize: 24, weight: .medium
-                        )
-                    )?.withRenderingMode(.alwaysTemplate) {
-                        Image(uiImage: image)
-                    } else {
-                        Image(systemName: section.systemImage)
-                            .font(.system(size: 24, weight: .medium))
+                    ZStack {
+                        if let image = UIImage(
+                            systemName: section.systemImage,
+                            withConfiguration: UIImage.SymbolConfiguration(
+                                pointSize: 24, weight: .medium
+                            )
+                        )?.withRenderingMode(.alwaysTemplate) {
+                            Image(uiImage: image)
+                        } else {
+                            Image(systemName: section.systemImage)
+                                .font(.system(size: 24, weight: .medium))
+                        }
                     }
                     .foregroundStyle(section == selectedSection ? .white : .gray)
                     .frame(maxWidth: .infinity)
