@@ -78,11 +78,11 @@ struct FilesTabSwitcherView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(tab.displayTitle(defaultTitle: language.text("browser.tabs_root")))
-                    .font(.body.weight(tab.id == session.selectedTabID ? .semibold : .regular))
+                    .font(.system(.body, design: .rounded, weight: tab.id == session.selectedTabID ? .semibold : .regular))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 Text(tab.currentPath ?? language.text("browser.tabs_root_detail"))
-                    .font(.caption.monospaced())
+                    .font(.system(.caption, design: .rounded).monospaced())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -91,7 +91,7 @@ struct FilesTabSwitcherView: View {
             Spacer()
             if tab.id == session.selectedTabID {
                 Image(systemName: "checkmark")
-                    .font(.caption.weight(.semibold))
+                    .font(.system(.caption, design: .rounded, weight: .semibold))
                     .foregroundStyle(AppTheme.accent)
             }
         }

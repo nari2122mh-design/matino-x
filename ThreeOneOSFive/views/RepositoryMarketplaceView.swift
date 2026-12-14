@@ -92,7 +92,7 @@ struct LegacyRepositoryExploreView: View {
             }
             if !cleanerEnabled && !wallpapersSupported {
                 Text(language.text("repository.tools_disabled"))
-                    .font(.subheadline)
+                    .font(.system(.subheadline, design: .rounded))
                     .foregroundStyle(.secondary)
             }
         } header: {
@@ -115,15 +115,15 @@ struct LegacyRepositoryExploreView: View {
                 AppRowIcon(systemName: systemImage)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(language.text(titleKey))
-                        .font(.body.weight(.semibold))
+                        .font(.system(.body, design: .rounded, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(language.text(subtitleKey))
-                        .font(.caption)
+                        .font(.system(.caption, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .font(.system(.caption, design: .rounded, weight: .semibold))
                     .foregroundStyle(.tertiary)
             }
             .contentShape(Rectangle())
@@ -136,20 +136,20 @@ struct LegacyRepositoryExploreView: View {
         Section {
             VStack(spacing: 12) {
                 Image(systemName: "square.stack.3d.up")
-                    .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                    .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                     .foregroundStyle(AppTheme.accent)
                 Text(language.text(
                     repositoryStore.sources.isEmpty
                         ? "repository.no_sources_title"
                         : "repository.no_packages_title"
                 ))
-                .font(.headline)
+                .font(.system(.headline, design: .rounded))
                 Text(language.text(
                     repositoryStore.sources.isEmpty
                         ? "repository.no_sources_message"
                         : "repository.no_packages_message"
                 ))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             }
@@ -194,12 +194,12 @@ struct LegacyRepositorySourcesView: View {
                     Section {
                         VStack(spacing: 12) {
                             Image(systemName: "shippingbox.and.arrow.backward")
-                                .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                                .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                                 .foregroundStyle(AppTheme.accent)
                             Text(language.text("repository.no_sources_title"))
-                                .font(.headline)
+                                .font(.system(.headline, design: .rounded))
                             Text(language.text("repository.no_sources_message"))
-                                .font(.subheadline)
+                                .font(.system(.subheadline, design: .rounded))
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
                             Button(language.text("repository.add_source")) {
@@ -297,10 +297,10 @@ struct LegacyRepositorySourcesView: View {
                         ?? source.manifestURL.host
                         ?? language.text("repository.unknown_source")
                 )
-                .font(.body.weight(.semibold))
+                .font(.system(.body, design: .rounded, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 Text(source.manifestURL.absoluteString)
-                    .font(.caption2.monospaced())
+                    .font(.system(.caption2, design: .rounded).monospaced())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -374,7 +374,7 @@ struct RepositoryPackageDetailView: View {
                     if let changelog = record.package.changelog {
                         detailBlock(titleKey: "repository.changelog") {
                             Text(changelog)
-                                .font(.subheadline)
+                                .font(.system(.subheadline, design: .rounded))
                                 .foregroundStyle(.primary)
                                 .textSelection(.enabled)
                         }
@@ -473,10 +473,10 @@ struct RepositoryPackageDetailView: View {
     private var packageIdentity: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(record.package.name)
-                .font(.title2.weight(.bold))
+                .font(.system(.title2, design: .rounded, weight: .bold))
                 .fixedSize(horizontal: false, vertical: true)
             Text(record.package.summary)
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(language.text(
@@ -484,7 +484,7 @@ struct RepositoryPackageDetailView: View {
                 record.package.author,
                 record.sourceName
             ))
-            .font(.caption)
+            .font(.system(.caption, design: .rounded))
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -495,7 +495,7 @@ struct RepositoryPackageDetailView: View {
         detailBlock(titleKey: "repository.description") {
             VStack(alignment: .leading, spacing: 16) {
                 Text(record.package.details ?? record.package.summary)
-                    .font(.body)
+                    .font(.system(.body, design: .rounded))
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
@@ -585,7 +585,7 @@ struct RepositoryPackageDetailView: View {
             Text(language.text("repository.supported_ios"))
                 .foregroundStyle(.secondary)
         }
-        .font(.subheadline)
+        .font(.system(.subheadline, design: .rounded))
         .padding(.vertical, 11)
         .accessibilityHint(language.text("repository.supported_ios_hint"))
     }
@@ -600,7 +600,7 @@ struct RepositoryPackageDetailView: View {
                             "repository.supported_builds",
                             builds.joined(separator: ", ")
                         ))
-                        .font(.caption.monospaced())
+                        .font(.system(.caption, design: .rounded).monospaced())
                         .foregroundStyle(.secondary)
                     }
                 }
@@ -684,7 +684,7 @@ struct RepositoryPackageDetailView: View {
                 }
             }
         }
-        .font(.subheadline)
+        .font(.system(.subheadline, design: .rounded))
         .padding(.vertical, 11)
     }
 
@@ -712,7 +712,7 @@ struct RepositoryPackageDetailView: View {
                     Text(language.text(
                         installButtonTitleKey
                     ))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 32)
@@ -739,7 +739,7 @@ struct RepositoryPackageDetailView: View {
                         elapsedSeconds: context.date.timeIntervalSince(startedAt)
                     )
                 ))
-                .font(.subheadline.weight(.semibold))
+                .font(.system(.subheadline, design: .rounded, weight: .semibold))
                 .monospacedDigit()
                 .lineLimit(1)
             }
@@ -757,7 +757,7 @@ struct RepositoryPackageDetailView: View {
 
     private func detailSectionHeader(_ key: String) -> some View {
         Text(language.text(key))
-            .font(.title3.weight(.bold))
+            .font(.system(.title3, design: .rounded, weight: .bold))
             .foregroundStyle(.primary)
             .textCase(nil)
     }
@@ -767,7 +767,7 @@ struct RepositoryPackageDetailView: View {
         systemImage: String
     ) -> some View {
         Label(text, systemImage: systemImage)
-            .font(.caption.weight(.semibold))
+            .font(.system(.caption, design: .rounded, weight: .semibold))
             .foregroundStyle(.secondary)
             .lineLimit(1)
             .padding(.horizontal, 10)
@@ -785,11 +785,11 @@ struct RepositoryPackageRow: View {
             RepositoryPackageIcon(package: record.package, size: 40)
             VStack(alignment: .leading, spacing: 3) {
                 Text(record.package.name)
-                    .font(.body.weight(.semibold))
+                    .font(.system(.body, design: .rounded, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
                 Text(record.package.summary)
-                    .font(.caption)
+                    .font(.system(.caption, design: .rounded))
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                 Text(language.text(
@@ -797,7 +797,7 @@ struct RepositoryPackageRow: View {
                     record.package.author,
                     record.package.version
                 ))
-                .font(.caption2)
+                .font(.system(.caption2, design: .rounded))
                 .foregroundStyle(.tertiary)
             }
         }
@@ -832,7 +832,7 @@ struct RepositoryPackageIcon: View {
 
     private var placeholder: some View {
         Image(systemName: package.kind == .wallpaper ? "photo.fill" : "shippingbox.fill")
-            .font(.system(size: size * 0.42, weight: .medium))
+            .font(.system(size: size * 0.42, weight: .medium, design: .rounded))
             .foregroundStyle(AppTheme.accent)
     }
 }
@@ -869,7 +869,7 @@ struct RepositoryRemoteImage: View {
                     ProgressView()
                 } else {
                     Image(systemName: "photo")
-                        .font(.title3)
+                        .font(.system(.title3, design: .rounded))
                         .foregroundStyle(.tertiary)
                 }
             }
@@ -908,7 +908,7 @@ private struct RepositoryScreenshotPreview: View {
                     .scaledToFit()
             } else if imageLoader.didFail {
                 Image(systemName: "photo")
-                    .font(.title2)
+                    .font(.system(.title2, design: .rounded))
                     .foregroundStyle(.tertiary)
             } else {
                 ProgressView()
@@ -956,7 +956,7 @@ struct RepositorySourceIcon: View {
 
     private var placeholder: some View {
         Text(String(fallbackText.prefix(1)).uppercased())
-            .font(.headline)
+            .font(.system(.headline, design: .rounded))
             .foregroundStyle(AppTheme.accent)
     }
 }

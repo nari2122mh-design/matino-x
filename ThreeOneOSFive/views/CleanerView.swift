@@ -122,12 +122,12 @@ struct CleanerView: View {
             if filteredRecords.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
-                        .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                        .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                         .foregroundStyle(.secondary)
                     Text(language.text("browser.search_empty"))
-                        .font(.headline)
+                        .font(.system(.headline, design: .rounded))
                     Text(language.text("cleaner.search_empty_message"))
-                        .font(.subheadline)
+                        .font(.system(.subheadline, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
                 .multilineTextAlignment(.center)
@@ -154,7 +154,7 @@ struct CleanerView: View {
                     Text(language.text("cleaner.scanned_count", Int64(scannedAppCount)))
                 }
             }
-            .font(.caption)
+            .font(.system(.caption, design: .rounded))
             .foregroundStyle(.secondary)
             .textCase(nil)
         } footer: {
@@ -170,11 +170,11 @@ struct CleanerView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(record.app.displayName)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 Text(record.app.bundleID)
-                    .font(.caption2.monospaced())
+                    .font(.system(.caption2, design: .rounded).monospaced())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -183,11 +183,11 @@ struct CleanerView: View {
             Spacer(minLength: 8)
 
             Text(sizeText(record.usage.totalBytes))
-                .font(.caption.monospacedDigit())
+                .font(.system(.caption, design: .rounded).monospacedDigit())
                 .foregroundStyle(.secondary)
 
             Image(systemName: selectedBundleIDs.contains(record.id) ? "checkmark.circle.fill" : "circle")
-                .font(.system(size: AppTheme.selectionIconSize, weight: .medium))
+                .font(.system(size: AppTheme.selectionIconSize, weight: .medium, design: .rounded))
                 .foregroundStyle(selectedBundleIDs.contains(record.id) ? AppTheme.accent : Color.secondary)
                 .accessibilityHidden(true)
         }
@@ -313,18 +313,18 @@ struct CleanerView: View {
                 if isScanning {
                     ProgressView()
                     Text(language.text("cleaner.scanning"))
-                        .font(.headline)
+                        .font(.system(.headline, design: .rounded))
                     Text(language.text("cleaner.scanned_count", Int64(scannedAppCount)))
-                        .font(.subheadline)
+                        .font(.system(.subheadline, design: .rounded))
                         .foregroundStyle(.secondary)
                 } else {
                     Image(systemName: "checkmark.circle")
-                        .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                        .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                         .foregroundStyle(.secondary)
                     Text(language.text("cleaner.empty_title"))
-                        .font(.headline)
+                        .font(.system(.headline, design: .rounded))
                     Text(language.text("cleaner.empty_message"))
-                        .font(.subheadline)
+                        .font(.system(.subheadline, design: .rounded))
                         .foregroundStyle(.secondary)
                     Button(language.text("cleaner.scan_again")) { reload() }
                         .buttonStyle(.bordered)

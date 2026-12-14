@@ -257,11 +257,11 @@ struct PatchProjectsView: View {
                                             gameVariant == 1 ? "FF MAX" : "FF NORMAL",
                                             systemImage: "bolt.fill"
                                         )
-                                        .font(.system(size: 13, weight: .bold))
+                                        .font(.system(size: 13, weight: .bold, design: .rounded))
                                         .foregroundStyle(.primary)
                                         Spacer()
                                         Text("SELECT PATCH")
-                                            .font(.system(size: 11, weight: .semibold))
+                                            .font(.system(size: 11, weight: .semibold, design: .rounded))
                                             .foregroundStyle(.secondary)
                                     }
                                     .listRowSeparator(.hidden)
@@ -505,9 +505,9 @@ struct PatchProjectsView: View {
         } label: {
             VStack(spacing: 2) {
                 Text(title)
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
                 Text(subtitle)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
                     .foregroundStyle(.secondary)
             }
             .foregroundStyle(selected ? .primary : .secondary)
@@ -553,7 +553,7 @@ struct PatchProjectsView: View {
             }
         } label: {
             Image(systemName: "gearshape")
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: 17, weight: .semibold, design: .rounded))
                 .foregroundStyle(AppTheme.accent)
                 .frame(width: 32, height: 32)
                 .background(AppTheme.consoleBackground, in: Circle())
@@ -571,7 +571,7 @@ struct PatchProjectsView: View {
             showNotes = true
         } label: {
             Image(systemName: "bell.fill")
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(size: 14, weight: .bold, design: .rounded))
                 .foregroundStyle(Color.white)
                 .frame(width: 32, height: 32)
                 .background(Color.black, in: Circle())
@@ -604,7 +604,7 @@ struct PatchProjectsView: View {
             AppRowIcon(systemName: wallpaperSymbol)
             VStack(alignment: .leading, spacing: 3) {
                 Text(package.displayName)
-                    .font(.body.weight(.semibold))
+                    .font(.system(.body, design: .rounded, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 InstalledContentKindBadge(kind: .wallpaper, language: language)
@@ -616,7 +616,7 @@ struct PatchProjectsView: View {
                         countStyle: .file
                     )
                 ))
-                .font(.caption)
+                .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
             }
         }
@@ -631,15 +631,15 @@ struct PatchProjectsView: View {
                 AppRowIcon(systemName: "sparkles")
                 VStack(alignment: .leading, spacing: 3) {
                     Text(language.text("tab.cleaner"))
-                        .font(.body.weight(.semibold))
+                        .font(.system(.body, design: .rounded, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(language.text("repository.cleaner_subtitle"))
-                        .font(.caption)
+                        .font(.system(.caption, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .font(.system(.caption, design: .rounded, weight: .semibold))
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
@@ -746,7 +746,7 @@ struct PatchProjectsView: View {
             }
         } label: {
             Text(receipt != nil ? "INJECTED" : "INJECT")
-                .font(.system(size: 12, weight: .bold))
+                .font(.system(size: 12, weight: .bold, design: .rounded))
                 .id(receipt != nil)
                 .transition(.opacity.combined(with: .scale(scale: 0.92)))
                 .animation(.spring(response: 0.35, dampingFraction: 0.8), value: receipt != nil)
@@ -879,7 +879,7 @@ struct PatchProjectsView: View {
     /// from the bell side and disappears by itself after 3 seconds.
     private func injectStatusPill(_ status: InjectStatus) -> some View {
         Text(status.text)
-            .font(.system(size: 12, weight: .heavy))
+            .font(.system(size: 12, weight: .heavy, design: .rounded))
             .foregroundStyle(status.color)
             .padding(.horizontal, 11)
             .frame(height: 28)
@@ -902,12 +902,12 @@ struct PatchProjectsView: View {
     private var emptyState: some View {
         VStack(spacing: 12) {
             Image(systemName: "shippingbox")
-                .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                 .foregroundStyle(AppTheme.accent)
             Text(language.text("installed.empty_title"))
-                .font(.headline)
+                .font(.system(.headline, design: .rounded))
             Text(language.text("installed.empty_message"))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             if InstalledScreenLayout.showsNewPatchButton {
@@ -924,7 +924,7 @@ struct PatchProjectsView: View {
         VStack(spacing: 12) {
             ProgressView()
             Text(language.text("installed.loading"))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
@@ -934,12 +934,12 @@ struct PatchProjectsView: View {
     private var searchEmptyState: some View {
         VStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                 .foregroundStyle(.secondary)
             Text(language.text("patch.search_empty"))
-                .font(.headline)
+                .font(.system(.headline, design: .rounded))
             Text(language.text("patch.search_empty_message"))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -987,15 +987,15 @@ private struct PatchProjectRow: View {
             Text(PatchProjectStore.displayName(for: item.packageURL.lastPathComponent)
                  ?? item.project?.name
                  ?? language.text("patch.locked_project"))
-                .font(.system(size: 18, weight: .bold))
+                .font(.system(size: 18, weight: .bold, design: .rounded))
                 .foregroundStyle(.primary)
             Text(variantLine)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .foregroundStyle(.secondary)
             if let comment = PatchProjectStore.comment(for: item.packageURL.lastPathComponent),
                !comment.isEmpty {
                 Text(comment)
-                    .font(.system(size: 12))
+                    .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(.secondary)
             }
         }
@@ -1017,14 +1017,14 @@ private struct PatchProjectRow: View {
                 Text(PatchProjectStore.displayName(for: item.packageURL.lastPathComponent)
                      ?? item.project?.name
                      ?? language.text("patch.locked_project"))
-                    .font(.body.weight(.semibold))
+                    .font(.system(.body, design: .rounded, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 // ESTRAL: comment from the site, shown under the file name.
                 if let comment = PatchProjectStore.comment(for: item.packageURL.lastPathComponent),
                    !comment.isEmpty {
                     Text(comment)
-                        .font(.caption)
+                        .font(.system(.caption, design: .rounded))
                         .foregroundStyle(.secondary)
                         // ESTRAL: show the full description, never truncate it.
                 }
@@ -1033,12 +1033,12 @@ private struct PatchProjectRow: View {
                 }
                 if let author = item.project?.author, !author.isEmpty {
                     Text(language.text("patch.by_author", author))
-                        .font(.caption)
+                        .font(.system(.caption, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
                 if InstalledScreenLayout.showsRowDetail {
                     Text(rowDetail)
-                        .font(.caption)
+                        .font(.system(.caption, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -1046,18 +1046,18 @@ private struct PatchProjectRow: View {
             // ESTRAL: static label only - no apply/run behaviour.
             if InstalledScreenLayout.showsSelectPatchLabel {
                 Text("SELECT PATCH")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
                     .foregroundStyle(.secondary)
             }
             if item.summary.isPasswordProtected {
                 Image(systemName: "key.fill")
-                    .font(.caption)
+                    .font(.system(.caption, design: .rounded))
                     .foregroundStyle(.secondary)
                     .accessibilityLabel(language.text("patch.password_protected"))
             }
             if item.project?.isPrivate == true {
                 Image(systemName: "eye.slash.fill")
-                    .font(.caption)
+                    .font(.system(.caption, design: .rounded))
                     .foregroundStyle(AppTheme.accent)
                     .accessibilityLabel(language.text("patch.private"))
             }
@@ -1110,7 +1110,7 @@ private struct InstalledContentKindBadge: View {
                 .accessibilityHidden(true)
             Text(language.text(kind.localizationKey))
         }
-            .font(.caption2.weight(.semibold))
+            .font(.system(.caption2, design: .rounded, weight: .semibold))
             .foregroundStyle(AppTheme.accent)
             .padding(.horizontal, 8)
             .frame(height: 24)
@@ -1140,7 +1140,7 @@ struct PatchUnlockView: View {
                         }
                     if let errorKey = store.unlockErrorKey {
                         Text(language.text(errorKey))
-                            .font(.footnote)
+                            .font(.system(.footnote, design: .rounded))
                             .foregroundStyle(.red)
                     }
                 } footer: {
@@ -1257,12 +1257,12 @@ private struct PatchProjectDetailView: View {
                     Section {
                         VStack(spacing: 10) {
                             Image(systemName: "lock.shield.fill")
-                                .font(.system(size: 30, weight: .medium))
+                                .font(.system(size: 30, weight: .medium, design: .rounded))
                                 .foregroundStyle(AppTheme.accent)
                             Text(language.text("patch.private_hidden_title"))
-                                .font(.headline)
+                                .font(.system(.headline, design: .rounded))
                             Text(language.text("patch.private_hidden_message"))
-                                .font(.subheadline)
+                                .font(.system(.subheadline, design: .rounded))
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
                         }
@@ -1277,7 +1277,7 @@ private struct PatchProjectDetailView: View {
                         ForEach(project.allBundleIdentifiers, id: \.self) { bundleID in
                             Label {
                                 Text(bundleID)
-                                    .font(.subheadline.monospaced())
+                                    .font(.system(.subheadline, design: .rounded).monospaced())
                             } icon: {
                                 Image(systemName: "app.dashed")
                                     .foregroundStyle(AppTheme.accent)
@@ -1318,7 +1318,7 @@ private struct PatchProjectDetailView: View {
                                     ruleSummary(rule)
                                     Spacer(minLength: 8)
                                     Image(systemName: "chevron.right")
-                                        .font(.caption.weight(.semibold))
+                                        .font(.system(.caption, design: .rounded, weight: .semibold))
                                         .foregroundStyle(.tertiary)
                                 }
                                 .contentShape(Rectangle())
@@ -1342,7 +1342,7 @@ private struct PatchProjectDetailView: View {
                             Text(language.text(item.summary.isPasswordProtected
                                 ? "patch.password_locked"
                                 : "patch.no_password"))
-                                .font(.subheadline)
+                                .font(.system(.subheadline, design: .rounded))
                         }
                     }
                 }
@@ -1482,21 +1482,21 @@ private struct PatchProjectDetailView: View {
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .font(.subheadline)
+        .font(.system(.subheadline, design: .rounded))
         .padding(.vertical, 5)
     }
 
     private func ruleSummary(_ rule: PatchRule) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(rule.bundleID)
-                .font(.subheadline.weight(.semibold))
+                .font(.system(.subheadline, design: .rounded, weight: .semibold))
                 .foregroundStyle(.primary)
             Text(rule.relativePath)
-                .font(.caption.monospaced())
+                .font(.system(.caption, design: .rounded).monospaced())
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
             Label(rule.replacementFilename, systemImage: "arrow.triangle.2.circlepath")
-                .font(.caption)
+                .font(.system(.caption, design: .rounded))
                 .foregroundStyle(AppTheme.accent)
         }
         .padding(.vertical, 3)
@@ -1882,7 +1882,7 @@ struct MatinoNotesView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("CLOSE") { dismiss() }
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
                 }
             }
             .task { await store.refresh() }
@@ -1893,14 +1893,14 @@ struct MatinoNotesView: View {
     private var emptyState: some View {
         VStack(spacing: 10) {
             Image(systemName: "bell.fill")
-                .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                 .foregroundStyle(Color.white)
             Text(store.loadFailed ? "Can't load notes" : "No notes yet")
-                .font(.system(size: 17, weight: .bold))
+                .font(.system(size: 17, weight: .bold, design: .rounded))
             Text(store.loadFailed
                  ? "Check your connection and pull down to retry."
                  : "Anything added from the secure console appears here instantly.")
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 13, weight: .medium, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -1912,18 +1912,18 @@ struct MatinoNotesView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(note.title)
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
                 Spacer(minLength: 8)
                 if let ts = note.ts, ts > 0 {
                     Text(dateString(ts))
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
             }
             if !note.content.isEmpty {
                 Text(note.content)
-                    .font(.system(size: 14, weight: .regular))
+                    .font(.system(size: 14, weight: .regular, design: .rounded))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

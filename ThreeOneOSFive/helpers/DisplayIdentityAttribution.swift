@@ -123,9 +123,9 @@ struct DisplayAttributionSheet: View {
                         AppLogo(size: 44)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("3105")
-                                .font(.headline)
+                                .font(.system(.headline, design: .rounded))
                             Text(language.text("attribution.subtitle"))
-                                .font(.subheadline)
+                                .font(.system(.subheadline, design: .rounded))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -136,7 +136,7 @@ struct DisplayAttributionSheet: View {
                     Section(language.text("attribution.link_section")) {
                         LabeledContent(language.text("attribution.url")) {
                             Text(url.absoluteString)
-                                .font(.caption.monospaced())
+                                .font(.system(.caption, design: .rounded).monospaced())
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.trailing)
                                 .textSelection(.enabled)

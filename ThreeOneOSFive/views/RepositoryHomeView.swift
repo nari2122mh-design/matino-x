@@ -90,10 +90,10 @@ struct RepositoryHomeView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("ESTRAL")
-                    .font(.title2.weight(.heavy))
+                    .font(.system(.title2, design: .rounded, weight: .heavy))
                     .foregroundStyle(.white)
                 Text(language.text("home.brand_info"))
-                    .font(.caption.weight(.semibold))
+                    .font(.system(.caption, design: .rounded, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .textCase(.uppercase)
                     .lineLimit(1)
@@ -104,7 +104,7 @@ struct RepositoryHomeView: View {
 
             Button(action: onOpenSettings) {
                 Image(systemName: "gearshape.fill")
-                    .font(.system(size: 18, weight: .medium))
+                    .font(.system(size: 18, weight: .medium, design: .rounded))
                     .foregroundStyle(.white)
                     .frame(width: 52, height: 52)
                     .background(AppTheme.referenceCard, in: Circle())
@@ -135,12 +135,12 @@ struct RepositoryHomeView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(record.package.name)
-                        .font(.title2.weight(.heavy))
+                        .font(.system(.title2, design: .rounded, weight: .heavy))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                     Text(record.package.summary)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .textCase(.uppercase)
                         .lineLimit(2)
@@ -150,7 +150,7 @@ struct RepositoryHomeView: View {
                 Spacer(minLength: 8)
 
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.bold))
+                    .font(.system(.footnote, design: .rounded, weight: .bold))
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
@@ -196,12 +196,12 @@ struct RepositoryHomeView: View {
         } label: {
             VStack(spacing: 3) {
                 Text(title)
-                    .font(.subheadline.weight(.bold))
+                    .font(.system(.subheadline, design: .rounded, weight: .bold))
                     .foregroundStyle(isSelected ? Color.white : Color.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Text(language.text("repository.package_count", Int64(count)))
-                    .font(.caption2.weight(.medium))
+                    .font(.system(.caption2, design: .rounded, weight: .medium))
                     .foregroundStyle(isSelected ? Color.secondary : Color.secondary.opacity(0.55))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -233,13 +233,13 @@ struct RepositoryHomeView: View {
                 ),
                 systemImage: "bolt.fill"
             )
-            .font(.title3.weight(.bold))
+            .font(.system(.title3, design: .rounded, weight: .bold))
             .foregroundStyle(.white)
 
             Spacer(minLength: 8)
 
             Text(language.text("home.select_hint"))
-                .font(.caption.weight(.semibold))
+                .font(.system(.caption, design: .rounded, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
                 .lineLimit(1)
@@ -253,7 +253,7 @@ struct RepositoryHomeView: View {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(record.package.name)
-                                .font(.headline)
+                                .font(.system(.headline, design: .rounded))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
@@ -262,11 +262,11 @@ struct RepositoryHomeView: View {
                                 record.package.author,
                                 record.sourceName
                             ))
-                            .font(.subheadline)
+                            .font(.system(.subheadline, design: .rounded))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             Text(language.text("common.version", record.package.version))
-                                .font(.subheadline)
+                                .font(.system(.subheadline, design: .rounded))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                         }
@@ -274,7 +274,7 @@ struct RepositoryHomeView: View {
                         Spacer(minLength: 8)
 
                         Text(language.text("common.open"))
-                            .font(.caption.weight(.bold))
+                            .font(.system(.caption, design: .rounded, weight: .bold))
                             .foregroundStyle(.white)
                             .textCase(.uppercase)
                             .padding(.horizontal, 22)
@@ -302,12 +302,12 @@ struct RepositoryHomeView: View {
     ) -> some View {
         VStack(spacing: 12) {
             Image(systemName: systemImage)
-                .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                 .foregroundStyle(AppTheme.accent)
             Text(language.text(titleKey))
-                .font(.headline)
+                .font(.system(.headline, design: .rounded))
             Text(language.text(messageKey))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -405,20 +405,20 @@ struct RepositoryNewView: View {
         } else {
             VStack(spacing: 12) {
                 Image(systemName: store.sources.isEmpty ? "shippingbox" : "clock")
-                    .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                    .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                     .foregroundStyle(AppTheme.accent)
                 Text(language.text(
                     store.sources.isEmpty
                         ? "repository.no_sources_title"
                         : "repository.new_empty_title"
                 ))
-                .font(.headline)
+                .font(.system(.headline, design: .rounded))
                 Text(language.text(
                     store.sources.isEmpty
                         ? "repository.no_sources_message"
                         : "repository.new_empty_message"
                 ))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             }
@@ -529,12 +529,12 @@ struct RepositorySearchView: View {
     private var searchPrompt: some View {
         VStack(spacing: 12) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                 .foregroundStyle(AppTheme.accent)
             Text(language.text("repository.search_title"))
-                .font(.headline)
+                .font(.system(.headline, design: .rounded))
             Text(language.text("repository.search_message"))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -545,12 +545,12 @@ struct RepositorySearchView: View {
     private var searchEmpty: some View {
         VStack(spacing: 12) {
             Image(systemName: "shippingbox")
-                .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                 .foregroundStyle(.secondary)
             Text(language.text("repository.search_empty"))
-                .font(.headline)
+                .font(.system(.headline, design: .rounded))
             Text(language.text("repository.search_empty_message"))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -581,7 +581,7 @@ private struct RepositoryNewPackageRow: View {
             RepositoryPackageIcon(package: record.package, size: 38)
             VStack(alignment: .leading, spacing: 3) {
                 Text(record.package.name)
-                    .font(.body.weight(.semibold))
+                    .font(.system(.body, design: .rounded, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
                 Text(language.text(
@@ -589,7 +589,7 @@ private struct RepositoryNewPackageRow: View {
                     record.package.author,
                     record.sourceName
                 ))
-                .font(.caption)
+                .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             }
@@ -599,7 +599,7 @@ private struct RepositoryNewPackageRow: View {
                     publishedAt,
                     format: .dateTime.day().month(.abbreviated)
                 )
-                .font(.caption2.weight(.medium))
+                .font(.system(.caption2, design: .rounded, weight: .medium))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.trailing)
             }

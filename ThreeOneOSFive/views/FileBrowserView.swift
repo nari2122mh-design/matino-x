@@ -97,7 +97,7 @@ struct FileBrowserView: View {
                     }
                 } header: {
                     Text(language.text("browser.items_count", Int64(filteredEntries.count)))
-                        .font(.caption)
+                        .font(.system(.caption, design: .rounded))
                         .foregroundStyle(.secondary)
                         .textCase(nil)
                 }
@@ -517,10 +517,10 @@ struct FileBrowserView: View {
     private var fileEmptyView: some View {
         VStack(spacing: 10) {
             Image(systemName: "folder")
-                .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                 .foregroundStyle(.secondary)
             Text(language.text("browser.empty_folder"))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -530,12 +530,12 @@ struct FileBrowserView: View {
     private var searchEmptyView: some View {
         VStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                 .foregroundStyle(.secondary)
             Text(language.text("browser.search_empty"))
-                .font(.subheadline.weight(.medium))
+                .font(.system(.subheadline, design: .rounded, weight: .medium))
             Text(language.text("browser.search_empty_message"))
-                .font(.caption)
+                .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -1543,11 +1543,11 @@ private struct FileEntryRow: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                     .truncationMode(.middle)
                 Text(detailText)
-                    .font(.caption)
+                    .font(.system(.caption, design: .rounded))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -1557,7 +1557,7 @@ private struct FileEntryRow: View {
 
             if let selectionState {
                 Image(systemName: selectionState ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: AppTheme.selectionIconSize, weight: .medium))
+                    .font(.system(size: AppTheme.selectionIconSize, weight: .medium, design: .rounded))
                     .foregroundStyle(selectionState ? AppTheme.accent : Color.secondary)
                     .accessibilityHidden(true)
             }
@@ -1628,9 +1628,9 @@ private struct FileSelectionActionBar: View {
         Button(role: role, action: action) {
             VStack(spacing: 3) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
                 Text(language.text(key))
-                    .font(.caption2)
+                    .font(.system(.caption2, design: .rounded))
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, minHeight: 34)
@@ -1658,9 +1658,9 @@ private struct FilePasteBar: View {
                 Text(language.text(mode == .copy
                     ? "browser.copy_ready"
                     : "browser.move_ready"))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
                 Text(language.text("browser.selected_count", Int64(itemCount)))
-                    .font(.caption)
+                    .font(.system(.caption, design: .rounded))
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
@@ -1708,10 +1708,10 @@ struct FileQuickLookView: View {
             } else if previewFailed {
                 VStack(spacing: 12) {
                     Image(systemName: "doc.questionmark")
-                        .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                        .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                         .foregroundStyle(.secondary)
                     Text(language.text("browser.preview_error"))
-                        .font(.subheadline)
+                        .font(.system(.subheadline, design: .rounded))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }

@@ -100,7 +100,7 @@ struct WallpaperLabView: View {
                     .foregroundStyle(report.canInstall ? Color.green : Color.orange)
                     Spacer()
                     Text("MHA-C2")
-                        .font(.caption.monospaced())
+                        .font(.system(.caption, design: .rounded).monospaced())
                         .foregroundStyle(.secondary)
                 }
                 Text(
@@ -111,7 +111,7 @@ struct WallpaperLabView: View {
                         Int64(report.descriptorCount)
                     )
                 )
-                .font(.caption.monospaced())
+                .font(.system(.caption, design: .rounded).monospaced())
                 .foregroundStyle(.secondary)
             } else if let accessError {
                 Label(accessError, systemImage: "xmark.shield.fill")
@@ -131,12 +131,12 @@ struct WallpaperLabView: View {
             if packages.isEmpty {
                 VStack(spacing: 10) {
                     Image(systemName: "photo.badge.plus")
-                        .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                        .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                         .foregroundStyle(AppTheme.accent)
                     Text(language.text("wallpaper.empty_packages"))
-                        .font(.headline)
+                        .font(.system(.headline, design: .rounded))
                     Text(language.text("wallpaper.empty_packages_message"))
-                        .font(.subheadline)
+                        .font(.system(.subheadline, design: .rounded))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                     Button(language.text("wallpaper.import")) { showImporter = true }
@@ -171,7 +171,7 @@ struct WallpaperLabView: View {
             AppRowIcon(systemName: "photo.on.rectangle.angled")
             VStack(alignment: .leading, spacing: 3) {
                 Text(package.displayName)
-                    .font(.body.weight(.semibold))
+                    .font(.system(.body, design: .rounded, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 Text(
@@ -181,7 +181,7 @@ struct WallpaperLabView: View {
                         sizeText(package.payload.totalBytes)
                     )
                 )
-                .font(.caption)
+                .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
             }
         }
@@ -220,7 +220,7 @@ struct WallpaperLabView: View {
                 VStack(spacing: 12) {
                     ProgressView()
                     Text(language.text(operationKey))
-                        .font(.subheadline.weight(.medium))
+                        .font(.system(.subheadline, design: .rounded, weight: .medium))
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 18)
@@ -441,19 +441,19 @@ private struct WallpaperPackageDetailView: View {
                     )
                     VStack(alignment: .leading, spacing: 4) {
                         Text(package.displayName)
-                            .font(.title3.weight(.bold))
+                            .font(.system(.title3, design: .rounded, weight: .bold))
                         Text(language.text(
                             "wallpaper.package_summary",
                             Int64(package.payload.descriptors.count),
                             sizeText(package.payload.totalBytes)
                         ))
-                        .font(.subheadline)
+                        .font(.system(.subheadline, design: .rounded))
                         .foregroundStyle(.secondary)
                         Text(language.text(
                             "wallpaper.package_files",
                             Int64(package.payload.fileCount)
                         ))
-                        .font(.caption)
+                        .font(.system(.caption, design: .rounded))
                         .foregroundStyle(.secondary)
                     }
                 }
@@ -464,15 +464,15 @@ private struct WallpaperPackageDetailView: View {
                 ForEach(package.payload.descriptors) { descriptor in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(descriptor.directoryURL.lastPathComponent)
-                            .font(.body.weight(.semibold))
+                            .font(.system(.body, design: .rounded, weight: .semibold))
                         Text(descriptor.extensionIdentifier)
-                            .font(.caption.monospaced())
+                            .font(.system(.caption, design: .rounded).monospaced())
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                         Text(
                             "\(descriptor.fileCount) · \(sizeText(descriptor.byteCount))"
                         )
-                        .font(.caption)
+                        .font(.system(.caption, design: .rounded))
                         .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 3)
@@ -533,7 +533,7 @@ struct InstalledWallpaperPackageDetailView: View {
                 VStack(spacing: 12) {
                     ProgressView()
                     Text(language.text(operationKey))
-                        .font(.subheadline.weight(.medium))
+                        .font(.system(.subheadline, design: .rounded, weight: .medium))
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 18)
@@ -716,12 +716,12 @@ struct WallpaperResetSettingsView: View {
                             .font(.system(
                                 size: AppTheme.emptyIconSize,
                                 weight: .light
-                            ))
+                            , design: .rounded))
                             .foregroundStyle(AppTheme.accent)
                         Text(language.text("wallpaper.no_custom_title"))
-                            .font(.headline)
+                            .font(.system(.headline, design: .rounded))
                         Text(language.text("wallpaper.no_custom_message"))
-                            .font(.subheadline)
+                            .font(.system(.subheadline, design: .rounded))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
@@ -755,7 +755,7 @@ struct WallpaperResetSettingsView: View {
                 VStack(spacing: 12) {
                     ProgressView()
                     Text(language.text(operationKey))
-                        .font(.subheadline.weight(.medium))
+                        .font(.system(.subheadline, design: .rounded, weight: .medium))
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 18)

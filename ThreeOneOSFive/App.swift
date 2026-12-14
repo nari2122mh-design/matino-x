@@ -492,7 +492,7 @@ struct RemoteMessageCard: View {
                         .fill(Color.black)
                         .frame(width: 62, height: 62)
                     Image(systemName: isLock ? "arrow.up.circle.fill" : "bell.fill")
-                        .font(.system(size: 28, weight: .semibold))
+                        .font(.system(size: 28, weight: .semibold, design: .rounded))
                         .foregroundStyle(.white)
                 }
                 .overlay {
@@ -502,12 +502,12 @@ struct RemoteMessageCard: View {
                 .padding(.top, 24)
 
                 Text(title)
-                    .font(.system(size: 21, weight: .heavy))
+                    .font(.system(size: 21, weight: .heavy, design: .rounded))
                     .tracking(0.6)
                     .padding(.top, 18)
 
                 Text(message)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.system(size: 15, weight: .medium, design: .rounded))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
@@ -519,7 +519,7 @@ struct RemoteMessageCard: View {
 
                 if isLock {
                     Text("INSTALL THE LATEST IPA TO CONTINUE")
-                        .font(.caption2.weight(.bold))
+                        .font(.system(.caption2, design: .rounded, weight: .bold))
                         .tracking(0.5)
                         .foregroundStyle(.orange)
                         .padding(.vertical, 17)
@@ -534,7 +534,7 @@ struct RemoteMessageCard: View {
                                 Image(systemName: "paperplane.fill")
                                 Text("OWNER TELEGRAM  @DYNASTY_212")
                             }
-                            .font(.system(size: 12, weight: .bold))
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 9)
@@ -551,7 +551,7 @@ struct RemoteMessageCard: View {
 
                         Button(action: { onDismiss?() }) {
                             Text("OK")
-                                .font(.system(size: 16, weight: .bold))
+                                .font(.system(size: 16, weight: .bold, design: .rounded))
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 46)
                                 .foregroundStyle(.white)
@@ -584,13 +584,13 @@ struct MatinoTokenGateView: View {
             Color.black.ignoresSafeArea()
             VStack(spacing: 18) {
                 Image(systemName: "lock.fill")
-                    .font(.system(size: 38, weight: .light))
+                    .font(.system(size: 38, weight: .light, design: .rounded))
                     .foregroundStyle(.white)
                 Text("ACCESS TOKEN")
-                    .font(.system(size: 22, weight: .heavy))
+                    .font(.system(size: 22, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
                 Text("Enter the token to open ESTRAL.")
-                    .font(.system(size: 13))
+                    .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 SecureField("TOKEN", text: $token)
@@ -600,7 +600,7 @@ struct MatinoTokenGateView: View {
                     .padding(.horizontal, 24)
                 if !error.isEmpty {
                     Text(error)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
                         .foregroundStyle(.red)
                 }
                 Button {
@@ -612,7 +612,7 @@ struct MatinoTokenGateView: View {
                     }
                 } label: {
                     Text("UNLOCK")
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
                         .frame(maxWidth: 220, minHeight: 44)
                         .foregroundStyle(.black)
                         .background(Color.white, in: Capsule())

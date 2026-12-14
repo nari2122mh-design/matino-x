@@ -145,9 +145,9 @@ struct AppDataBrowserView: View {
                             AppRowIcon(systemName: "folder.fill")
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("ESTRAL")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
                                 Text(language.text("browser.workspace_subtitle"))
-                                    .font(.caption)
+                                    .font(.system(.caption, design: .rounded))
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -187,7 +187,7 @@ struct AppDataBrowserView: View {
                         Text(language.text("browser.mha_scanning"))
                     }
                 }
-                .font(.caption)
+                .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
                 .textCase(nil)
             }
@@ -220,10 +220,10 @@ struct AppDataBrowserView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(app.displayName)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 Text(app.bundleID)
-                    .font(.caption2.monospaced())
+                    .font(.system(.caption2, design: .rounded).monospaced())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -233,7 +233,7 @@ struct AppDataBrowserView: View {
 
             if !app.version.isEmpty {
                 Text(app.version)
-                    .font(.caption2)
+                    .font(.system(.caption2, design: .rounded))
                     .foregroundStyle(.secondary)
             }
         }
@@ -252,10 +252,10 @@ struct AppDataBrowserView: View {
     private var emptyView: some View {
         VStack(spacing: 16) {
             Image(systemName: "folder.badge.questionmark")
-                .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                 .foregroundStyle(.secondary)
             Text(errorMessage ?? language.text("browser.empty"))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding()
@@ -268,12 +268,12 @@ struct AppDataBrowserView: View {
     private var searchEmptyView: some View {
         VStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                 .foregroundStyle(.secondary)
             Text(language.text("browser.search_empty"))
-                .font(.subheadline.weight(.medium))
+                .font(.system(.subheadline, design: .rounded, weight: .medium))
             Text(language.text("browser.search_apps_empty_message"))
-                .font(.caption)
+                .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -418,7 +418,7 @@ struct BrowserAppIcon: View {
                     .scaledToFill()
             } else {
                 Image(systemName: "app")
-                    .font(.system(size: AppTheme.rowIconSize, weight: .medium))
+                    .font(.system(size: AppTheme.rowIconSize, weight: .medium, design: .rounded))
                     .foregroundStyle(.secondary)
             }
         }

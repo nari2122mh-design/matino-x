@@ -76,7 +76,7 @@ struct FilesTabStrip: View {
                     tab.displayTitle(defaultTitle: language.text("browser.tabs_root")),
                     systemImage: isSelected ? "folder.fill" : "folder"
                 )
-                .font(.caption.weight(isSelected ? .semibold : .regular))
+                .font(.system(.caption, design: .rounded, weight: isSelected ? .semibold : .regular))
                 .lineLimit(1)
                 .padding(.leading, 8)
                 .padding(.vertical, 6)
@@ -87,7 +87,7 @@ struct FilesTabStrip: View {
                 session.closeTab(tab.id)
             } label: {
                 Image(systemName: "xmark")
-                    .font(.caption2.weight(.semibold))
+                    .font(.system(.caption2, design: .rounded, weight: .semibold))
                     .frame(width: 24, height: 28)
             }
             .buttonStyle(.plain)

@@ -89,12 +89,12 @@ struct RepositorySourcesView: View {
     private var emptyState: some View {
         VStack(spacing: 12) {
             Image(systemName: "shippingbox.and.arrow.backward")
-                .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                 .foregroundStyle(AppTheme.accent)
             Text(language.text("repository.no_sources_title"))
-                .font(.headline)
+                .font(.system(.headline, design: .rounded))
             Text(language.text("repository.no_sources_message"))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             Button(language.text("repository.add_source")) {
@@ -154,7 +154,7 @@ private struct RepositorySourceRow: View {
                     ?? source.manifestURL.host
                     ?? language.text("repository.unknown_source")
             )
-            .font(.body.weight(.semibold))
+            .font(.system(.body, design: .rounded, weight: .semibold))
             .foregroundStyle(.primary)
             .lineLimit(2)
         }
@@ -299,16 +299,16 @@ private struct RepositorySourceDetailView: View {
                     Text(repository?.name
                         ?? source?.manifestURL.host
                         ?? language.text("repository.unknown_source"))
-                        .font(.body.weight(.semibold))
+                        .font(.system(.body, design: .rounded, weight: .semibold))
                     if let summary = repository?.summary {
                         Text(summary)
-                            .font(.caption)
+                            .font(.system(.caption, design: .rounded))
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                     }
                     if let source {
                         RepositorySourceStatus(source: source)
-                            .font(.caption)
+                            .font(.system(.caption, design: .rounded))
                     }
                 }
             }
@@ -357,7 +357,7 @@ private struct RepositorySourceDetailView: View {
             }
         } header: {
             Text(language.text("repository.source_tags"))
-                .font(.footnote.weight(.semibold))
+                .font(.system(.footnote, design: .rounded, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .textCase(nil)
         }
@@ -379,10 +379,10 @@ private struct RepositoryTagRow: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
                     .foregroundStyle(.primary)
                 Text(language.text("repository.package_count", Int64(count)))
-                    .font(.caption)
+                    .font(.system(.caption, design: .rounded))
                     .foregroundStyle(.secondary)
             }
         }

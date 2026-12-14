@@ -55,6 +55,9 @@ struct ContentView: View {
             }
         }
         .tint(AppTheme.accent)
+        // ESTRAL: SF Pro Rounded everywhere by default; explicit .font
+        // calls carry design: .rounded too.
+        .font(.system(.body, design: .rounded))
         .imageScale(.small)
         // ESTRAL: never force a tab switch from coordinator changes. This
         // used to bounce the user back to AIM when opening MORE / a link.
@@ -246,7 +249,7 @@ private struct CompactTabLabel: View {
             Image(uiImage: image)
         } else {
             Image(systemName: systemImage)
-                .font(.system(size: 17, weight: .medium))
+                .font(.system(size: 17, weight: .medium, design: .rounded))
         }
         Text(title)
     }

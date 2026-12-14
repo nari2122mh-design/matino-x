@@ -23,12 +23,12 @@ struct LogView: View {
                 if appLog.entries.isEmpty {
                     VStack(spacing: 14) {
                         Image(systemName: "apple.terminal")
-                            .font(.system(size: AppTheme.emptyIconSize, weight: .medium))
+                            .font(.system(size: AppTheme.emptyIconSize, weight: .medium, design: .rounded))
                             .foregroundStyle(.secondary)
                         Text(language.text("logs.empty_title"))
-                            .font(.title3.bold())
+                            .font(.system(.title3, design: .rounded).bold())
                         Text(language.text("logs.empty_message"))
-                            .font(.subheadline)
+                            .font(.system(.subheadline, design: .rounded))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)

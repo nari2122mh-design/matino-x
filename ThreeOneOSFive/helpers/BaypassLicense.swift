@@ -546,7 +546,7 @@ struct BaypassActivationView: View {
                             .font(.system(size: 32, weight: .heavy, design: .rounded))
                             .tracking(0.5)
                         Text("Enter your license key to unlock the app.")
-                            .font(.subheadline)
+                            .font(.system(.subheadline, design: .rounded))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
@@ -558,7 +558,7 @@ struct BaypassActivationView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 10) {
                             Image(systemName: "key.fill")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.system(size: 15, weight: .semibold, design: .rounded))
                                 .foregroundStyle(.white)
                                 .frame(width: 34, height: 34)
                                 .background(
@@ -567,10 +567,10 @@ struct BaypassActivationView: View {
                                 )
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("LICENSE KEY")
-                                    .font(.system(size: 14, weight: .bold))
+                                    .font(.system(size: 14, weight: .bold, design: .rounded))
                                     .tracking(0.6)
                                 Text("Paste or type your key")
-                                    .font(.caption)
+                                    .font(.system(.caption, design: .rounded))
                                     .foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
@@ -578,7 +578,7 @@ struct BaypassActivationView: View {
 
                         HStack(spacing: 8) {
                             TextField("Enter Your Key", text: $key)
-                                .font(.body.monospaced())
+                                .font(.system(.body, design: .rounded).monospaced())
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .submitLabel(.go)
@@ -594,7 +594,7 @@ struct BaypassActivationView: View {
                                     Image(systemName: "doc.on.clipboard")
                                     Text("Paste")
                                 }
-                                .font(.subheadline.weight(.semibold))
+                                .font(.system(.subheadline, design: .rounded, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .frame(minHeight: 46)
                                 .padding(.horizontal, 8)
@@ -632,9 +632,9 @@ struct BaypassActivationView: View {
                                     .tint(.white)
                             } else {
                                 Image(systemName: "lock.open.fill")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.system(size: 16, weight: .semibold, design: .rounded))
                                 Text("Activate")
-                                    .font(.system(size: 16, weight: .bold))
+                                    .font(.system(size: 16, weight: .bold, design: .rounded))
                             }
                         }
                         .frame(maxWidth: .infinity)
@@ -656,14 +656,14 @@ struct BaypassActivationView: View {
 
                     if let message = license.statusMessage {
                         Text(message)
-                            .font(.footnote)
+                            .font(.system(.footnote, design: .rounded))
                             .foregroundStyle(.orange)
                             .multilineTextAlignment(.center)
                             .padding(.top, 12)
                     }
 
                     Text("No key? Contact the seller who provided this build.")
-                        .font(.caption2)
+                        .font(.system(.caption2, design: .rounded))
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
                         .padding(.top, 22)
@@ -679,7 +679,7 @@ struct BaypassActivationView: View {
                                 .frame(width: 46, height: 46)
                                 .overlay {
                                     Image(systemName: "crown.fill")
-                                        .font(.system(size: 20, weight: .medium))
+                                        .font(.system(size: 20, weight: .medium, design: .rounded))
                                         .foregroundStyle(.white)
                                 }
                                 .overlay {
@@ -689,15 +689,15 @@ struct BaypassActivationView: View {
 
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("OWNER FOR BUY KEY")
-                                    .font(.system(size: 16, weight: .bold))
+                                    .font(.system(size: 16, weight: .bold, design: .rounded))
                                     .foregroundStyle(.primary)
                                 Text("DM @DYNASTY_212")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.system(size: 13, weight: .semibold, design: .rounded))
                                     .foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right.square")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.system(size: 16, weight: .semibold, design: .rounded))
                                 .foregroundStyle(.white)
                         }
                         .padding(14)

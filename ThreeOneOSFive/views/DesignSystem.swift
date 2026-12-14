@@ -46,7 +46,7 @@ struct AppRowIcon: View {
             RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .fill(tint.opacity(0.12))
             Image(systemName: systemName)
-                .font(.system(size: symbolSize, weight: .medium))
+                .font(.system(size: symbolSize, weight: .medium, design: .rounded))
                 .foregroundStyle(tint)
         }
         .frame(width: frameSize, height: frameSize)
@@ -62,12 +62,12 @@ struct AppSearchField: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(size: 14, weight: .medium, design: .rounded))
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
 
             TextField(prompt, text: $text)
-                .font(.body)
+                .font(.system(.body, design: .rounded))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
@@ -77,7 +77,7 @@ struct AppSearchField: View {
                     text = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.system(size: 14, weight: .medium, design: .rounded))
                         .foregroundStyle(.tertiary)
                 }
                 .buttonStyle(.plain)
@@ -109,7 +109,7 @@ struct AppLogo: View {
                     .scaledToFill()
             } else {
                 Image(systemName: "slider.horizontal.3")
-                    .font(.title2.weight(.semibold))
+                    .font(.system(.title2, design: .rounded, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(AppTheme.pageBackground)

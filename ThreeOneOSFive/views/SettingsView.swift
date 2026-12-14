@@ -30,7 +30,7 @@ struct SettingsView: View {
                                 .frame(width: 56, height: 56)
                                 .overlay {
                                     Image(systemName: "gearshape.fill")
-                                        .font(.system(size: 24, weight: .medium))
+                                        .font(.system(size: 24, weight: .medium, design: .rounded))
                                         .foregroundStyle(.white)
                                 }
                                 .overlay {
@@ -40,10 +40,10 @@ struct SettingsView: View {
 
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("SETTINGS")
-                                    .font(.system(size: 24, weight: .heavy))
+                                    .font(.system(size: 24, weight: .heavy, design: .rounded))
                                     .foregroundStyle(.primary)
                                 Text("APP CONFIGURATION")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.system(size: 13, weight: .semibold, design: .rounded))
                                     .tracking(0.5)
                                     .foregroundStyle(.secondary)
                             }
@@ -223,9 +223,9 @@ struct SettingsView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "rectangle.portrait.and.arrow.right")
-                                .font(.system(size: 18, weight: .semibold))
+                                .font(.system(size: 18, weight: .semibold, design: .rounded))
                             Text("EXIT")
-                                .font(.system(size: 16, weight: .bold))
+                                .font(.system(size: 16, weight: .bold, design: .rounded))
                             Spacer()
                         }
                     }
@@ -274,15 +274,15 @@ struct SettingsView: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(name)
-                            .font(.headline)
+                            .font(.system(.headline, design: .rounded))
                             .foregroundStyle(.primary)
                         Text(role)
-                            .font(.caption)
+                            .font(.system(.caption, design: .rounded))
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
                     Image(systemName: "arrow.up.right")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.system(size: 14, weight: .medium, design: .rounded))
                         .foregroundStyle(AppTheme.accent)
                         .frame(width: 28, height: 28)
                 }

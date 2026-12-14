@@ -24,12 +24,12 @@ struct FolderPatchSelectionView: View {
                 } else if candidates.isEmpty {
                     VStack(spacing: 10) {
                         Image(systemName: "folder")
-                            .font(.system(size: AppTheme.emptyIconSize, weight: .light))
+                            .font(.system(size: AppTheme.emptyIconSize, weight: .light, design: .rounded))
                             .foregroundStyle(.secondary)
                         Text(language.text("patch.folder_empty"))
-                            .font(.headline)
+                            .font(.system(.headline, design: .rounded))
                         Text(language.text("patch.folder_empty_message"))
-                            .font(.subheadline)
+                            .font(.system(.subheadline, design: .rounded))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
@@ -68,7 +68,7 @@ struct FolderPatchSelectionView: View {
                         language.text(validationMessageKey),
                         systemImage: "exclamationmark.triangle.fill"
                     )
-                    .font(.subheadline)
+                    .font(.system(.subheadline, design: .rounded))
                     .foregroundStyle(.red)
                 }
             }
@@ -84,11 +84,11 @@ struct FolderPatchSelectionView: View {
                                 .frame(width: 24)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(candidate.url.lastPathComponent)
-                                    .font(.subheadline.weight(.medium))
+                                    .font(.system(.subheadline, design: .rounded, weight: .medium))
                                     .foregroundStyle(.primary)
                                     .lineLimit(1)
                                 Text(candidate.relativePath)
-                                    .font(.caption2.monospaced())
+                                    .font(.system(.caption2, design: .rounded).monospaced())
                                     .foregroundStyle(.secondary)
                                     .lineLimit(2)
                             }
@@ -104,7 +104,7 @@ struct FolderPatchSelectionView: View {
                                     fromByteCount: candidate.byteCount,
                                     countStyle: .file
                                 ))
-                                .font(.caption2)
+                                .font(.system(.caption2, design: .rounded))
                                 .foregroundStyle(.secondary)
                             }
                         }

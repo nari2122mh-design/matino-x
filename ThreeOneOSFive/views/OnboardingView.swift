@@ -56,7 +56,7 @@ struct OnboardingView: View {
             .padding(.horizontal, 20)
 
             Text(language.text("onboarding.step", "\(step.rawValue + 1)", "\(OnboardingStep.allCases.count)"))
-                .font(.caption.weight(.medium))
+                .font(.system(.caption, design: .rounded, weight: .medium))
                 .foregroundStyle(.secondary)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
@@ -114,11 +114,11 @@ struct OnboardingView: View {
 
             VStack(spacing: 8) {
                 Text(language.text("onboarding.language_title"))
-                    .font(.title2.weight(.bold))
+                    .font(.system(.title2, design: .rounded, weight: .bold))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(language.text("onboarding.language_subtitle"))
-                    .font(.subheadline)
+                    .font(.system(.subheadline, design: .rounded))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -132,14 +132,14 @@ struct OnboardingView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Text(option.displayName)
-                                .font(.body.weight(.semibold))
+                                .font(.system(.body, design: .rounded, weight: .semibold))
                                 .foregroundStyle(.primary)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer()
                             if isSelected {
                                 Image(systemName: "checkmark.circle.fill")
                                     .foregroundStyle(AppTheme.accent)
-                                    .font(.title3)
+                                    .font(.system(.title3, design: .rounded))
                                     .transition(.scale.combined(with: .opacity))
                             } else {
                                 Image(systemName: "circle")
@@ -165,7 +165,7 @@ struct OnboardingView: View {
             }
 
             Text(language.text("onboarding.language_hint", language.displayName))
-                .font(.caption)
+                .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -179,18 +179,18 @@ struct OnboardingView: View {
 
             VStack(spacing: 10) {
                 Text(language.text("onboarding.welcome_title"))
-                    .font(.title2.weight(.bold))
+                    .font(.system(.title2, design: .rounded, weight: .bold))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(language.text("onboarding.welcome_message"))
-                    .font(.body)
+                    .font(.system(.body, design: .rounded))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             Label(language.text("onboarding.welcome_badge"), systemImage: "checkmark.seal.fill")
-                .font(.footnote.weight(.semibold))
+                .font(.system(.footnote, design: .rounded, weight: .semibold))
                 .foregroundStyle(AppTheme.accent)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -210,11 +210,11 @@ struct OnboardingView: View {
 
             VStack(spacing: 8) {
                 Text(language.text("onboarding.versions_title"))
-                    .font(.title3.weight(.bold))
+                    .font(.system(.title3, design: .rounded, weight: .bold))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(language.text("onboarding.versions_subtitle"))
-                    .font(.subheadline)
+                    .font(.system(.subheadline, design: .rounded))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -229,9 +229,9 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                        Text("iOS 27.3").font(.subheadline.weight(.semibold))
+                        Text("iOS 27.3").font(.system(.subheadline, design: .rounded, weight: .semibold))
                         Spacer()
-                        Text(language.text("onboarding.beta")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        Text(language.text("onboarding.beta")).font(.system(.caption, design: .rounded, weight: .semibold)).foregroundStyle(.secondary)
                     }
                     ForEach(ExploitSupportPolicy.verifiedIOS27Builds, id: \.self) { build in
                         let betaLabel = build
@@ -240,15 +240,15 @@ struct OnboardingView: View {
                                 Text(betaLabel)
                                 Spacer()
                                 Text(build)
-                                    .font(.caption.monospaced().weight(.medium))
+                                    .font(.system(.caption, design: .rounded, weight: .medium).monospaced())
                             }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(betaLabel)
                                 Text(build)
-                                    .font(.caption.monospaced().weight(.medium))
+                                    .font(.system(.caption, design: .rounded, weight: .medium).monospaced())
                             }
                         }
-                        .font(.caption.weight(.medium))
+                        .font(.system(.caption, design: .rounded, weight: .medium))
                         .foregroundStyle(.secondary)
                         .padding(.leading, 24)
                     }
@@ -261,7 +261,7 @@ struct OnboardingView: View {
             }
 
             Text(language.text("onboarding.versions_footer", AppInfo.osVersion, AppInfo.osBuild))
-                .font(.caption)
+                .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -275,11 +275,11 @@ struct OnboardingView: View {
 
             VStack(spacing: 8) {
                 Text(language.text("onboarding.install_title"))
-                    .font(.title3.weight(.bold))
+                    .font(.system(.title3, design: .rounded, weight: .bold))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(language.text("onboarding.install_message"))
-                    .font(.body)
+                    .font(.system(.body, design: .rounded))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -297,7 +297,7 @@ struct OnboardingView: View {
             )
 
             Text(language.text("onboarding.install_footer"))
-                .font(.caption)
+                .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -314,7 +314,7 @@ struct OnboardingView: View {
                         .stroke(color.opacity(0.3), lineWidth: 1)
                 )
             Image(systemName: systemName)
-                .font(.system(size: 28, weight: .medium))
+                .font(.system(size: 28, weight: .medium, design: .rounded))
                 .foregroundStyle(color)
         }
         .frame(width: 72, height: 72)
@@ -328,7 +328,7 @@ struct OnboardingView: View {
                 Text(title).fontWeight(.semibold)
                 Spacer()
                 Text(value)
-                    .font(.subheadline.monospaced())
+                    .font(.system(.subheadline, design: .rounded).monospaced())
                     .foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 4) {
@@ -340,12 +340,12 @@ struct OnboardingView: View {
                         .foregroundStyle(.primary)
                 }
                 Text(value)
-                    .font(.subheadline.monospaced())
+                    .font(.system(.subheadline, design: .rounded).monospaced())
                     .foregroundStyle(.secondary)
                     .padding(.leading, 26)
             }
         }
-        .font(.subheadline)
+        .font(.system(.subheadline, design: .rounded))
         .padding(12)
         .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
@@ -354,11 +354,11 @@ struct OnboardingView: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: icon)
                 .foregroundStyle(color)
-                .font(.body.weight(.semibold))
+                .font(.system(.body, design: .rounded, weight: .semibold))
                 .frame(width: 20)
                 .accessibilityHidden(true)
             Text(text)
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -411,7 +411,7 @@ struct OnboardingView: View {
                 Text(language.text(step == .install ? "common.finish" : "common.next"))
                 if step != .install {
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
                         .accessibilityHidden(true)
                 }
             }
