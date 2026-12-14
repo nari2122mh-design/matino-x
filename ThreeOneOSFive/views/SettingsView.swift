@@ -174,7 +174,6 @@ struct SettingsView: View {
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: deviceCardExpanded)
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: licenseCardExpanded)
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: iosVersionCardExpanded)
-            .animation(.easeInOut(duration: 0.28), value: exitKeyCardExpanded)
             .tint(AppTheme.accent)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -283,8 +282,8 @@ struct SettingsView: View {
                     .tracking(0.8)
                     .foregroundStyle(.white)
                 Spacer()
-                collapseChevron(isExpanded: exitKeyCardExpanded) {
-                    withAnimation(.easeInOut(duration: 0.28)) { exitKeyCardExpanded.toggle() }
+                collapseChevron(isExpanded: exitKeyCardExpanded, animated: false) {
+                    exitKeyCardExpanded.toggle()
                 }
             }
             if exitKeyCardExpanded {
@@ -304,7 +303,6 @@ struct SettingsView: View {
                     }
             }
             .buttonStyle(.plain)
-                .transition(.opacity)
             }
         }
         .padding(16)
@@ -317,7 +315,6 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
         }
-        .animation(.easeInOut(duration: 0.28), value: exitKeyCardExpanded)
     }
 
     /// ESTRAL: transparent LICENSE STATUS card - time left, validity
@@ -374,15 +371,21 @@ struct SettingsView: View {
 
     /// ESTRAL: small chevron (^ expanded / v collapsed) to show or hide
     /// a card's rows.
-    private func collapseChevron(isExpanded: Bool, action: @escaping () -> Void) -> some View {
+    private func collapseChevron(isExpanded: Bool, animated: Bool = true, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: "chevron.up")
-                .font(.system(size: 13, weight: .bold, design: .rounded))
-                .foregroundStyle(.white.opacity(0.85))
-                .rotationEffect(.degrees(isExpanded ? 0 : 180))
-                .animation(.spring(response: 0.38, dampingFraction: 0.86), value: isExpanded)
-                .frame(width: 30, height: 30)
-                .contentShape(Rectangle())
+            Group {
+                if animated {
+                    Image(systemName: "chevron.up")
+                        .rotationEffect(.degrees(isExpanded ? 0 : 180))
+                        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: isExpanded)
+                } else {
+                    Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                }
+            }
+            .font(.system(size: 13, weight: .bold, design: .rounded))
+            .foregroundStyle(.white.opacity(0.85))
+            .frame(width: 30, height: 30)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isExpanded ? "Hide card" : "Show card")
