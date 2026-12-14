@@ -3,7 +3,6 @@ import SwiftUI
 /// ESTRAL: switches that hide non-essential sections in Settings.
 private enum SettingsLayout {
     static let showsFeatures = false
-    static let showsAppHeader = true
     static let showsWallpaperReset = false
     static let showsSocialMedia = false
     static let showsCredits = false
@@ -22,50 +21,6 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                if SettingsLayout.showsAppHeader {
-                    Section {
-                        HStack(spacing: 14) {
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(Color.black)
-                                .frame(width: 56, height: 56)
-                                .overlay {
-                                    Image(systemName: "gearshape.fill")
-                                        .font(.system(size: 24, weight: .medium, design: .rounded))
-                                        .foregroundStyle(.white)
-                                }
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
-                                }
-
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("SETTINGS")
-                                    .font(.system(size: 24, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(.primary)
-                                Text("APP CONFIGURATION")
-                                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                                    .tracking(0.5)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .padding(16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .fill(AppTheme.consoleBackground)
-                        )
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-                        }
-                        .padding(.vertical, 4)
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 6, leading: 18, bottom: 2, trailing: 18))
-                    }
-                }
-
                 if SettingsLayout.showsFeatures {
                     Section {
                         Toggle(isOn: $cleanerEnabled) {
@@ -105,19 +60,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    VStack(alignment: .leading, spacing: 10) {
-                        infoRow("IPHONE MODEL", AppInfo.displayMachineName)
-                        infoRow("IOS", AppInfo.osVersion)
-                    }
-                    .padding(14)
-                    .background(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(AppTheme.consoleBackground)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
-                    }
+                    deviceStatusCard
                 }
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
@@ -277,6 +220,63 @@ struct SettingsView: View {
             Text(value)
                 .font(.system(.body, design: .rounded, weight: .semibold))
                 .tracking(0.5)
+                .foregroundStyle(valueColor)
+        }
+    }
+
+    /// ESTRAL: glass DEVICE STATUS card - iOS version, device model and
+    /// support status with icons, values bold on the right.
+    private var deviceStatusCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 10) {
+                Image(systemName: "shield.fill")
+                    .font(.system(size: 17, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                Text("DEVICE STATUS")
+                    .font(.system(.body, design: .rounded, weight: .heavy))
+                    .tracking(0.8)
+                    .foregroundStyle(.white)
+            }
+            statusRow(icon: "apple.logo", label: "iOS", value: AppInfo.osVersion)
+            statusRow(icon: "iphone", label: "Device", value: AppInfo.displayMachineName)
+            statusRow(
+                icon: "checkmark.seal.fill",
+                label: "Support",
+                value: appState.isSupported ? "SUPPORTED" : "UNSUPPORTED",
+                valueColor: appState.isSupported ? .white : .red,
+                iconColor: appState.isSupported ? .green : .red
+            )
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(.ultraThinMaterial)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.22), lineWidth: 1)
+        }
+    }
+
+    private func statusRow(
+        icon: String,
+        label: String,
+        value: String,
+        valueColor: Color = .white,
+        iconColor: Color = .white
+    ) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 20, weight: .semibold, design: .rounded))
+                .foregroundStyle(iconColor)
+                .frame(width: 28, alignment: .center)
+            Text(label)
+                .font(.system(.body, design: .rounded, weight: .semibold))
+                .foregroundStyle(.secondary)
+            Spacer()
+            Text(value)
+                .font(.system(.body, design: .rounded, weight: .bold))
                 .foregroundStyle(valueColor)
         }
     }
