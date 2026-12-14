@@ -79,22 +79,66 @@ struct ContentView: View {
     }
 
     private var compactLayout: some View {
-        TabView(selection: $selectedSection) {
-            ForEach(featureVisibility.visibleSections) { section in
-                sectionContent(section)
-                    .tabItem {
-                        CompactTabLabel(
-                            title: section.displayTitle(language: language),
-                            systemImage: section.systemImage
-                        )
+        GeometryReader { geo in
+            let barHeight: CGFloat = 50
+            ZStack(alignment: .bottom) {
+                // ESTRAL: smooth crossfade + gentle scale between pages.
+                // All pages stay mounted so their state (scroll, search,
+                // tabs) is kept when switching back and forth.
+                ZStack {
+                    ForEach(featureVisibility.visibleSections) { section in
+                        sectionContent(section)
+                            .opacity(section == selectedSection ? 1 : 0)
+                            .scaleEffect(section == selectedSection ? 1 : 0.985)
+                            .animation(
+                                .easeInOut(duration: 0.24),
+                                value: selectedSection
+                            )
+                            .allowsHitTesting(section == selectedSection)
                     }
-                    .tag(section)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.bottom, barHeight + geo.safeAreaInsets.bottom)
+
+                animatedTabBar(bottomInset: geo.safeAreaInsets.bottom)
+                    .frame(height: barHeight + geo.safeAreaInsets.bottom,
+                           alignment: .top)
             }
         }
-        .toolbarBackground(AppTheme.consoleBackground.opacity(0.96), for: .tabBar)
-        .toolbarBackground(.visible, for: .tabBar)
-        .toolbarColorScheme(.dark, for: .tabBar)
-        .background(TabBarFontConfigurator())
+    }
+
+    /// ESTRAL: custom tab bar matching the native look, but animating the
+    /// selection change so the page switch feels smooth.
+    private func animatedTabBar(bottomInset: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(featureVisibility.visibleSections) { section in
+                Button {
+                    withAnimation(.easeInOut(duration: 0.24)) {
+                        selectedSection = section
+                        tabNavigation.select(section.rawValue)
+                    }
+                } label: {
+                    VStack(spacing: 2) {
+                        Image(systemName: section.systemImage)
+                            .font(.system(size: 17, weight: .medium, design: .rounded))
+                        Text(section.displayTitle(language: language))
+                            .font(.system(size: 10, weight: section == selectedSection ? .semibold : .regular, design: .rounded))
+                    }
+                    .foregroundStyle(section == selectedSection ? .white : .gray)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(section.displayTitle(language: language))
+            }
+        }
+        .padding(.top, 6)
+        .padding(.bottom, bottomInset)
+        .frame(maxWidth: .infinity, alignment: .top)
+        .background(AppTheme.consoleBackground.opacity(0.96))
+        .overlay(alignment: .top) {
+            Divider().opacity(0.15)
+        }
     }
 
     private var regularLayout: some View {
@@ -128,6 +172,7 @@ struct ContentView: View {
         } detail: {
             sectionContent(selectedVisibleSection)
                 .id(selectedVisibleSection.rawValue)
+                .transition(.opacity.combined(with: .scale(scale: 0.98)))
         }
         .navigationSplitViewStyle(.balanced)
     }
@@ -222,14 +267,18 @@ struct ContentView: View {
     /// a tab that was no longer visible.
     private func reconcileVisibleSelection() {
         tabNavigation.reconcileSelection(with: featureVisibility)
-        selectedSection = selectedVisibleSection
+        withAnimation(.easeInOut(duration: 0.24)) {
+            selectedSection = selectedVisibleSection
+        }
     }
 
     /// ESTRAL: Settings is a real tab, like AIM / HOLOGRAM. Every
     /// "Settings" button in the app switches to it instead of presenting a
     /// modal sheet, so navigation behaves consistently everywhere.
     private func openSettings() {
-        selectedSection = .settings
+        withAnimation(.easeInOut(duration: 0.24)) {
+            selectedSection = .settings
+        }
     }
 
     private func openLogs() {
