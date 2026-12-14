@@ -4,50 +4,6 @@ import UniformTypeIdentifiers
 import Combine
 import AVFoundation
 
-/// Renders AIM / HOLOGRAM / SKIN / MISC in the bold display style used by
-/// the owner (𝗔𝗜𝗠) without shipping a separate custom font.
-private func displayBold(_ text: String) -> String {
-    String(text.unicodeScalars.map { scalar in
-        let v = scalar.value
-        if v >= 65 && v <= 90 {
-            return Character(UnicodeScalar(0x1D5D4 + Int(v - 65))!)
-        }
-        if v >= 97 && v <= 122 {
-            return Character(UnicodeScalar(0x1D5EE + Int(v - 97))!)
-        }
-        if v >= 48 && v <= 57 {
-            return Character(UnicodeScalar(0x1D7EC + Int(v - 48))!)
-        }
-        return Character(scalar)
-    })
-}
-
-/// Thin outlined text (like the reference screenshot) using NSAttributedString.
-private struct OutlinedText: UIViewRepresentable {
-    let text: String
-    var size: CGFloat = 12
-    var stroke: CGFloat = 0.9
-    var color: UIColor = .white
-
-    func makeUIView(context: Context) -> UILabel {
-        let label = UILabel()
-        label.numberOfLines = 1
-        label.backgroundColor = .clear
-        return label
-    }
-
-    func updateUIView(_ label: UILabel, context: Context) {
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: size, weight: .bold),
-            .strokeColor: color,
-            .strokeWidth: stroke,
-            .foregroundColor: UIColor.clear,
-            .kern: 1.6,
-        ]
-        label.attributedText = NSAttributedString(string: text, attributes: attributes)
-    }
-}
-
 /// ESTRAL: sound URL from embedded media (no separate bundle files).
 private func appSoundURL(_ name: String) -> URL? {
     switch name {
@@ -155,9 +111,6 @@ struct PatchProjectsView: View {
     /// ESTRAL: when set, the list only shows .3105 packages whose file name
     /// contains this token (the AIM / HOLOGRAM P / SKIN category tabs).
     let categoryFilter: String?
-    /// Navigation title for a category tab (literal label); nil keeps
-    /// the localized "Installed" title.
-    let categoryTitle: String?
 
     private var filteredItems: [PatchLibraryItem] {
         let base: [PatchLibraryItem]
@@ -248,12 +201,10 @@ struct PatchProjectsView: View {
 
     init(
         categoryFilter: String? = nil,
-        categoryTitle: String? = nil,
         onOpenSettings: @escaping () -> Void = {},
         onOpenLogs: @escaping () -> Void = {}
     ) {
         self.categoryFilter = categoryFilter
-        self.categoryTitle = categoryTitle
         self.onOpenSettings = onOpenSettings
         self.onOpenLogs = onOpenLogs
 #if targetEnvironment(simulator)
@@ -277,12 +228,6 @@ struct PatchProjectsView: View {
                     Divider()
                 }
                 List {
-                    if categoryFilter != nil {
-                        categoryHeaderCard
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets(top: 6, leading: 18, bottom: 2, trailing: 18))
-                    }
                     if InstalledScreenLayout.showsGameVariantSelector && categoryFilter != nil {
                         gameVariantSelector
                             .listRowSeparator(.hidden)
@@ -547,53 +492,6 @@ struct PatchProjectsView: View {
                 .strokeBorder(AppTheme.cardBorder, lineWidth: 1)
         }
         .padding(.vertical, 4)
-    }
-
-    /// ESTRAL: category header card shown at the top of the AIM /
-    /// HOLOGRAM / SKIN tabs - icon tile, bold title, subtitle.
-    private var categoryHeaderCard: some View {
-        let title = (categoryTitle ?? "AIM").uppercased()
-        return HStack(spacing: 14) {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.black)
-                .frame(width: 56, height: 56)
-                .overlay {
-                    Image(systemName: categoryHeaderSymbol)
-                        .font(.system(size: 24, weight: .medium))
-                        .foregroundStyle(.white)
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
-                }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(displayBold(title))
-                    .font(.system(size: 30, weight: .heavy))
-                    .foregroundStyle(.white)
-                    .tracking(1)
-                OutlinedText(text: "ONLINE \(title) PATCHES")
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(AppTheme.consoleBackground)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-        }
-        .padding(.vertical, 4)
-    }
-
-    private var categoryHeaderSymbol: String {
-        switch (categoryFilter ?? "").lowercased() {
-        case "hologram": return "cube.transparent.fill"
-        case "skin": return "tshirt.fill"
-        default: return "scope"
-        }
     }
 
     private func variantButton(title: String, subtitle: String, value: Int) -> some View {

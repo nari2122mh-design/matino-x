@@ -151,7 +151,6 @@ struct ContentView: View {
             // read-only list (no apply/run control is added).
             PatchProjectsView(
                 categoryFilter: section.packageFilterToken,
-                categoryTitle: section.categoryTabTitle,
                 onOpenSettings: openSettings,
                 onOpenLogs: openLogs
             )
