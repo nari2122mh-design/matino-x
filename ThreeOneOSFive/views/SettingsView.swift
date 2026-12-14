@@ -75,16 +75,14 @@ struct SettingsView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
                         infoRow(
-                            language.text("settings.current_version"),
-                            language.text(appState.isSupported ? "settings.supported" : "settings.unsupported"),
+                            "IOS VERSION",
+                            appState.isSupported ? "SUPPORTED" : "UNSUPPORTED",
                             valueColor: appState.isSupported ? .green : .red
                         )
-                        infoRow("iOS 17", ExploitSupportPolicy.verifiedIOS17Range)
-                        infoRow("iOS 18", ExploitSupportPolicy.verifiedIOS18Range)
-                        infoRow("iOS 26", ExploitSupportPolicy.verifiedIOS26BadQueryRange)
-                        infoRow("iOS 26.7", ExploitSupportPolicy.verifiedIOS26WorseQueryRange)
-                        infoRow("iOS 27", ExploitSupportPolicy.verifiedIOS27Range)
-                        infoRow("iOS 27", ExploitSupportPolicy.verifiedIOS27Range)
+                        infoRow("IOS 17", "17.0 - 17.7.X")
+                        infoRow("IOS 18", "18.0 - 18.7.1")
+                        infoRow("IOS 26", "26.0 - 26.7.2")
+                        infoRow("IOS 27", "27.0 - 27.2.1")
                     }
                     .padding(14)
                     .background(
