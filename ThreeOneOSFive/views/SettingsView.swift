@@ -142,22 +142,12 @@ struct SettingsView: View {
                     }
                 }
 
-                // ESTRAL: exit/deactivate button - removes the stored license key.
+                // ESTRAL: exit/deactivate card - removes the stored license key.
                 Section {
-                    Button(role: .destructive) {
-                        license.deactivate()
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "rectangle.portrait.and.arrow.right")
-                                .font(.system(size: 18, weight: .semibold, design: .rounded))
-                            Text("EXIT")
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
-                            Spacer()
-                        }
-                    }
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                    exitKeyCard
                 }
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
             }
             .listStyle(.plain)
             .scrollIndicators(.hidden)
@@ -240,6 +230,47 @@ struct SettingsView: View {
         )
         .overlay {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+        }
+    }
+
+    /// ESTRAL: EXIT KEY card - key icon, label and a red capsule button.
+    private var exitKeyCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                Image(systemName: "key.fill")
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                Text("EXIT KEY")
+                    .font(.system(.body, design: .rounded, weight: .heavy))
+                    .tracking(0.8)
+                    .foregroundStyle(.white)
+            }
+            Button {
+                license.deactivate()
+            } label: {
+                Text("EXIT KEY")
+                    .font(.system(.body, design: .rounded, weight: .bold))
+                    .tracking(0.5)
+                    .foregroundStyle(.red)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .background(Color.red.opacity(0.14), in: Capsule(style: .continuous))
+                    .overlay {
+                        Capsule(style: .continuous)
+                            .strokeBorder(Color.red.opacity(0.22), lineWidth: 1)
+                    }
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Color.white.opacity(0.06))
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
         }
     }
