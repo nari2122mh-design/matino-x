@@ -21,6 +21,7 @@ struct SettingsView: View {
     @State private var deviceCardExpanded = true
     @State private var licenseCardExpanded = true
     @State private var iosVersionCardExpanded = true
+    @State private var exitKeyCardExpanded = true
 
     var body: some View {
         NavigationStack {
@@ -173,6 +174,7 @@ struct SettingsView: View {
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: deviceCardExpanded)
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: licenseCardExpanded)
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: iosVersionCardExpanded)
+            .animation(.spring(response: 0.38, dampingFraction: 0.86), value: exitKeyCardExpanded)
             .tint(AppTheme.accent)
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -280,7 +282,12 @@ struct SettingsView: View {
                     .font(.system(.body, design: .rounded, weight: .heavy))
                     .tracking(0.8)
                     .foregroundStyle(.white)
+                Spacer()
+                collapseChevron(isExpanded: exitKeyCardExpanded) {
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) { exitKeyCardExpanded.toggle() }
+                }
             }
+            if exitKeyCardExpanded {
             Button {
                 license.deactivate()
             } label: {
@@ -297,6 +304,8 @@ struct SettingsView: View {
                     }
             }
             .buttonStyle(.plain)
+                .transition(.opacity)
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -308,6 +317,7 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
         }
+        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: exitKeyCardExpanded)
     }
 
     /// ESTRAL: transparent LICENSE STATUS card - time left, validity
