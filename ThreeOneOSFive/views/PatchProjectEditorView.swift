@@ -63,6 +63,7 @@ struct PatchProjectEditorView: View {
                                     .font(.system(.caption, design: .rounded).monospaced())
                                     .foregroundStyle(.secondary)
                             }
+                            .font(.system(.body, design: .rounded))
                         } else {
                             TextField("com.example.app", text: $bundleID)
                                 .textInputAutocapitalization(.never)
@@ -108,6 +109,7 @@ struct PatchProjectEditorView: View {
                                 Text("\(directories.count)")
                                     .foregroundStyle(.secondary)
                             }
+                            .font(.system(.body, design: .rounded))
                         }
                     } header: {
                         Text(language.text("patch.captured_content"))
@@ -361,6 +363,7 @@ struct PatchRuleEditorView: View {
                                 countStyle: .file
                             )
                         )
+                        .font(.system(.body, design: .rounded))
                     }
                 }
 

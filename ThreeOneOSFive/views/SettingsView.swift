@@ -106,8 +106,20 @@ struct SettingsView: View {
 
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
-                        LabeledContent("IPHONE MODEL", value: AppInfo.displayMachineName)
-                        LabeledContent("IOS", value: AppInfo.osVersion)
+                        HStack {
+                            Text("IPHONE MODEL")
+                            Spacer()
+                            Text(AppInfo.displayMachineName)
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.system(.body, design: .rounded))
+                        HStack {
+                            Text("IOS")
+                            Spacer()
+                            Text(AppInfo.osVersion)
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.system(.body, design: .rounded))
                     }
                     .padding(14)
                     .background(
@@ -125,9 +137,21 @@ struct SettingsView: View {
                 // ESTRAL: license remaining time card.
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
-                        LabeledContent("LICENSE TIME", value: license.remainingTimeText)
+                        HStack {
+                            Text("LICENSE TIME")
+                            Spacer()
+                            Text(license.remainingTimeText)
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.system(.body, design: .rounded))
                         if let duration = license.licenseDuration {
-                            LabeledContent("DURATION", value: duration)
+                            HStack {
+                                Text("DURATION")
+                                Spacer()
+                                Text(duration)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .font(.system(.body, design: .rounded))
                         }
                     }
                     .padding(14)
@@ -151,12 +175,49 @@ struct SettingsView: View {
                             Text(language.text(appState.isSupported ? "settings.supported" : "settings.unsupported"))
                             .foregroundStyle(appState.isSupported ? Color.green : Color.red)
                         }
-                        LabeledContent("iOS 17", value: ExploitSupportPolicy.verifiedIOS17Range)
-                        LabeledContent("iOS 18", value: ExploitSupportPolicy.verifiedIOS18Range)
-                        LabeledContent("iOS 26", value: ExploitSupportPolicy.verifiedIOS26BadQueryRange)
-                LabeledContent("iOS 26.7", value: ExploitSupportPolicy.verifiedIOS26WorseQueryRange)
-                LabeledContent("iOS 27", value: ExploitSupportPolicy.verifiedIOS27Range)
-                LabeledContent("iOS 27", value: ExploitSupportPolicy.verifiedIOS27Range)
+                        .font(.system(.body, design: .rounded))
+                        HStack {
+                            Text("iOS 17")
+                            Spacer()
+                            Text(ExploitSupportPolicy.verifiedIOS17Range)
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.system(.body, design: .rounded))
+                        HStack {
+                            Text("iOS 18")
+                            Spacer()
+                            Text(ExploitSupportPolicy.verifiedIOS18Range)
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.system(.body, design: .rounded))
+                        HStack {
+                            Text("iOS 26")
+                            Spacer()
+                            Text(ExploitSupportPolicy.verifiedIOS26BadQueryRange)
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.system(.body, design: .rounded))
+                        HStack {
+                            Text("iOS 26.7")
+                            Spacer()
+                            Text(ExploitSupportPolicy.verifiedIOS26WorseQueryRange)
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.system(.body, design: .rounded))
+                        HStack {
+                            Text("iOS 27")
+                            Spacer()
+                            Text(ExploitSupportPolicy.verifiedIOS27Range)
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.system(.body, design: .rounded))
+                        HStack {
+                            Text("iOS 27")
+                            Spacer()
+                            Text(ExploitSupportPolicy.verifiedIOS27Range)
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.system(.body, design: .rounded))
                     }
                     .padding(14)
                     .background(

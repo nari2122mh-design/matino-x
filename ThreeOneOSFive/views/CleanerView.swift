@@ -105,10 +105,12 @@ struct CleanerView: View {
                 Text(sizeText(totalAvailableBytes))
                     .monospacedDigit()
             }
+            .font(.system(.body, design: .rounded))
             LabeledContent(language.text("cleaner.selected")) {
                 Text(language.text("cleaner.selected_summary", Int64(selectedBundleIDs.count), sizeText(selectedBytes)))
                     .monospacedDigit()
             }
+            .font(.system(.body, design: .rounded))
             cleanAction
         } header: {
             Label(language.text("cleaner.limited_mode"), systemImage: "checkmark.shield")

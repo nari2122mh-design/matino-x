@@ -686,6 +686,7 @@ struct WallpaperResetSettingsView: View {
                         Text("\(report.customDescriptorCount)")
                             .monospacedDigit()
                     }
+                    .font(.system(.body, design: .rounded))
                 } else if !isBusy {
                     Label(
                         language.text("wallpaper.error.access"),

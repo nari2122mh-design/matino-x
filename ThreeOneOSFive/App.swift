@@ -22,8 +22,38 @@ struct ThreeOneOSFiveApp: App {
 
     init() {
         setupLogCapture()
+        Self.setupRoundedBarFonts()
         log("app: ESTRAL launching — iOS \(AppInfo.osVersion) (\(AppInfo.osBuild)) \(AppInfo.machineName)")
         SandboxAccess.prepare()
+    }
+
+    /// ESTRAL: UIKit bars (tab bar, navigation bar) do not inherit the
+    /// SwiftUI rounded font, so set their title fonts explicitly.
+    /// Falls back to a system font if a rounded PostScript name is absent.
+    private static func setupRoundedBarFonts() {
+        func rounded(_ name: String, weight: UIFont.Weight, size: CGFloat) -> UIFont {
+            UIFont(name: name, size: size)
+                ?? UIFont.systemFont(ofSize: size, weight: weight)
+        }
+
+        let tabFont = rounded("SFProRounded-Semibold", weight: .semibold, size: 10.5)
+        let appearance = UITabBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.font: tabFont]
+        appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.font: tabFont]
+        appearance.inlineLayoutAppearance.normal.titleTextAttributes = [.font: tabFont]
+        appearance.inlineLayoutAppearance.selected.titleTextAttributes = [.font: tabFont]
+        appearance.sideBarLayoutAppearance.normal.titleTextAttributes = [.font: tabFont]
+        appearance.sideBarLayoutAppearance.selected.titleTextAttributes = [.font: tabFont]
+        UITabBar.appearance().standardAppearance = appearance
+        UITabBar.appearance().scrollEdgeAppearance = appearance
+
+        UINavigationBar.appearance().titleTextAttributes = [
+            .font: rounded("SFProRounded-Semibold", weight: .semibold, size: 17)
+        ]
+        UINavigationBar.appearance().largeTitleTextAttributes = [
+            .font: rounded("SFProRounded-Bold", weight: .bold, size: 34)
+        ]
     }
 
     private var language: AppLanguage {

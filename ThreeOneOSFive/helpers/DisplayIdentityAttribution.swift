@@ -141,6 +141,7 @@ struct DisplayAttributionSheet: View {
                                 .multilineTextAlignment(.trailing)
                                 .textSelection(.enabled)
                         }
+                        .font(.system(.body, design: .rounded))
 
                         Link(destination: url) {
                             Label(language.text("attribution.open"), systemImage: "arrow.up.right.square")

@@ -1286,9 +1286,11 @@ private struct PatchProjectDetailView: View {
                         LabeledContent(language.text("patch.files")) {
                             Text("\(project.rules.count)")
                         }
+                        .font(.system(.body, design: .rounded))
                         LabeledContent(language.text("patch.folders")) {
                             Text("\(project.directories.count)")
                         }
+                        .font(.system(.body, design: .rounded))
                         if let workspaceURL = item.workspaceURL {
                             NavigationLink {
                                 FileBrowserView(
