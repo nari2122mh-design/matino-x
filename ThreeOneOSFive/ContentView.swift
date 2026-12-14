@@ -146,7 +146,7 @@ struct ContentView: View {
                 onOpenSettings: openSettings,
                 onOpenLogs: openLogs
             )
-        case .installed, .aim, .hologram, .skin, .misc:
+        case .installed, .aim, .hologram, .skin:
             // ESTRAL: the three category tabs reuse Installed as a filtered,
             // read-only list (no apply/run control is added).
             PatchProjectsView(
@@ -158,8 +158,6 @@ struct ContentView: View {
         case .settings:
             // ESTRAL: Settings is now a real tab like AIM/HOLOGRAM/SKIN.
             SettingsView()
-        case .more:
-            MoreView()
         case .files:
             AppDataBrowserView(
                 tabSession: filesTabSession,
@@ -266,8 +264,6 @@ private extension AppSection {
         case .aim: return "tab.aim"
         case .hologram: return "tab.hologram"
         case .skin: return "tab.skin"
-        case .misc: return "MISC"
-        case .more: return "MORE"
         case .settings: return "settings.title"
         }
     }
@@ -289,8 +285,6 @@ private extension AppSection {
         case .aim: return "scope"
         case .hologram: return "cube.transparent.fill"
         case .skin: return "tshirt.fill"
-        case .misc: return "square.grid.2x2.fill"
-        case .more: return "ellipsis.circle.fill"
         case .settings: return "gearshape.fill"
         }
     }
