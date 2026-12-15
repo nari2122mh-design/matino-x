@@ -67,8 +67,6 @@ struct PatchProjectsView: View {
     @State private var showImporter = false
     @State private var showWallpaperImporter = false
     @State private var showCleaner = false
-    /// ESTRAL: the green bell at the top right opens the notes page.
-    @State private var showNotes = false
     @State private var searchText = ""
     /// ESTRAL: read-only display filter shown in the category tabs.
     /// 0 = "For You" (curated, non-MAX), 1 = "All Packages" (everything).
@@ -85,27 +83,9 @@ struct PatchProjectsView: View {
     @State private var injectAudioPlayer: AVAudioPlayer?
     /// ESTRAL: error surfaced when an inline INJECT/INJECTED fails.
     @State private var injectFeedback: InjectFeedback?
-    /// Result card shown in the top area after an inject / restore finishes.
-    @State private var injectStatus: InjectStatus?
     /// Shared namespace so the selected segment slides smoothly.
     @Namespace private var variantNamespace
 
-    private enum InjectStatus: Equatable {
-        case applied
-        case restored
-        var text: String {
-            switch self {
-            case .applied: return "DONE INJECT"
-            case .restored: return "DONE INJECTD"
-            }
-        }
-        var color: Color {
-            switch self {
-            case .applied: return .green
-            case .restored: return .red
-            }
-        }
-    }
     @State private var showSimulatedWallpaperDetail = false
     @State private var simulatedWallpaperDetailGate = OneShotPresentationGate()
     let onOpenSettings: () -> Void
@@ -329,24 +309,6 @@ struct PatchProjectsView: View {
             }
             .navigationTitle(categoryFilter == nil ? language.text("tab.installed") : "")
             .navigationBarTitleDisplayMode(.inline)
-            // ESTRAL: green bell, top right — opens the notes written from
-            // the secure console (BundledFiles/windows.json).
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    HStack(spacing: 8) {
-                        // ESTRAL: result slides in from the bell side.
-                        if let status = injectStatus {
-                            injectStatusPill(status)
-                                .transition(.move(edge: .trailing).combined(with: .opacity))
-                        }
-                        notesBellButton
-                    }
-                    .animation(.easeInOut(duration: 0.28), value: injectStatus)
-                }
-            }
-            .sheet(isPresented: $showNotes) {
-                MatinoNotesView()
-            }
             .sheet(isPresented: $showImporter) {
                 FileDocumentPicker(
                     allowedContentTypes: PatchPackagePickerPolicy.allowedContentTypes,
@@ -567,34 +529,6 @@ struct PatchProjectsView: View {
         .accessibilityLabel(language.text("accessibility.open_settings"))
     }
 
-    /// ESTRAL: white bell on a black circle in the navigation bar (top right).
-    private var notesBellButton: some View {
-        Button {
-            showNotes = true
-        } label: {
-            Image(systemName: "bell.fill")
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundStyle(Color.white)
-                .frame(width: 32, height: 32)
-                .background(Color.black, in: Circle())
-                .overlay {
-                    Circle()
-                        .strokeBorder(Color.white.opacity(0.75), lineWidth: 1)
-                }
-                .overlay(alignment: .topTrailing) {
-                    Circle()
-                        .fill(Color.white)
-                        .frame(width: 8, height: 8)
-                        .overlay {
-                            Circle().strokeBorder(Color.black, lineWidth: 1.5)
-                        }
-                        .offset(x: 1, y: 1)
-                }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Notes from the site")
-    }
-
     private func consumeExternalImport() {
         guard let request = draftCoordinator.importRequest else { return }
         draftCoordinator.clearImport()
@@ -804,7 +738,6 @@ struct PatchProjectsView: View {
                         injectingItemID = nil
                         withAnimation(.easeInOut(duration: 0.28)) {
                             store.reload()
-                            injectStatus = .applied
                         }
                         Self.buzz(.medium)
                     }
@@ -874,7 +807,6 @@ struct PatchProjectsView: View {
                         injectingItemID = nil
                         withAnimation(.easeInOut(duration: 0.28)) {
                             store.reload()
-                            injectStatus = .restored
                         }
                         Self.buzz(.light)
                     }
@@ -896,30 +828,6 @@ struct PatchProjectsView: View {
                 )
             }
         }
-    }
-
-    /// ESTRAL: a small transparent capsule beside the bell. It slides in
-    /// from the bell side and disappears by itself after 3 seconds.
-    private func injectStatusPill(_ status: InjectStatus) -> some View {
-        Text(status.text)
-            .font(.system(size: 12, weight: .heavy, design: .rounded))
-            .foregroundStyle(status.color)
-            .padding(.horizontal, 11)
-            .frame(height: 28)
-            .fixedSize()
-            .overlay {
-                Capsule(style: .continuous)
-                    .strokeBorder(status.color.opacity(0.85), lineWidth: 1.2)
-            }
-            .task(id: status) {
-                try? await Task.sleep(nanoseconds: 3_000_000_000)
-                await MainActor.run {
-                    withAnimation(.easeInOut(duration: 0.35)) {
-                        if injectStatus == status { injectStatus = nil }
-                    }
-                }
-            }
-            .accessibilityLabel(status.text)
     }
 
     private var emptyState: some View {
