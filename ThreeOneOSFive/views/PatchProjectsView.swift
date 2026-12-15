@@ -209,17 +209,22 @@ struct PatchProjectsView: View {
                     )
                     Divider()
                 }
-                // ESTRAL: white circle placeholder, top-left above the
-                // FREE FIRE selector. A real picture goes inside later.
-                HStack {
-                    Circle()
-                        .fill(Color.white)
-                        .frame(width: 80, height: 80)
-                    Spacer()
-                }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 6)
                 List {
+                    // ESTRAL: white circle placeholder, top-left above the
+                    // FREE FIRE selector. It is the first list row so it
+                    // scrolls away with the content. A real picture goes
+                    // inside later.
+                    HStack {
+                        Circle()
+                            .fill(Color.white)
+                            .frame(width: 80, height: 80)
+                        Spacer()
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 6)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                     if InstalledScreenLayout.showsGameVariantSelector && categoryFilter != nil {
                         gameVariantSelector
                             .listRowSeparator(.hidden)
