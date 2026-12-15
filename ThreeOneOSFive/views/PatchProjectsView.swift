@@ -748,7 +748,7 @@ struct PatchProjectsView: View {
                 inject(item)
             }
         } label: {
-            Text(isBusy ? "···" : receipt != nil ? "INJECTED" : "INJECT")
+            Text(isBusy ? "INJECTING..." : receipt != nil ? "INJECTED" : "INJECT")
                 .font(.system(size: 12, weight: .bold, design: .rounded))
                 .id(isBusy || receipt != nil)
                 .transition(.opacity.combined(with: .scale(scale: 0.92)))
