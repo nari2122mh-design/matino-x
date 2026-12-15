@@ -737,40 +737,58 @@ struct PatchProjectsView: View {
         injectingItemID = item.id
         scheduleInjectWatchdog(itemID: item.id)
         Task.detached(priority: .userInitiated) {
-            // Launch window: the store is still loading/mirroring the repo,
-            // so containers and the workspace may not be ready yet.
+            // ESTRAL: only wait for the store while THIS item is not usable
+            // yet (launch load). A background repo sync must not delay the
+            // first inject when the patch is already mirrored locally.
             var waited = 0
-            while (await MainActor.run { store.isBusy }) && waited < 100 {
+            while waited < 100 {
+                let ready = await MainActor.run {
+                    !store.isBusy
+                        || store.items.first(where: { $0.id == item.id })?.project != nil
+                }
+                if ready { break }
                 try? await Task.sleep(nanoseconds: 100_000_000)
                 waited += 1
             }
             var lastError: Error?
-            for attempt in 0..<3 {
-                if attempt > 0 {
-                    try? await Task.sleep(nanoseconds: 500_000_000)
-                }
-                // Re-read the item on the main actor: the store may have
-                // reloaded it, and its @Published state must not be read from
-                // this detached background task.
-                let fresh = await MainActor.run {
-                    store.items.first(where: { $0.id == item.id })
-                }
-                guard let fresh, let project = fresh.project else { break }
-                do {
-                    let resolved = fresh.summary.schemaVersion >= 2 && fresh.canInspectContents
-                        ? try PatchProjectLibrary.synchronizeWorkspace(item: fresh)
-                        : project
-                    _ = try DevicePatchService.apply(project: resolved)
-                    await MainActor.run {
-                        injectingItemID = nil
-                        withAnimation(.easeInOut(duration: 0.28)) {
-                            store.reload()
-                        }
-                        Self.buzz(.medium)
+            // Re-read the item on the main actor: the store may have
+            // reloaded it, and its @Published state must not be read from
+            // this detached background task.
+            let fresh = await MainActor.run {
+                store.items.first(where: { $0.id == item.id })
+            }
+            // Synchronize once (this extracts the workspace on first use);
+            // apply retries below reuse the result instead of redoing it.
+            var resolvedProject: PatchProject?
+            if let fresh, let project = fresh.project {
+                if fresh.summary.schemaVersion >= 2 && fresh.canInspectContents {
+                    do {
+                        resolvedProject = try PatchProjectLibrary.synchronizeWorkspace(item: fresh)
+                    } catch {
+                        lastError = error
                     }
-                    return
-                } catch {
-                    lastError = error
+                } else {
+                    resolvedProject = project
+                }
+            }
+            if let resolvedProject {
+                for attempt in 0..<3 {
+                    if attempt > 0 {
+                        try? await Task.sleep(nanoseconds: 500_000_000)
+                    }
+                    do {
+                        _ = try DevicePatchService.apply(project: resolvedProject)
+                        await MainActor.run {
+                            injectingItemID = nil
+                            withAnimation(.easeInOut(duration: 0.28)) {
+                                store.reload()
+                            }
+                            Self.buzz(.medium)
+                        }
+                        return
+                    } catch {
+                        lastError = error
+                    }
                 }
             }
             await MainActor.run {
@@ -814,11 +832,8 @@ struct PatchProjectsView: View {
         injectingItemID = receipt.projectID
         scheduleInjectWatchdog(itemID: receipt.projectID)
         Task.detached(priority: .userInitiated) {
-            var waited = 0
-            while (await MainActor.run { store.isBusy }) && waited < 100 {
-                try? await Task.sleep(nanoseconds: 100_000_000)
-                waited += 1
-            }
+            // ESTRAL: revert works straight from the receipt + containers,
+            // so a background store sync must not delay it.
             var lastError: Error?
             for attempt in 0..<3 {
                 if attempt > 0 {
