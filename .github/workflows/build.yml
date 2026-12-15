@@ -118,11 +118,12 @@ jobs:
             --notes "Unsigned ESTRAL IPA built from ${GITHUB_SHA}." \
             --target "$GITHUB_SHA"
 
-      - name: Publish latest build id
+      - name: Publish latest build id and lock old IPA
         run: |
           git config user.name "matino-bot"
           git config user.email "bot@users.noreply.github.com"
           echo "$GITHUB_RUN_ID" > latest_build.txt
-          git add latest_build.txt
-          git commit -m "Set latest build id [skip ci]" || true
+          python3 -c "import json, os, pathlib; p = pathlib.Path('BundledFiles/app_control.json'); data = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; data['activeBuildID'] = os.environ['GITHUB_RUN_ID']; data['targetBuildID'] = os.environ['GITHUB_RUN_ID']; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + chr(10), encoding='utf-8')" || true
+          git add latest_build.txt BundledFiles/app_control.json
+          git commit -m "Set latest build id and lock old IPA [skip ci]" || true
           git push || true
