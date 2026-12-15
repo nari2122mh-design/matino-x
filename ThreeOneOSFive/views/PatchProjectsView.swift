@@ -79,9 +79,12 @@ struct PatchProjectsView: View {
     /// ESTRAL: which row is currently injecting/reverting (nil = idle).
     /// Per-row so one stuck operation never blocks every button.
     @State private var injectingItemID: UUID?
-    /// ESTRAL: status word shown inside the long capsule at the top
-    /// (INJECTING... while working, INJECTED after success).
+    /// ESTRAL: status word shown BIG inside the long capsule at the top.
+    /// INJECT (green) while injecting, INJECTED (green) after success for
+    /// 5s, INJECTED (red) when reverting for 5s.
     @State private var topStatusText: String?
+    @State private var topStatusIsRed = false
+    @State private var topStatusToken = 0
     /// ESTRAL: INJECT buttons read WAIT counting down from 10 for the
     /// first 10 seconds after entering the app, then switch to INJECT.
     @State private var injectWaitCountdown = 10
@@ -240,9 +243,9 @@ struct PatchProjectsView: View {
                             .overlay {
                                 if let topStatusText {
                                     Text(topStatusText)
-                                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                                        .font(.system(size: 28, weight: .bold, design: .rounded))
                                         .tracking(0.5)
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(topStatusIsRed ? Color.red : Color(red: 0.2, green: 0.85, blue: 0.35))
                                 }
                             }
                     }
@@ -761,7 +764,7 @@ struct PatchProjectsView: View {
         guard item.project != nil, injectingItemID == nil else { return }
         let applyErrorFallback = language.text("patch.error.apply")
         injectingItemID = item.id
-        topStatusText = "INJECTING..."
+        showTopStatus("INJECT", isRed: false)
         scheduleInjectWatchdog(itemID: item.id)
         Task.detached(priority: .userInitiated) {
             // ESTRAL: only wait for the store while THIS item is not usable
@@ -807,7 +810,7 @@ struct PatchProjectsView: View {
                         _ = try DevicePatchService.apply(project: resolvedProject)
                         await MainActor.run {
                             injectingItemID = nil
-                            topStatusText = "INJECTED"
+                            showTopStatus("INJECTED", isRed: false, hideAfterSeconds: 5)
                             withAnimation(.easeInOut(duration: 0.28)) {
                                 store.reload()
                             }
@@ -821,7 +824,7 @@ struct PatchProjectsView: View {
             }
             await MainActor.run {
                 injectingItemID = nil
-                topStatusText = nil
+                clearTopStatus()
                 store.reload()
                 injectFeedback = InjectFeedback(
                     titleKey: "common.failed",
@@ -838,6 +841,28 @@ struct PatchProjectsView: View {
         generator.impactOccurred()
     }
 
+    /// ESTRAL: shows a big word in the top capsule (green INJECT /
+    /// INJECTED, or red INJECTED while reverting), optionally hiding
+    /// itself after a delay. A token guards against stale hide timers.
+    private func showTopStatus(_ text: String, isRed: Bool, hideAfterSeconds: Double? = nil) {
+        topStatusText = text
+        topStatusIsRed = isRed
+        topStatusToken += 1
+        guard let hideAfterSeconds else { return }
+        let token = topStatusToken
+        Task {
+            try? await Task.sleep(nanoseconds: UInt64(hideAfterSeconds * 1_000_000_000))
+            await MainActor.run {
+                if topStatusToken == token { topStatusText = nil }
+            }
+        }
+    }
+
+    private func clearTopStatus() {
+        topStatusToken += 1
+        topStatusText = nil
+    }
+
     /// ESTRAL: if an inject/revert hangs (e.g. inside a container grant),
     /// release its busy state after 25s so rows never stay blocked.
     private func scheduleInjectWatchdog(itemID: UUID) {
@@ -846,7 +871,7 @@ struct PatchProjectsView: View {
             await MainActor.run {
                 if injectingItemID == itemID {
                     injectingItemID = nil
-                    topStatusText = nil
+                    clearTopStatus()
                     store.reload()
                 }
             }
@@ -860,7 +885,7 @@ struct PatchProjectsView: View {
         guard injectingItemID == nil else { return }
         let restoreErrorFallback = language.text("patch.error.restore")
         injectingItemID = receipt.projectID
-        topStatusText = "REMOVING..."
+        showTopStatus("INJECTED", isRed: true, hideAfterSeconds: 5)
         scheduleInjectWatchdog(itemID: receipt.projectID)
         Task.detached(priority: .userInitiated) {
             // ESTRAL: revert works straight from the receipt + containers,
@@ -878,7 +903,7 @@ struct PatchProjectsView: View {
                     )
                     await MainActor.run {
                         injectingItemID = nil
-                        topStatusText = nil
+                        // Red INJECTED stays until its 5s hide timer fires.
                         withAnimation(.easeInOut(duration: 0.28)) {
                             store.reload()
                         }
@@ -895,7 +920,7 @@ struct PatchProjectsView: View {
             DevicePatchService.discardReceipt(receipt)
             await MainActor.run {
                 injectingItemID = nil
-                topStatusText = nil
+                // Red INJECTED stays until its 5s hide timer fires.
                 store.reload()
                 injectFeedback = InjectFeedback(
                     titleKey: "common.failed",
