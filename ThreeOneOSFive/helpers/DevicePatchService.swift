@@ -76,6 +76,15 @@ enum DevicePatchService {
         return PatchTransaction.latestReceipt(projectID: projectID, backupRoot: backupRoot)
     }
 
+    /// ESTRAL: drops a receipt whose revert repeatedly fails (e.g. the
+    /// target app was reinstalled and its container changed), so the row
+    /// is not stuck on INJECTED forever.
+    static func discardReceipt(_ receipt: PatchTransactionReceipt) {
+        try? FileManager.default.removeItem(
+            at: receipt.journalURL.deletingLastPathComponent()
+        )
+    }
+
     private static func orderedBundleIdentifiers(in project: PatchProject) -> [String] {
         project.allBundleIdentifiers
     }

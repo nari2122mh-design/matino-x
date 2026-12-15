@@ -78,7 +78,9 @@ struct PatchProjectsView: View {
     @State private var wallpaperPendingDeletion: WallpaperStagedPackage?
     @State private var isImportingWallpapers = false
     /// ESTRAL: true while an inline INJECT from the list is running.
-    @State private var isInjecting = false
+    /// ESTRAL: which row is currently injecting/reverting (nil = idle).
+    /// Per-row so one stuck operation never blocks every button.
+    @State private var injectingItemID: UUID?
     /// ESTRAL: keeps the confirmation sound alive while it plays.
     @State private var injectAudioPlayer: AVAudioPlayer?
     /// ESTRAL: error surfaced when an inline INJECT/INJECTED fails.
@@ -737,17 +739,18 @@ struct PatchProjectsView: View {
     /// back to the original files once a receipt exists.
     private func injectButton(for item: PatchLibraryItem) -> some View {
         let receipt = DevicePatchService.latestReceipt(projectID: item.id)
+        let isBusy = injectingItemID == item.id
         return Button {
-            guard !isInjecting else { return }
+            guard injectingItemID == nil else { return }
             if let receipt {
                 revert(receipt)
             } else {
                 inject(item)
             }
         } label: {
-            Text(receipt != nil ? "INJECTED" : "INJECT")
+            Text(isBusy ? "···" : receipt != nil ? "INJECTED" : "INJECT")
                 .font(.system(size: 12, weight: .bold, design: .rounded))
-                .id(receipt != nil)
+                .id(isBusy || receipt != nil)
                 .transition(.opacity.combined(with: .scale(scale: 0.92)))
                 .animation(.spring(response: 0.35, dampingFraction: 0.8), value: receipt != nil)
             .foregroundStyle(.white)
@@ -760,7 +763,7 @@ struct PatchProjectsView: View {
                 }
         }
         .buttonStyle(.plain)
-        .disabled(isInjecting)
+        .disabled(isBusy)
         .accessibilityLabel(receipt != nil ? "INJECTED" : "INJECT")
     }
 
@@ -768,9 +771,10 @@ struct PatchProjectsView: View {
     /// Waits for the launch-time load/repository sync to settle, retries a
     /// transient failure, and surfaces an error instead of failing silently.
     private func inject(_ item: PatchLibraryItem) {
-        guard item.project != nil, !isInjecting else { return }
+        guard item.project != nil, injectingItemID == nil else { return }
         let applyErrorFallback = language.text("patch.error.apply")
-        isInjecting = true
+        injectingItemID = item.id
+        scheduleInjectWatchdog(itemID: item.id)
         Task.detached(priority: .userInitiated) {
             // Launch window: the store is still loading/mirroring the repo,
             // so containers and the workspace may not be ready yet.
@@ -797,7 +801,7 @@ struct PatchProjectsView: View {
                         : project
                     _ = try DevicePatchService.apply(project: resolved)
                     await MainActor.run {
-                        isInjecting = false
+                        injectingItemID = nil
                         withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
                             store.reload()
                             injectStatus = .applied
@@ -810,7 +814,7 @@ struct PatchProjectsView: View {
                 }
             }
             await MainActor.run {
-                isInjecting = false
+                injectingItemID = nil
                 store.reload()
                 injectFeedback = InjectFeedback(
                     titleKey: "common.failed",
@@ -827,13 +831,28 @@ struct PatchProjectsView: View {
         generator.impactOccurred()
     }
 
+    /// ESTRAL: if an inject/revert hangs (e.g. inside a container grant),
+    /// release its busy state after 25s so rows never stay blocked.
+    private func scheduleInjectWatchdog(itemID: UUID) {
+        Task {
+            try? await Task.sleep(nanoseconds: 25_000_000_000)
+            await MainActor.run {
+                if injectingItemID == itemID {
+                    injectingItemID = nil
+                    store.reload()
+                }
+            }
+        }
+    }
+
     /// ESTRAL: INJECTED state - restores the original files for this
     /// receipt so the row falls back to the INJECT state. Waits for the
     /// launch-time load to settle and retries once, mirroring inject().
     private func revert(_ receipt: PatchTransactionReceipt) {
-        guard !isInjecting else { return }
+        guard injectingItemID == nil else { return }
         let restoreErrorFallback = language.text("patch.error.restore")
-        isInjecting = true
+        injectingItemID = receipt.projectID
+        scheduleInjectWatchdog(itemID: receipt.projectID)
         Task.detached(priority: .userInitiated) {
             var waited = 0
             while (await MainActor.run { store.isBusy }) && waited < 100 {
@@ -852,7 +871,7 @@ struct PatchProjectsView: View {
                         allowChangedTargets: !inspection.changedTargets.isEmpty
                     )
                     await MainActor.run {
-                        isInjecting = false
+                        injectingItemID = nil
                         withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
                             store.reload()
                             injectStatus = .restored
@@ -864,8 +883,12 @@ struct PatchProjectsView: View {
                     lastError = error
                 }
             }
+            // ESTRAL: revert kept failing (e.g. the target app was
+            // reinstalled and its container changed) - drop the stale
+            // receipt so this row is not stuck on INJECTED forever.
+            DevicePatchService.discardReceipt(receipt)
             await MainActor.run {
-                isInjecting = false
+                injectingItemID = nil
                 store.reload()
                 injectFeedback = InjectFeedback(
                     titleKey: "common.failed",
