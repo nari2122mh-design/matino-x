@@ -780,7 +780,7 @@ struct PatchProjectsView: View {
         guard item.project != nil, injectingItemID == nil else { return }
         let applyErrorFallback = language.text("patch.error.apply")
         injectingItemID = item.id
-        showTopStatus("INJECT", isRed: false)
+        // ESTRAL: top capsule INJECT appears only after apply succeeds (below).
         scheduleInjectWatchdog(itemID: item.id)
         Task.detached(priority: .userInitiated) {
             // ESTRAL: only wait for the store while THIS item is not usable
