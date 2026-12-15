@@ -79,9 +79,8 @@ struct PatchProjectsView: View {
     /// ESTRAL: which row is currently injecting/reverting (nil = idle).
     /// Per-row so one stuck operation never blocks every button.
     @State private var injectingItemID: UUID?
-    /// ESTRAL: status word shown BIG inside the long capsule at the top.
-    /// INJECT (green) while injecting, INJECTED (green) after success for
-    /// 5s, INJECTED (red) when reverting for 5s.
+    /// ESTRAL: status word shown BIG (SF Pro) inside the top capsule.
+    /// INJECT is green, INJECTED is red - each hides itself after 5s.
     @State private var topStatusText: String?
     @State private var topStatusIsRed = false
     @State private var topStatusToken = 0
@@ -243,7 +242,7 @@ struct PatchProjectsView: View {
                             .overlay {
                                 if let topStatusText {
                                     Text(topStatusText)
-                                        .font(.system(size: 28, weight: .bold, design: .rounded))
+                                        .font(.system(size: 34, weight: .bold))
                                         .tracking(0.5)
                                         .foregroundStyle(topStatusIsRed ? Color.red : Color(red: 0.2, green: 0.85, blue: 0.35))
                                 }
@@ -810,7 +809,7 @@ struct PatchProjectsView: View {
                         _ = try DevicePatchService.apply(project: resolvedProject)
                         await MainActor.run {
                             injectingItemID = nil
-                            showTopStatus("INJECTED", isRed: false, hideAfterSeconds: 5)
+                            showTopStatus("INJECTED", isRed: true, hideAfterSeconds: 5)
                             withAnimation(.easeInOut(duration: 0.28)) {
                                 store.reload()
                             }
