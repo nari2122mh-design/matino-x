@@ -209,6 +209,16 @@ struct PatchProjectsView: View {
                     )
                     Divider()
                 }
+                // ESTRAL: white circle placeholder, top-left above the
+                // FREE FIRE selector. A real picture goes inside later.
+                HStack {
+                    Circle()
+                        .fill(Color.white)
+                        .frame(width: 44, height: 44)
+                    Spacer()
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 6)
                 List {
                     if InstalledScreenLayout.showsGameVariantSelector && categoryFilter != nil {
                         gameVariantSelector
