@@ -57,25 +57,6 @@ private enum InstalledScreenLayout {
     static let usesReferenceListStyle = true
 }
 
-/// ESTRAL: a circle cut in half - flat edge on the left, round side on
-/// the right. Placed beside the circular picture.
-private struct HalfCircleRight: Shape {
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-            path.addArc(
-                center: CGPoint(x: rect.minX, y: rect.midY),
-                radius: rect.height / 2,
-                startAngle: Angle(degrees: -90),
-                endAngle: Angle(degrees: 90),
-                clockwise: true
-            )
-            path.closeSubpath()
-        }
-    }
-}
-
 struct PatchProjectsView: View {
     @Environment(\.appLanguage) private var language
     @Environment(\.scenePhase) private var scenePhase
@@ -239,14 +220,17 @@ struct PatchProjectsView: View {
                             .scaledToFill()
                             .frame(width: 80, height: 80)
                             .clipShape(Circle())
-                        HalfCircleRight()
+                        // ESTRAL: rectangle beside the picture - both
+                        // short edges are semicircles (corner radius =
+                        // half the height), separate from the circle.
+                        RoundedRectangle(cornerRadius: 40, style: .continuous)
                             .fill(Color.white.opacity(0.08))
-                            .frame(width: 40, height: 80)
+                            .frame(height: 80)
+                            .frame(maxWidth: .infinity)
                             .overlay {
-                                HalfCircleRight()
-                                    .stroke(Color.white.opacity(0.18), lineWidth: 1)
+                                RoundedRectangle(cornerRadius: 40, style: .continuous)
+                                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
                             }
-                        Spacer()
                     }
                     .padding(.horizontal, 18)
                     .padding(.vertical, 6)
