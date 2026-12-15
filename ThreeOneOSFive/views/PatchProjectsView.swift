@@ -809,7 +809,10 @@ struct PatchProjectsView: View {
                         _ = try DevicePatchService.apply(project: resolvedProject)
                         await MainActor.run {
                             injectingItemID = nil
-                            showTopStatus("INJECTED", isRed: true, hideAfterSeconds: 5)
+                            // ESTRAL: keep showing green INJECT for 5s after
+                            // success - INJECTED (red) only appears when the
+                            // user taps the INJECTED button itself.
+                            showTopStatus("INJECT", isRed: false, hideAfterSeconds: 5)
                             withAnimation(.easeInOut(duration: 0.28)) {
                                 store.reload()
                             }
