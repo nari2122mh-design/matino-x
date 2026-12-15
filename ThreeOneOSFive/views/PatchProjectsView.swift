@@ -214,7 +214,7 @@ struct PatchProjectsView: View {
                 HStack {
                     Circle()
                         .fill(Color.white)
-                        .frame(width: 44, height: 44)
+                        .frame(width: 60, height: 60)
                     Spacer()
                 }
                 .padding(.horizontal, 18)
