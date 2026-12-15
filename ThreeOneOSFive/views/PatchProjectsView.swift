@@ -258,12 +258,12 @@ struct PatchProjectsView: View {
                                     .font(.system(size: 34, weight: .bold))
                                     .tracking(0.5)
                                     .foregroundStyle(topStatusIsRed ? Color.red : Color(red: 0.2, green: 0.85, blue: 0.35))
-                                    .transition(.opacity.combined(with: .scale(scale: 0.94)))
+                                    .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.92)).combined(with: .offset(y: 6)), removal: .opacity.combined(with: .scale(scale: 0.96))))
                             }
                         }
                         .frame(height: 80)
                         .frame(maxWidth: .infinity)
-                        .animation(.easeInOut(duration: 0.28), value: topStatusText)
+                        .animation(.spring(response: 0.42, dampingFraction: 0.9), value: topStatusText)
                     }
                     .padding(.horizontal, 18)
                     .padding(.vertical, 6)
@@ -757,8 +757,8 @@ struct PatchProjectsView: View {
             Text(isBusy ? "INJECTING..." : showWait ? "WAIT \(injectWaitCountdown)" : receipt != nil ? "INJECTED" : "INJECT")
                 .font(.system(size: 12, weight: .bold, design: .rounded))
                 .id(isBusy || showWait || receipt != nil)
-                .transition(.opacity.combined(with: .scale(scale: 0.92)))
-                .animation(.easeInOut(duration: 0.28), value: isBusy || showWait || receipt != nil)
+                .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.9)).combined(with: .offset(y: 2)), removal: .opacity.combined(with: .scale(scale: 0.96))))
+                .animation(.spring(response: 0.38, dampingFraction: 0.9), value: isBusy || showWait || receipt != nil)
             .foregroundStyle(.white)
             .padding(.horizontal, 10)
             .frame(height: 30)
