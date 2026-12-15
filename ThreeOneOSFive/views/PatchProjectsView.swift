@@ -214,13 +214,20 @@ struct PatchProjectsView: View {
                     // FREE FIRE selector. It is the first list row so it
                     // scrolls away with the content. A real picture goes
                     // inside later.
-                    HStack {
+                    HStack(spacing: 12) {
                         Image("CirclePlaceholder")
                             .resizable()
                             .scaledToFill()
                             .frame(width: 80, height: 80)
                             .clipShape(Circle())
-                        Spacer()
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(Color.white.opacity(0.08))
+                            .frame(height: 80)
+                            .frame(maxWidth: .infinity)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                            }
                     }
                     .padding(.horizontal, 18)
                     .padding(.vertical, 6)
