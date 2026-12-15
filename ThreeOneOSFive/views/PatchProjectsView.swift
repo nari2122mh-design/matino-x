@@ -244,7 +244,7 @@ struct PatchProjectsView: View {
                             .frame(width: 40, height: 80)
                             .overlay {
                                 HalfCircleRight()
-                                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                                    .stroke(Color.white.opacity(0.18), lineWidth: 1)
                             }
                         Spacer()
                     }
