@@ -215,9 +215,11 @@ struct PatchProjectsView: View {
                     // scrolls away with the content. A real picture goes
                     // inside later.
                     HStack {
-                        Circle()
-                            .fill(Color.white)
+                        Image("CirclePlaceholder")
+                            .resizable()
+                            .scaledToFill()
                             .frame(width: 80, height: 80)
+                            .clipShape(Circle())
                         Spacer()
                     }
                     .padding(.horizontal, 18)
