@@ -79,6 +79,9 @@ struct PatchProjectsView: View {
     /// ESTRAL: which row is currently injecting/reverting (nil = idle).
     /// Per-row so one stuck operation never blocks every button.
     @State private var injectingItemID: UUID?
+    /// ESTRAL: INJECT buttons read WAIT for the first 5 seconds after
+    /// entering the app, then switch back to INJECT.
+    @State private var showInjectWait = true
     /// ESTRAL: keeps the confirmation sound alive while it plays.
     @State private var injectAudioPlayer: AVAudioPlayer?
     /// ESTRAL: error surfaced when an inline INJECT/INJECTED fails.
@@ -423,6 +426,12 @@ struct PatchProjectsView: View {
             .onAppear {
                 reloadWallpaperPackages()
                 consumeExternalImport()
+                // ESTRAL: INJECT reads WAIT for 5s after entering, then
+                // switches back to INJECT.
+                Task {
+                    try? await Task.sleep(nanoseconds: 5_000_000_000)
+                    await MainActor.run { showInjectWait = false }
+                }
 #if targetEnvironment(simulator)
                 if ProcessInfo.processInfo.arguments.contains(
                     "--simulate-wallpaper-detail"
@@ -701,19 +710,20 @@ struct PatchProjectsView: View {
     private func injectButton(for item: PatchLibraryItem) -> some View {
         let receipt = DevicePatchService.latestReceipt(projectID: item.id)
         let isBusy = injectingItemID == item.id
+        let showWait = showInjectWait && receipt == nil && !isBusy
         return Button {
-            guard injectingItemID == nil else { return }
+            guard injectingItemID == nil, !showWait else { return }
             if let receipt {
                 revert(receipt)
             } else {
                 inject(item)
             }
         } label: {
-            Text(isBusy ? "INJECTING..." : receipt != nil ? "INJECTED" : "INJECT")
+            Text(isBusy ? "INJECTING..." : showWait ? "WAIT" : receipt != nil ? "INJECTED" : "INJECT")
                 .font(.system(size: 12, weight: .bold, design: .rounded))
-                .id(isBusy || receipt != nil)
+                .id(isBusy || showWait || receipt != nil)
                 .transition(.opacity.combined(with: .scale(scale: 0.92)))
-                .animation(.easeInOut(duration: 0.28), value: isBusy || receipt != nil)
+                .animation(.easeInOut(duration: 0.28), value: isBusy || showWait || receipt != nil)
             .foregroundStyle(.white)
             .padding(.horizontal, 10)
             .frame(height: 30)
@@ -724,8 +734,8 @@ struct PatchProjectsView: View {
                 }
         }
         .buttonStyle(.plain)
-        .disabled(isBusy)
-        .accessibilityLabel(receipt != nil ? "INJECTED" : "INJECT")
+        .disabled(isBusy || showWait)
+        .accessibilityLabel(isBusy ? "INJECTING..." : showWait ? "WAIT" : receipt != nil ? "INJECTED" : "INJECT")
     }
 
     /// ESTRAL: applies the patch from the list without opening detail.
