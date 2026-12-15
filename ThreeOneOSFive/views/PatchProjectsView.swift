@@ -341,7 +341,7 @@ struct PatchProjectsView: View {
                         }
                         notesBellButton
                     }
-                    .animation(.spring(response: 0.4, dampingFraction: 0.78), value: injectStatus)
+                    .animation(.easeInOut(duration: 0.28), value: injectStatus)
                 }
             }
             .sheet(isPresented: $showNotes) {
@@ -752,7 +752,7 @@ struct PatchProjectsView: View {
                 .font(.system(size: 12, weight: .bold, design: .rounded))
                 .id(isBusy || receipt != nil)
                 .transition(.opacity.combined(with: .scale(scale: 0.92)))
-                .animation(.spring(response: 0.35, dampingFraction: 0.8), value: receipt != nil)
+                .animation(.easeInOut(duration: 0.28), value: isBusy || receipt != nil)
             .foregroundStyle(.white)
             .padding(.horizontal, 10)
             .frame(height: 30)
@@ -802,7 +802,7 @@ struct PatchProjectsView: View {
                     _ = try DevicePatchService.apply(project: resolved)
                     await MainActor.run {
                         injectingItemID = nil
-                        withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
+                        withAnimation(.easeInOut(duration: 0.28)) {
                             store.reload()
                             injectStatus = .applied
                         }
@@ -872,7 +872,7 @@ struct PatchProjectsView: View {
                     )
                     await MainActor.run {
                         injectingItemID = nil
-                        withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
+                        withAnimation(.easeInOut(duration: 0.28)) {
                             store.reload()
                             injectStatus = .restored
                         }
