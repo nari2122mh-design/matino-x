@@ -79,9 +79,9 @@ struct PatchProjectsView: View {
     /// ESTRAL: which row is currently injecting/reverting (nil = idle).
     /// Per-row so one stuck operation never blocks every button.
     @State private var injectingItemID: UUID?
-    /// ESTRAL: INJECT buttons read WAIT for the first 5 seconds after
-    /// entering the app, then switch back to INJECT.
-    @State private var showInjectWait = true
+    /// ESTRAL: INJECT buttons read WAIT counting down from 10 for the
+    /// first 10 seconds after entering the app, then switch to INJECT.
+    @State private var injectWaitCountdown = 10
     /// ESTRAL: keeps the confirmation sound alive while it plays.
     @State private var injectAudioPlayer: AVAudioPlayer?
     /// ESTRAL: error surfaced when an inline INJECT/INJECTED fails.
@@ -426,11 +426,16 @@ struct PatchProjectsView: View {
             .onAppear {
                 reloadWallpaperPackages()
                 consumeExternalImport()
-                // ESTRAL: INJECT reads WAIT for 5s after entering, then
-                // switches back to INJECT.
+                // ESTRAL: INJECT reads WAIT counting down from 10 after
+                // entering, then switches back to INJECT at zero.
                 Task {
-                    try? await Task.sleep(nanoseconds: 5_000_000_000)
-                    await MainActor.run { showInjectWait = false }
+                    var remaining = 10
+                    while remaining > 0 {
+                        try? await Task.sleep(nanoseconds: 1_000_000_000)
+                        remaining -= 1
+                        let next = remaining
+                        await MainActor.run { injectWaitCountdown = next }
+                    }
                 }
 #if targetEnvironment(simulator)
                 if ProcessInfo.processInfo.arguments.contains(
@@ -710,7 +715,7 @@ struct PatchProjectsView: View {
     private func injectButton(for item: PatchLibraryItem) -> some View {
         let receipt = DevicePatchService.latestReceipt(projectID: item.id)
         let isBusy = injectingItemID == item.id
-        let showWait = showInjectWait && receipt == nil && !isBusy
+        let showWait = injectWaitCountdown > 0 && receipt == nil && !isBusy
         return Button {
             guard injectingItemID == nil, !showWait else { return }
             if let receipt {
@@ -719,7 +724,7 @@ struct PatchProjectsView: View {
                 inject(item)
             }
         } label: {
-            Text(isBusy ? "INJECTING..." : showWait ? "WAIT" : receipt != nil ? "INJECTED" : "INJECT")
+            Text(isBusy ? "INJECTING..." : showWait ? "WAIT \(injectWaitCountdown)" : receipt != nil ? "INJECTED" : "INJECT")
                 .font(.system(size: 12, weight: .bold, design: .rounded))
                 .id(isBusy || showWait || receipt != nil)
                 .transition(.opacity.combined(with: .scale(scale: 0.92)))
@@ -735,7 +740,7 @@ struct PatchProjectsView: View {
         }
         .buttonStyle(.plain)
         .disabled(isBusy || showWait)
-        .accessibilityLabel(isBusy ? "INJECTING..." : showWait ? "WAIT" : receipt != nil ? "INJECTED" : "INJECT")
+        .accessibilityLabel(isBusy ? "INJECTING..." : showWait ? "WAIT \(injectWaitCountdown)" : receipt != nil ? "INJECTED" : "INJECT")
     }
 
     /// ESTRAL: applies the patch from the list without opening detail.
