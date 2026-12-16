@@ -239,7 +239,7 @@ struct PatchProjectsView: View {
                         }
                         .frame(width: 86, height: 86)
                         .onAppear {
-                            withAnimation(.linear(duration: 7).repeatForever(autorotate: false)) {
+                            withAnimation(.linear(duration: 7).repeatForever(autoreverses: false)) {
                                 profileRingRotation = true
                             }
                         }
