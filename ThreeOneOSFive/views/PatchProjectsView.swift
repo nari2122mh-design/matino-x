@@ -251,6 +251,7 @@ struct PatchProjectsView: View {
                             }
                             .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
                             .opacity(topStatusText == nil ? 1 : 0)
+                            .offset(y: topStatusText == nil ? 0 : (topStatusIsRed ? -24 : 24))
                             RoundedRectangle(cornerRadius: 40, style: .continuous)
                                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
                             if let topStatusText {
@@ -268,6 +269,7 @@ struct PatchProjectsView: View {
                         }
                         .frame(height: 80)
                         .frame(maxWidth: .infinity)
+                        .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
                         .animation(.spring(response: 0.42, dampingFraction: 0.9), value: topStatusToken)
                     }
                     .padding(.horizontal, 18)
