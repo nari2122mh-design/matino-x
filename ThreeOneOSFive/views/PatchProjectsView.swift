@@ -251,7 +251,7 @@ struct PatchProjectsView: View {
                             }
                             .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
                             .opacity(topStatusText == nil ? 1 : 0)
-                            .offset(y: topStatusText == nil ? 0 : (topStatusIsRed ? -24 : 24))
+                            .offset(y: topStatusText == nil ? 0 : (topStatusIsRed ? -8 : 8))
                             RoundedRectangle(cornerRadius: 40, style: .continuous)
                                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
                             if let topStatusText {
@@ -262,15 +262,14 @@ struct PatchProjectsView: View {
                                     .id(topStatusToken)
                                     .transition(
     topStatusIsRed
-        ? AnyTransition.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.92)).combined(with: .offset(y: 24)), removal: .opacity.combined(with: .scale(scale: 0.96)).combined(with: .offset(y: -12)))
-        : AnyTransition.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.92)).combined(with: .offset(y: -24)), removal: .opacity.combined(with: .scale(scale: 0.96)).combined(with: .offset(y: 12)))
+        ? AnyTransition.asymmetric(insertion: .opacity.combined(with: .offset(y: 8)), removal: .opacity.combined(with: .offset(y: -6)))
+        : AnyTransition.asymmetric(insertion: .opacity.combined(with: .offset(y: -8)), removal: .opacity.combined(with: .offset(y: 6)))
 )
                             }
                         }
                         .frame(height: 80)
                         .frame(maxWidth: .infinity)
-                        .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
-                        .animation(.spring(response: 0.42, dampingFraction: 0.9), value: topStatusToken)
+                        .animation(.easeInOut(duration: 0.35), value: topStatusToken)
                     }
                     .padding(.horizontal, 18)
                     .padding(.vertical, 6)
