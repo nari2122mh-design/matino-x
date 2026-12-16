@@ -80,7 +80,7 @@ struct PatchProjectsView: View {
     /// Per-row so one stuck operation never blocks every button.
     @State private var injectingItemID: UUID?
     /// ESTRAL: status word shown BIG (SF Pro) inside the top capsule.
-    /// INJECT is green, INJECTED is red - each hides itself after 5s.
+    /// INJECT is green, INJECTED is red - each hides itself after 2.5s.
     @State private var topStatusText: String?
     @State private var topStatusIsRed = false
     @State private var topStatusToken = 0
@@ -258,7 +258,11 @@ struct PatchProjectsView: View {
                                     .font(.system(size: 34, weight: .bold))
                                     .tracking(0.5)
                                     .foregroundStyle(topStatusIsRed ? Color.red : Color(red: 0.2, green: 0.85, blue: 0.35))
-                                    .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.92)).combined(with: .offset(y: 6)), removal: .opacity.combined(with: .scale(scale: 0.96))))
+                                    .transition(
+    topStatusIsRed
+        ? AnyTransition.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.92)).combined(with: .offset(y: 18)), removal: .opacity.combined(with: .scale(scale: 0.96)).combined(with: .offset(y: -8)))
+        : AnyTransition.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.92)).combined(with: .offset(y: -18)), removal: .opacity.combined(with: .scale(scale: 0.96)).combined(with: .offset(y: 8)))
+)
                             }
                         }
                         .frame(height: 80)
@@ -826,10 +830,10 @@ struct PatchProjectsView: View {
                         _ = try DevicePatchService.apply(project: resolvedProject)
                         await MainActor.run {
                             injectingItemID = nil
-                            // ESTRAL: keep showing green INJECT for 5s after
+                            // ESTRAL: keep showing green INJECT for 2.5s after
                             // success - INJECTED (red) only appears when the
                             // user taps the INJECTED button itself.
-                            showTopStatus("INJECT", isRed: false, hideAfterSeconds: 5)
+                            showTopStatus("INJECT", isRed: false, hideAfterSeconds: 2.5)
                             withAnimation(.easeInOut(duration: 0.28)) {
                                 store.reload()
                             }
@@ -904,7 +908,7 @@ struct PatchProjectsView: View {
         guard injectingItemID == nil else { return }
         let restoreErrorFallback = language.text("patch.error.restore")
         injectingItemID = receipt.projectID
-        showTopStatus("INJECTED", isRed: true, hideAfterSeconds: 5)
+        showTopStatus("INJECTED", isRed: true, hideAfterSeconds: 2.5)
         scheduleInjectWatchdog(itemID: receipt.projectID)
         Task.detached(priority: .userInitiated) {
             // ESTRAL: revert works straight from the receipt + containers,
@@ -922,7 +926,7 @@ struct PatchProjectsView: View {
                     )
                     await MainActor.run {
                         injectingItemID = nil
-                        // Red INJECTED stays until its 5s hide timer fires.
+                        // Red INJECTED stays until its 2.5s hide timer fires.
                         withAnimation(.easeInOut(duration: 0.28)) {
                             store.reload()
                         }
@@ -939,7 +943,7 @@ struct PatchProjectsView: View {
             DevicePatchService.discardReceipt(receipt)
             await MainActor.run {
                 injectingItemID = nil
-                // Red INJECTED stays until its 5s hide timer fires.
+                // Red INJECTED stays until its 2.5s hide timer fires.
                 store.reload()
                 injectFeedback = InjectFeedback(
                     titleKey: "common.failed",
