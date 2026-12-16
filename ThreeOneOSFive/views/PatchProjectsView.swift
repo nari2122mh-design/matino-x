@@ -234,7 +234,7 @@ struct PatchProjectsView: View {
                             Image("CirclePlaceholder")
                                 .resizable()
                                 .scaledToFill()
-                                .frame(width: 80, height: 80)
+                                .frame(width: 86, height: 86)
                                 .clipShape(Circle())
                         }
                         .frame(width: 86, height: 86)
