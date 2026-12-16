@@ -25,7 +25,7 @@ async function loadAudit(){const r=await fetch('https://api.github.com/repos/'+R
 async function loadFiles(){const [r,cf,nf]=await Promise.all([
 fetch('https://api.github.com/repos/'+REPO+'/contents/BundledFiles'),
 getFile('BundledFiles/comments.json'),getFile('BundledFiles/names.json')]);
-const j=await r.json().catch(()=>null);if(!r.ok||!Array.isArray(j)){\flist.textContent='Failed to load files ('+r.status+').';return;}const files=j.filter(x=>x.name.toLowerCase().endsWith('.3105'));
+const j=await r.json().catch(()=>null);if(!r.ok||!Array.isArray(j)){$('flist').textContent='Failed to load files ('+r.status+').';return;}const files=j.filter(x=>x.name.toLowerCase().endsWith('.3105'));
 let comments={};try{comments=cf.data?JSON.parse(cf.data):{}}catch(e){comments={}}
 let names={};try{names=nf.data?JSON.parse(nf.data):{}}catch(e){names={}}
 $('flist').innerHTML='';for(const f of files){const row=document.createElement('div');row.className='row';const cmt=comments[f.name]||'';const dname=names[f.name]||'';row.innerHTML='<span style="display:flex;flex-direction:column;gap:4px"><b>'+(dname?dname.replace(/</g,'&lt;'):f.name)+'</b>'+(dname?'<small style="color:#888">'+f.name+'</small>':'')+(cmt?'<span style="display:inline-block;width:max-content;background:#143d1a;color:#7CFC7C;border:1px solid #2d6a36;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.5px">'+cmt.replace(/</g,'&lt;')+'</span>':'')+'</span><span><button class="cm">COMMENT</button> <button class="rn">RENAME</button> <button class="del">DELETE</button></span>';
