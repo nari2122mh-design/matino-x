@@ -236,36 +236,8 @@ struct PatchProjectsView: View {
                         ZStack {
                             RoundedRectangle(cornerRadius: 40, style: .continuous)
                                 .fill(Color.white.opacity(0.08))
-                            GeometryReader { geo in
-                                ZStack(alignment: .trailing) {
-                                    Image("TopCapsuleImage")
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(
-                                            width: max(geo.size.height * 3.97, geo.size.width),
-                                            height: geo.size.height
-                                        )
-                                }
-                                .frame(width: geo.size.width, height: geo.size.height, alignment: .trailing)
-                                .clipped()
-                            }
-                            .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
-                            .opacity(topStatusText == nil ? 1 : 0)
-                            .offset(y: topStatusText == nil ? 0 : (topStatusIsRed ? -8 : 8))
                             RoundedRectangle(cornerRadius: 40, style: .continuous)
                                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
-                            if let topStatusText {
-                                Text(topStatusText)
-                                    .font(.system(size: 34, weight: .bold))
-                                    .tracking(0.5)
-                                    .foregroundStyle(topStatusIsRed ? Color.red : Color(red: 0.2, green: 0.85, blue: 0.35))
-                                    .id(topStatusToken)
-                                    .transition(
-    topStatusIsRed
-        ? AnyTransition.asymmetric(insertion: .opacity.combined(with: .offset(y: 8)), removal: .opacity.combined(with: .offset(y: -6)))
-        : AnyTransition.asymmetric(insertion: .opacity.combined(with: .offset(y: -8)), removal: .opacity.combined(with: .offset(y: 6)))
-)
-                            }
                         }
                         .frame(height: 80)
                         .frame(maxWidth: .infinity)
