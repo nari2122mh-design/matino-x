@@ -49,39 +49,40 @@ $('flist').innerHTML='';for(const f of files){const row=document.createElement('
       log('Name updated: '+nn.trim());
       loadFiles();
     };
-    row.querySelector('.del').onclick=async()=>{
-      if(!confirm('Delete '+f.name+'?'))return;
-      const rr=await fetch('https://api.github.com/repos/'+REPO+'/contents/BundledFiles/'+f.name,{
-        method:'DELETE',headers:{...H,'Content-Type':'application/json'},
-        body:JSON.stringify({message:'Delete '+f.name,sha:f.sha,branch:'main'})});
-      log(rr.ok?'DELETED '+f.name:'Delete failed '+rr.status);
-      if(rr.ok){
-        const mp='BundledFiles/files.json';
-        const [mr,f3]=await Promise.all([
-          fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{headers:H}),
-          getFile('BundledFiles/comments.json')]);
-        let mj=mr.status===404?null:await mr.json();let entries=[];if(mj){try{entries=JSON.parse(decodeURIComponent(escape(atob(mj.content.replace(/\s/g,'')))))}catch(e){}}
-        entries=entries.filter(x=>x.name!==f.name);
-        let cobj={};try{cobj=f3.data?JSON.parse(f3.data):{}}catch(e){cobj={}}
-        const writes=[];
-        if(cobj[f.name]!==undefined){delete cobj[f.name];writes.push(putText('BundledFiles/comments.json',JSON.stringify(cobj,null,2),'Remove comment on delete',f3.sha));}
-        const mb={message:'Update manifest delete',content:btoa(unescape(encodeURIComponent(JSON.stringify(entries,null,2)))),branch:'main'};if(mj&&mj.sha)mb.sha=mj.sha;
-        writes.push(fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(mb)}));
-        const res=await Promise.all(writes);
-        // The manifest is what the app mirrors: if its write failed the package
-        // would stay listed forever, so re-read it and retry once with a fresh sha.
-        if(res.some(x=>!x.ok)){
-          const mr2=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{headers:H});
-          if(mr2.ok){const mj2=await mr2.json();let e2=[];try{e2=JSON.parse(decodeURIComponent(escape(atob(mj2.content.replace(/\s/g,'')))))}catch(e){}
-            e2=e2.filter(x=>x.name!==f.name);
-            const mb2={message:'Update manifest delete (retry)',content:btoa(unescape(encodeURIComponent(JSON.stringify(e2,null,2)))),sha:mj2.sha,branch:'main'};
-            const rr2=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+mp,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(mb2)});
-            log(rr2.ok?'Manifest synced':'Manifest update failed '+rr2.status);
-          } else { log('Manifest re-read failed '+mr2.status); }
-        }
-      }
-      loadFiles();
-    };$('flist').appendChild(row);}if(!files.length)$('flist').textContent='No packages yet.';}
+    row.querySelector(".del").onclick=()=>{
+      if(!confirm("Delete "+f.name+"?"))return;
+      window.__delChain=(window.__delChain||Promise.resolve()).then(async()=>{
+        try{
+          const path="BundledFiles/"+encodeURIComponent(f.name);
+          const cur=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+path,{headers:H});
+          if(cur.status===404){log("DELETED "+f.name);loadFiles();return;}
+          if(!cur.ok){log("Delete failed "+cur.status);loadFiles();return;}
+          const cj=await cur.json();
+          const rr=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+path,{method:"DELETE",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({message:"Delete "+f.name,sha:cj.sha,branch:"main"})});
+          log(rr.ok?"DELETED "+f.name:"Delete failed "+rr.status);
+          if(!rr.ok){loadFiles();return;}
+          for(let attempt=0;attempt<5;attempt++){
+            const mf=await getFile("BundledFiles/files.json");
+            let entries=[];try{entries=mf.data?JSON.parse(mf.data):[];}catch(e){entries=[];}
+            if(!Array.isArray(entries))entries=[];
+            const filtered=entries.filter(x=>x.name!==f.name);
+            const mb={message:"Update manifest delete",content:btoa(unescape(encodeURIComponent(JSON.stringify(filtered,null,2)))),branch:"main"};
+            if(mf.sha)mb.sha=mf.sha;
+            const mr=await fetch("https://api.github.com/repos/"+REPO+"/contents/BundledFiles/files.json",{method:"PUT",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify(mb)});
+            if(mr.ok){log("Manifest synced");break;}
+            if(mr.status===409&&attempt<4){await new Promise(r=>setTimeout(r,400));continue;}
+            log("Manifest update failed "+mr.status);break;
+          }
+          try{
+            const cf=await getFile("BundledFiles/comments.json");
+            let cobj={};try{cobj=cf.data?JSON.parse(cf.data):{};}catch(e){cobj={};}
+            if(cobj[f.name]!==undefined){delete cobj[f.name];await putText("BundledFiles/comments.json",JSON.stringify(cobj,null,2),"Remove comment on delete",cf.sha);}
+          }catch(e){}
+        }catch(e){log("Delete failed "+e.message);}
+        loadFiles();
+      });
+    };
+$('flist').appendChild(row);}if(!files.length)$('flist').textContent='No packages yet.';}
 $('file').onchange=()=>{const f=$('file').files[0];$('fname').value=f?f.name.replace(/\.3105$/,''):'';window.__autofill=$('fname').value;};
 $('upload').onclick=async()=>{const f=$('file').files[0];if(!f){log('Pick a file.');return;}const buf=await f.arrayBuffer();const bytes=new Uint8Array(buf);let bin='';const CH=0x8000;for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+CH,bytes.length)));const b64=btoa(bin);let typed=($('fname').value||'').replace(/\.3105$/,'').trim();
   let base=typed||f.name.replace(/\.3105$/,'').trim();
