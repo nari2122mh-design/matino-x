@@ -84,6 +84,7 @@ struct PatchProjectsView: View {
     @State private var topStatusText: String?
     @State private var topStatusIsRed = false
     @State private var topStatusToken = 0
+    @State private var profileRingRotation = false
     /// ESTRAL: INJECT buttons read WAIT counting down from 10 for the
     /// first 10 seconds after entering the app, then switch to INJECT.
     @State private var injectWaitCountdown = 10
@@ -223,11 +224,25 @@ struct PatchProjectsView: View {
                     // scrolls away with the content. A real picture goes
                     // inside later.
                     HStack(spacing: 12) {
-                        Image("CirclePlaceholder")
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 80, height: 80)
-                            .clipShape(Circle())
+                        ZStack {
+                            Circle()
+                                .trim(from: 0, to: 0.78)
+                                .stroke(style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                                .foregroundStyle(Color.white.opacity(0.9))
+                                .frame(width: 86, height: 86)
+                                .rotationEffect(.degrees(profileRingRotation ? 360 : 0))
+                            Image("CirclePlaceholder")
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 80, height: 80)
+                                .clipShape(Circle())
+                        }
+                        .frame(width: 86, height: 86)
+                        .onAppear {
+                            withAnimation(.linear(duration: 7).repeatForever(autorotate: false)) {
+                                profileRingRotation = true
+                            }
+                        }
                         // ESTRAL: long capsule beside the picture with the
                         // moon photo inside. When a status word appears
                         // (INJECT / INJECTED) the photo fades out with
