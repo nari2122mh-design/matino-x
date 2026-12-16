@@ -258,16 +258,17 @@ struct PatchProjectsView: View {
                                     .font(.system(size: 34, weight: .bold))
                                     .tracking(0.5)
                                     .foregroundStyle(topStatusIsRed ? Color.red : Color(red: 0.2, green: 0.85, blue: 0.35))
+                                    .id(topStatusToken)
                                     .transition(
     topStatusIsRed
-        ? AnyTransition.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.92)).combined(with: .offset(y: 18)), removal: .opacity.combined(with: .scale(scale: 0.96)).combined(with: .offset(y: -8)))
-        : AnyTransition.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.92)).combined(with: .offset(y: -18)), removal: .opacity.combined(with: .scale(scale: 0.96)).combined(with: .offset(y: 8)))
+        ? AnyTransition.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.92)).combined(with: .offset(y: 24)), removal: .opacity.combined(with: .scale(scale: 0.96)).combined(with: .offset(y: -12)))
+        : AnyTransition.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.92)).combined(with: .offset(y: -24)), removal: .opacity.combined(with: .scale(scale: 0.96)).combined(with: .offset(y: 12)))
 )
                             }
                         }
                         .frame(height: 80)
                         .frame(maxWidth: .infinity)
-                        .animation(.spring(response: 0.42, dampingFraction: 0.9), value: topStatusText)
+                        .animation(.spring(response: 0.42, dampingFraction: 0.9), value: topStatusToken)
                     }
                     .padding(.horizontal, 18)
                     .padding(.vertical, 6)
@@ -876,7 +877,7 @@ struct PatchProjectsView: View {
         Task {
             try? await Task.sleep(nanoseconds: UInt64(hideAfterSeconds * 1_000_000_000))
             await MainActor.run {
-                if topStatusToken == token { topStatusText = nil }
+                if topStatusToken == token { topStatusText = nil; topStatusToken += 1 }
             }
         }
     }
